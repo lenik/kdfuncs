@@ -8,9 +8,11 @@
 
 #include "charset.h"
 #include "config.h"
+#include "generate.h"
 #include "kdf.h"
 #include "session.h"
 #include "strategy.h"
+#include "tui.h"
 #include "util.h"
 #include "vault.h"
 
@@ -33,24 +35,56 @@ define_logger();
 
 enum { OPT_VERSION = 256 };
 
+enum { RUN_TUI = 0, RUN_SHELL = 1 };
+
 static const char *const SHELL_CMDS[] = {
     "login", "logout", "passphrase", "add", "remove", "ls", "use", "generate", "decode", "help",
     "exit",  "quit",   NULL,
 };
 
+static int is_subcommand(const char *s) {
+    if (!s) {
+        return 0;
+    }
+    for (int i = 0; SHELL_CMDS[i]; i++) {
+        if (strcmp(s, SHELL_CMDS[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static void usage(FILE *out) {
     fputs(_("Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
-            "Key-derived password manager. No COMMAND starts an interactive shell.\n"),
+            "       kdp [OPTION]... SALT...\n"
+            "Key-derived password manager. Default UI is the TUI; -i starts a shell.\n"
+            "With SALT arguments, derive passwords and exit (clipboard, or -c stdout).\n"),
           out);
+    fputs("\n", out);
+    fputs(_("Options:\n"), out);
+    fputs("  -c, --console       ", out);
+    fputs(_("write result to stdout instead of clipboard\n"), out);
+    fputs("  -i, --interactive   ", out);
+    fputs(_("readline shell mode\n"), out);
+    fputs("  -t, --tui           ", out);
+    fputs(_("TUI mode (default when no SALT/COMMAND)\n"), out);
+    fputs("  -v, --verbose       ", out);
+    fputs(_("more verbose logging\n"), out);
+    fputs("  -q, --quiet         ", out);
+    fputs(_("less logging\n"), out);
+    fputs("  -h, --help          ", out);
+    fputs(_("display this help and exit\n"), out);
+    fputs("      --version       ", out);
+    fputs(_("output version information and exit\n"), out);
     fputs("\n", out);
     fputs(_("Commands:\n"), out);
     fputs("  login [USER] [PASSPHRASE]", out);
     fputs("  ", out);
-    fputs(_("unlock vault\n"), out);
+    fputs(_("create vault or unlock existing\n"), out);
     fputs("  logout                    ", out);
     fputs(_("clear session\n"), out);
     fputs("  passphrase [PASSPHRASE]   ", out);
-    fputs(_("set/change vault unlock passphrase\n"), out);
+    fputs(_("change vault unlock passphrase (after login)\n"), out);
     fputs("  add [OPTIONS] PROFILE [PASSWORD]\n", out);
     fputs("                        ", out);
     fputs(_("create/update a profile\n"), out);
@@ -89,15 +123,6 @@ static void usage(FILE *out) {
     fputs("  exit / quit               ", out);
     fputs(_("leave the shell\n"), out);
     fputs("\n", out);
-    fputs("  -v, --verbose      ", out);
-    fputs(_("more verbose logging\n"), out);
-    fputs("  -q, --quiet        ", out);
-    fputs(_("less logging\n"), out);
-    fputs("  -h, --help         ", out);
-    fputs(_("display this help and exit\n"), out);
-    fputs("      --version      ", out);
-    fputs(_("output version information and exit\n"), out);
-    fputs("\n", out);
     fprintf(out, _("Report bugs to: <%s>\n"), PROJECT_EMAIL);
 }
 
@@ -123,7 +148,8 @@ static int cmd_login(int argc, char **argv) {
     time_t expire = 0;
     int have_expire = 0;
 
-    optind = 1;
+    /* GNU getopt: 0 fully resets nextchar (shell frees argv between lines). */
+    optind = 0;
     static const struct option long_opts[] = {
         {"expire", required_argument, NULL, 'e'},
         {"timeout", required_argument, NULL, 'w'},
@@ -196,6 +222,18 @@ static int cmd_login(int argc, char **argv) {
             vault_free(&v);
             return 1;
         }
+    } else {
+        /* New user: create unlock passphrase from login PASS. */
+        if (vault_set_passphrase(&v, NULL, passphrase) != 0) {
+            fprintf(stderr, _("kdp: failed to set passphrase\n"));
+            vault_free(&v);
+            return 1;
+        }
+        if (vault_save(&v) != 0) {
+            fprintf(stderr, _("kdp: failed to save vault\n"));
+            vault_free(&v);
+            return 1;
+        }
     }
 
     kdp_session sess;
@@ -210,10 +248,6 @@ static int cmd_login(int argc, char **argv) {
         return 1;
     }
 
-    if (vault_save(&v) != 0 && !v.has_passphrase) {
-        vault_save(&v);
-    }
-
     vault_free(&v);
     return 0;
 }
@@ -226,26 +260,17 @@ static int cmd_logout(void) {
 static int cmd_passphrase(int argc, char **argv) {
     kdp_session sess;
     vault v;
-    char userbuf[128];
-    const char *user = NULL;
 
-    int logged_in = (session_load(&sess) == 0);
-    if (logged_in) {
-        user = sess.user;
-    } else {
-        if (default_user(userbuf, sizeof userbuf) != 0) {
-            fprintf(stderr, _("kdp: not logged in\n"));
-            return 1;
-        }
-        user = userbuf;
-    }
-
-    if (load_user_vault(user, &v) != 0) {
+    if (require_session(&sess) != 0) {
         return 1;
     }
 
-    if (v.has_passphrase && !logged_in) {
-        fprintf(stderr, _("kdp: login required to change passphrase\n"));
+    if (load_user_vault(sess.user, &v) != 0) {
+        return 1;
+    }
+
+    if (!v.has_passphrase) {
+        fprintf(stderr, _("kdp: login first to create a vault passphrase\n"));
         vault_free(&v);
         return 1;
     }
@@ -261,8 +286,7 @@ static int cmd_passphrase(int argc, char **argv) {
         passphrase = ppbuf;
     }
 
-    const char *old_pp = logged_in ? sess.passphrase : NULL;
-    if (vault_set_passphrase(&v, old_pp, passphrase) != 0) {
+    if (vault_set_passphrase(&v, sess.passphrase, passphrase) != 0) {
         fprintf(stderr, _("kdp: failed to set passphrase (invalid current passphrase?)\n"));
         vault_free(&v);
         return 1;
@@ -273,10 +297,6 @@ static int cmd_passphrase(int argc, char **argv) {
         return 1;
     }
 
-    if (!logged_in) {
-        memset(&sess, 0, sizeof sess);
-        snprintf(sess.user, sizeof sess.user, "%s", user);
-    }
     snprintf(sess.passphrase, sizeof sess.passphrase, "%s", passphrase);
     session_save(&sess);
 
@@ -291,7 +311,8 @@ static int cmd_add(int argc, char **argv) {
     int set_year = 0, set_month = 0;
     int strategy_accum = 0;
 
-    optind = 1;
+    /* GNU getopt: 0 fully resets nextchar (shell frees argv between lines). */
+    optind = 0;
     static const struct option long_opts[] = {
         {"charset", required_argument, NULL, 'c'},
         {"type", required_argument, NULL, 't'},
@@ -393,7 +414,7 @@ static int cmd_add(int argc, char **argv) {
         return 1;
     }
     if (!v.has_passphrase) {
-        fprintf(stderr, _("kdp: set a passphrase first (kdp passphrase)\n"));
+        fprintf(stderr, _("kdp: login required\n"));
         vault_free(&v);
         return 1;
     }
@@ -564,24 +585,12 @@ static int cmd_use(int argc, char **argv) {
     return 0;
 }
 
-static void date_shift_months(int *year, int *month, int back) {
-    int y = *year;
-    int m = *month - back;
-    while (m < 1) {
-        m += 12;
-        y--;
-    }
-    *year = y;
-    *month = m;
-}
-
 static int cmd_generate(int argc, char **argv) {
-    int out_console = 0;
-    int out_copy = 0;
-    int out_selection = 0;
-    int lookback = 1;
+    generate_opts opts;
+    generate_opts_defaults(&opts);
 
-    optind = 1;
+    /* GNU getopt: 0 fully resets nextchar (shell frees argv between lines). */
+    optind = 0;
     static const struct option long_opts[] = {
         {"console", no_argument, NULL, 'c'},
         {"copy", no_argument, NULL, 'b'},
@@ -596,13 +605,13 @@ static int cmd_generate(int argc, char **argv) {
         }
         switch (c) {
         case 'c':
-            out_console = 1;
+            opts.out_console = 1;
             break;
         case 'b':
-            out_copy = 1;
+            opts.out_copy = 1;
             break;
         case 's':
-            out_selection = 1;
+            opts.out_selection = 1;
             break;
         case 'n': {
             int n = atoi(optarg);
@@ -610,7 +619,7 @@ static int cmd_generate(int argc, char **argv) {
                 fprintf(stderr, _("kdp: invalid lookback\n"));
                 return 1;
             }
-            lookback = n;
+            opts.lookback = n;
             break;
         }
         default:
@@ -624,11 +633,6 @@ static int cmd_generate(int argc, char **argv) {
     }
     const char *salt = argv[optind];
 
-    /* Default output: clipboard copy */
-    if (!out_console && !out_copy && !out_selection) {
-        out_copy = 1;
-    }
-
     kdp_session sess;
     if (require_session(&sess) != 0) {
         return 1;
@@ -637,153 +641,10 @@ static int cmd_generate(int argc, char **argv) {
     if (load_user_vault(sess.user, &v) != 0) {
         return 1;
     }
-    if (!v.active_profile[0]) {
-        fprintf(stderr, _("kdp: no active profile; use `kdp use PROFILE`\n"));
-        vault_free(&v);
-        return 1;
-    }
 
-    const vault_profile *p = vault_get_profile_const(&v, v.active_profile);
-    if (!p) {
-        fprintf(stderr, _("kdp: active profile missing\n"));
-        vault_free(&v);
-        return 1;
-    }
-
-    if (lookback > 1 && !p->include_year && !p->include_month) {
-        fprintf(stderr, _("kdp: --lookback requires a profile with -y/--year or -m/--month\n"));
-        vault_free(&v);
-        return 1;
-    }
-
-    char master[VAULT_PASSWORD_MAX];
-    if (vault_get_profile_password(&v, sess.passphrase, v.active_profile, master, sizeof master) !=
-        0) {
-        fprintf(stderr, _("kdp: invalid passphrase\n"));
-        vault_free(&v);
-        return 1;
-    }
-
-    time_t now = time(NULL);
-    struct tm tm_now;
-    localtime_r(&now, &tm_now);
-    int cur_year = tm_now.tm_year + 1900;
-    int cur_month = tm_now.tm_mon + 1;
-
-    /* Accumulate labeled output for clipboard / console */
-    size_t blob_cap = (size_t)lookback * 128;
-    char *blob = malloc(blob_cap);
-    if (!blob) {
-        OPENSSL_cleanse(master, sizeof master);
-        vault_free(&v);
-        return 1;
-    }
-    blob[0] = '\0';
-    size_t blob_len = 0;
-
-    for (int i = 0; i < lookback; i++) {
-        int year = cur_year;
-        int month = cur_month;
-        char label[32];
-
-        if (p->include_month && p->include_year) {
-            date_shift_months(&year, &month, i);
-            snprintf(label, sizeof label, "%04d-%02d", year, month);
-        } else if (p->include_month) {
-            /* 12-month cycle: wrap month only */
-            month = cur_month - i;
-            while (month < 1) {
-                month += 12;
-            }
-            snprintf(label, sizeof label, "%02d", month);
-        } else if (p->include_year) {
-            year = cur_year - i;
-            snprintf(label, sizeof label, "%04d", year);
-        } else {
-            label[0] = '\0';
-        }
-
-        char pw[4096];
-        if (kdf_generate_password(p->type, master, salt, p->include_year, p->include_month, year,
-                                  month, p->charset, p->length, p->strategy, pw, sizeof pw) != 0) {
-            fprintf(stderr, _("kdp: failed to generate password\n"));
-            OPENSSL_cleanse(master, sizeof master);
-            free(blob);
-            vault_free(&v);
-            return 1;
-        }
-
-        char line[4200];
-        int ln;
-        if (label[0]) {
-            ln = snprintf(line, sizeof line, "%s  %s\n", label, pw);
-        } else {
-            ln = snprintf(line, sizeof line, "%s\n", pw);
-        }
-        if (ln < 0 || blob_len + (size_t)ln + 1 > blob_cap) {
-            size_t ncap = blob_cap * 2 + (size_t)ln + 1;
-            char *nb = realloc(blob, ncap);
-            if (!nb) {
-                OPENSSL_cleanse(master, sizeof master);
-                free(blob);
-                vault_free(&v);
-                return 1;
-            }
-            blob = nb;
-            blob_cap = ncap;
-        }
-        memcpy(blob + blob_len, line, (size_t)ln);
-        blob_len += (size_t)ln;
-        blob[blob_len] = '\0';
-    }
-
-    OPENSSL_cleanse(master, sizeof master);
-
-    /* Strip final newline for single-password clipboard convenience when lookback==1
-     * and no date label... keep newline for multi. For copy of single unlabeled:
-     * copy without trailing newline. */
-    char *copy_text = blob;
-    char single_buf[4096];
-    if (lookback == 1 && !p->include_year && !p->include_month && blob_len > 0 &&
-        blob[blob_len - 1] == '\n') {
-        size_t n = blob_len - 1;
-        if (n >= sizeof single_buf) {
-            n = sizeof single_buf - 1;
-        }
-        memcpy(single_buf, blob, n);
-        single_buf[n] = '\0';
-        copy_text = single_buf;
-    } else if (blob_len > 0 && blob[blob_len - 1] == '\n' &&
-               (out_copy || out_selection) && !out_console) {
-        /* keep trailing newline in multi-line blob for paste; OK */
-    }
-
-    if (out_console) {
-        fputs(blob, stdout);
-        if (blob_len == 0 || blob[blob_len - 1] != '\n') {
-            fputc('\n', stdout);
-        }
-    }
-    if (out_copy) {
-        if (copy_to_clipboard(copy_text, 0) != 0) {
-            fprintf(stderr, _("kdp: failed to copy to clipboard\n"));
-            free(blob);
-            vault_free(&v);
-            return 1;
-        }
-    }
-    if (out_selection) {
-        if (copy_to_clipboard(copy_text, 1) != 0) {
-            fprintf(stderr, _("kdp: failed to copy to primary selection\n"));
-            free(blob);
-            vault_free(&v);
-            return 1;
-        }
-    }
-
-    free(blob);
+    int rc = generate_one(&sess, &v, salt, &opts);
     vault_free(&v);
-    return 0;
+    return rc;
 }
 
 static int cmd_decode(int argc, char **argv) {
@@ -1157,7 +1018,13 @@ int main(int argc, char **argv) {
     init_i18n(LOCALEDIR);
     (void)exe;
 
+    int run_mode = RUN_TUI;
+    int global_console = 0;
+
     static const struct option long_opts[] = {
+        {"console", no_argument, NULL, 'c'},
+        {"interactive", no_argument, NULL, 'i'},
+        {"tui", no_argument, NULL, 't'},
         {"verbose", no_argument, NULL, 'v'},
         {"quiet", no_argument, NULL, 'q'},
         {"help", no_argument, NULL, 'h'},
@@ -1166,11 +1033,20 @@ int main(int argc, char **argv) {
     };
 
     for (;;) {
-        int c = getopt_long(argc, argv, "+vqh", long_opts, NULL);
+        int c = getopt_long(argc, argv, "+citvqh", long_opts, NULL);
         if (c == -1) {
             break;
         }
         switch (c) {
+        case 'c':
+            global_console = 1;
+            break;
+        case 'i':
+            run_mode = RUN_SHELL;
+            break;
+        case 't':
+            run_mode = RUN_TUI;
+            break;
         case 'v':
             log_more();
             break;
@@ -1200,8 +1076,20 @@ int main(int argc, char **argv) {
     }
 
     if (optind >= argc) {
-        return run_shell();
+        if (run_mode == RUN_SHELL) {
+            return run_shell();
+        }
+        return run_tui();
     }
 
-    return dispatch_command(argc - optind, argv + optind);
+    if (is_subcommand(argv[optind])) {
+        return dispatch_command(argc - optind, argv + optind);
+    }
+
+    /* Remaining args are salts: generate and exit. */
+    kdp_session sess;
+    if (require_session(&sess) != 0) {
+        return 1;
+    }
+    return generate_salts(&sess, argv + optind, argc - optind, global_console);
 }

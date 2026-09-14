@@ -15,85 +15,120 @@ kdp - 鍵導出パスワードマネージャ
 
 *kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
 
+*kdp* [_OPTION_]... _SALT_...
+
 == Description
 
-*kdp* は PBKDF2-HMAC-SHA256 または Argon2id、続けて HKDF-Expand と設定可能な文字セットで、
-マスターキーからサイトパスワードを導出します。
-ボルトは `~/.config/kdp/<USER>/` にあります。
-*login* 成功後、解除パスフレーズは `$XDG_RUNTIME_DIR/kdp/session`（tmpfs）に保持され、
-*logout*、期限切れ、またはセッション終了まで有効です。
+*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
+Argon2id, then HKDF-Expand and a configurable charset.
+Vaults live under `~/.config/kdp/<USER>/`.
+A successful *login* keeps the vault unlock passphrase in
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
 
-_COMMAND_ なしでは、*kdp* は readline 補完付きの対話シェル（`kdp>`）を開始します。
+With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
+readline shell with *-i*).
+With one or more _SALT_ arguments, it derives passwords for the active
+profile and exits (clipboard by default; *-c* prints to stdout).
 
-生成設定は *プロファイル* に属します：文字セット、戦略、型、長さ、
-および任意の年/月ソルトタグ。
+Generation settings belong to a *profile*: charset, strategy, type, length,
+and optional year/month salt tagging.
+
+== Options
+
+*-c, --console*::
+  Write derived passwords to stdout instead of the clipboard.
+
+*-i, --interactive*::
+  Start the readline shell instead of the TUI.
+
+*-t, --tui*::
+  Start the TUI (default when no command or salts are given).
+
+*-v, --verbose* / *-q, --quiet*::
+  Adjust logging.
+
+*-h, --help* / *--version*::
+  Help or version.
 
 == Commands
 
 *login* [_USER_] [_PASSPHRASE_]::
-  ボルトのロックを解除します。*-e/--expire*、*-w/--timeout* でセッション期限を設定します。
+  Create a vault and set the unlock passphrase (new user), or unlock an
+  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
 
 *logout*::
-  ランタイムセッションを消去します。
+  Clear the runtime session.
 
 *passphrase* [_PASSPHRASE_]::
-  ボルト解除パスフレーズを設定または変更します。
+  Change the vault unlock passphrase (requires an active login).
+  First-time setup is done by *login*, not *passphrase*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  プロファイルを作成または更新します（作成時にマスターキー _PASSWORD_ を求めます）。
-  *-c, --charset* _NAME_:: `32`/`base32`、`39`/`bip39`、`58`/`base58`、
-  `62`/`base62`、`85`/`base85`（**既定**）、`95`/`owasp95`。
-  *-t, --type* _TYPE_:: `pbkdf2`（既定）または `argon2`。
-  *-l, --length* _NUM_:: 出力記号数（既定 20）。
-  *-y, --year*:: 実効ソルトに `@YYYY` を含めます。
-  *-m, --month*:: ソルトに `@MM` を含めます（12 か月周期）。*-y* 併用時は `@YYYYMM`。
-  戦略フラグ（既定 *-Ap*）:: *-0/--none*、*-A/--alnum*、*-a/--alpha*、
-  *-u/--uppercase*、*-n/--number*、*-p/--punct*。
-  文字セットと戦略の互換性を検査します。
+  Create or update a profile (master-key _PASSWORD_ prompted when creating).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
+  *-l, --length* _NUM_:: output symbol count (default 20).
+  *-y, --year*:: include `@YYYY` in the effective salt.
+  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
+  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  Charset and strategy are checked for compatibility.
 
 *remove* _PROFILE_::
-  プロファイルを削除します。
+  Delete a profile.
 
 *ls*::
-  プロファイルを一覧表示します（アクティブは `*`）。
+  List profiles (active marked `*`).
 
 *use* [_PROFILE_]::
-  アクティブなプロファイルを選択または表示します。
+  Select or show the active profile.
 
 *generate* [_OPTIONS_] _SALT_::
-  アクティブなプロファイルからパスワードを導出します。
-  *-c, --console*:: 標準出力へ表示。
-  *-b, --copy*:: クリップボードへコピー（出力フラグなしのとき**既定**）。
-  *-s, --selection*:: プライマリセレクションへコピー。
-  *-n, --lookback* _N_:: 年または月を遡って _N_ 件出力
-  （*-y* および/または *-m* のプロファイルが必要）。ラベル：`YYYY`、`MM`、または `YYYY-MM`。
-  実効ソルト例：`example.com@2026`、`example.com@02`、
-  `example.com@202603`、`example.com@202603@2`（戦略再試行）。
+  Derive a password from the active profile (also available as top-level
+  _SALT_ arguments).
+  *-c, --console*:: print to stdout.
+  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
+  *-s, --selection*:: copy to primary selection.
+  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
+  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
+  Effective salt examples: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (strategy retry).
 
 *decode* _MNEMONIC_...::
-  BIP-39 単語パスワードを正規化します。
+  Normalize a BIP-39 word password.
 
 *help* / *exit* / *quit*::
-  シェル補助。
+  Shell helpers.
+
+== TUI
+
+Left pane lists `USER - PROFILE` for every vault under `~/.config/kdp/`.
+Right pane holds an in-memory salt list for this process.
+*Tab* switches panes; *Enter* selects a profile (left) or generates and
+copies (right); *e* on the left edits profile parameters; *a*/*i* add a
+salt; *d* deletes; *1* toggles password display; *0*/*2*-*9* set lookback
+_N_ for year/month history (*0*=10); *?* help; *q* quits.
+Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256（100000 回、9 バイト）または Argon2id
-  （`time_cost=3`、`memory_cost=65536`、`parallelism=4`、`hash_len=9`）。
-. `OKM` = HKDF-Expand-SHA256（`PRK=DK`、`info=kdp-password-v1`）。
-. プロファイルの文字セットで符号化；戦略失敗時は `@seq` で再試行。
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Encode in the profile charset; retry with `@seq` if strategy fails.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  ボルトデータ。
+  Vault data.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  ランタイムセッション。
+  Runtime session.
 
 == Author
 
-{project-author} <{project-email}> が作成。
+Written by {project-author} <{project-email}>.
 
 == Copyright
 

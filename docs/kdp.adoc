@@ -15,6 +15,8 @@ kdp - key-derived password manager
 
 *kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
 
+*kdp* [_OPTION_]... _SALT_...
+
 == Description
 
 *kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
@@ -23,22 +25,43 @@ Vaults live under `~/.config/kdp/<USER>/`.
 A successful *login* keeps the vault unlock passphrase in
 `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
 
-With no _COMMAND_, *kdp* starts an interactive shell (`kdp>`) with readline
-completion.
+With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
+readline shell with *-i*).
+With one or more _SALT_ arguments, it derives passwords for the active
+profile and exits (clipboard by default; *-c* prints to stdout).
 
 Generation settings belong to a *profile*: charset, strategy, type, length,
 and optional year/month salt tagging.
 
+== Options
+
+*-c, --console*::
+  Write derived passwords to stdout instead of the clipboard.
+
+*-i, --interactive*::
+  Start the readline shell instead of the TUI.
+
+*-t, --tui*::
+  Start the TUI (default when no command or salts are given).
+
+*-v, --verbose* / *-q, --quiet*::
+  Adjust logging.
+
+*-h, --help* / *--version*::
+  Help or version.
+
 == Commands
 
 *login* [_USER_] [_PASSPHRASE_]::
-  Unlock a vault. *-e/--expire*, *-w/--timeout* set session expiry.
+  Create a vault and set the unlock passphrase (new user), or unlock an
+  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
 
 *logout*::
   Clear the runtime session.
 
 *passphrase* [_PASSPHRASE_]::
-  Set or change the vault unlock passphrase.
+  Change the vault unlock passphrase (requires an active login).
+  First-time setup is done by *login*, not *passphrase*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Create or update a profile (master-key _PASSWORD_ prompted when creating).
@@ -62,7 +85,8 @@ and optional year/month salt tagging.
   Select or show the active profile.
 
 *generate* [_OPTIONS_] _SALT_::
-  Derive a password from the active profile.
+  Derive a password from the active profile (also available as top-level
+  _SALT_ arguments).
   *-c, --console*:: print to stdout.
   *-b, --copy*:: copy to clipboard (**default** if no output flag given).
   *-s, --selection*:: copy to primary selection.
@@ -76,6 +100,16 @@ and optional year/month salt tagging.
 
 *help* / *exit* / *quit*::
   Shell helpers.
+
+== TUI
+
+Left pane lists `USER - PROFILE` for every vault under `~/.config/kdp/`.
+Right pane holds an in-memory salt list for this process.
+*Tab* switches panes; *Enter* selects a profile (left) or generates and
+copies (right); *e* on the left edits profile parameters; *a*/*i* add a
+salt; *d* deletes; *1* toggles password display; *0*/*2*-*9* set lookback
+_N_ for year/month history (*0*=10); *?* help; *q* quits.
+Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 
 == Derivation
 

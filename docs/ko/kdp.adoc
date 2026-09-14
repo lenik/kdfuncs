@@ -15,85 +15,120 @@ kdp - 키 파생 비밀번호 관리자
 
 *kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
 
+*kdp* [_OPTION_]... _SALT_...
+
 == Description
 
-*kdp*는 PBKDF2-HMAC-SHA256 또는 Argon2id, 이어서 HKDF-Expand와 설정 가능한 문자셋을 사용해
-마스터 키에서 사이트 비밀번호를 파생합니다.
-볼트는 `~/.config/kdp/<USER>/`에 있습니다.
-*login* 성공 시 잠금 해제 패스프레이즈는 `$XDG_RUNTIME_DIR/kdp/session`(tmpfs)에 유지되며
-*logout*, 만료 또는 세션 종료까지 유효합니다.
+*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
+Argon2id, then HKDF-Expand and a configurable charset.
+Vaults live under `~/.config/kdp/<USER>/`.
+A successful *login* keeps the vault unlock passphrase in
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
 
-_COMMAND_ 없이 실행하면 *kdp*는 readline 완성이 있는 대화형 셸(`kdp>`)을 시작합니다.
+With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
+readline shell with *-i*).
+With one or more _SALT_ arguments, it derives passwords for the active
+profile and exits (clipboard by default; *-c* prints to stdout).
 
-생성 설정은 *프로필*에 속합니다: 문자셋, 전략, 유형, 길이,
-그리고 선택적 연/월 솔트 태그.
+Generation settings belong to a *profile*: charset, strategy, type, length,
+and optional year/month salt tagging.
+
+== Options
+
+*-c, --console*::
+  Write derived passwords to stdout instead of the clipboard.
+
+*-i, --interactive*::
+  Start the readline shell instead of the TUI.
+
+*-t, --tui*::
+  Start the TUI (default when no command or salts are given).
+
+*-v, --verbose* / *-q, --quiet*::
+  Adjust logging.
+
+*-h, --help* / *--version*::
+  Help or version.
 
 == Commands
 
 *login* [_USER_] [_PASSPHRASE_]::
-  볼트를 잠금 해제합니다. *-e/--expire*, *-w/--timeout*으로 세션 만료를 설정합니다.
+  Create a vault and set the unlock passphrase (new user), or unlock an
+  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
 
 *logout*::
-  런타임 세션을 지웁니다.
+  Clear the runtime session.
 
 *passphrase* [_PASSPHRASE_]::
-  볼트 잠금 해제 패스프레이즈를 설정하거나 변경합니다.
+  Change the vault unlock passphrase (requires an active login).
+  First-time setup is done by *login*, not *passphrase*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  프로필을 생성하거나 업데이트합니다(생성 시 마스터 키 _PASSWORD_ 입력 요청).
+  Create or update a profile (master-key _PASSWORD_ prompted when creating).
   *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85`(**기본**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2`(기본) 또는 `argon2`.
-  *-l, --length* _NUM_:: 출력 기호 수(기본 20).
-  *-y, --year*:: 유효 솔트에 `@YYYY` 포함.
-  *-m, --month*:: 솔트에 `@MM` 포함(12개월 주기). *-y*와 함께면 `@YYYYMM`.
-  전략 플래그(기본 *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
+  *-l, --length* _NUM_:: output symbol count (default 20).
+  *-y, --year*:: include `@YYYY` in the effective salt.
+  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
+  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
   *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  문자셋과 전략 호환성을 검사합니다.
+  Charset and strategy are checked for compatibility.
 
 *remove* _PROFILE_::
-  프로필을 삭제합니다.
+  Delete a profile.
 
 *ls*::
-  프로필을 나열합니다(활성은 `*`).
+  List profiles (active marked `*`).
 
 *use* [_PROFILE_]::
-  활성 프로필을 선택하거나 표시합니다.
+  Select or show the active profile.
 
 *generate* [_OPTIONS_] _SALT_::
-  활성 프로필에서 비밀번호를 파생합니다.
-  *-c, --console*:: 표준 출력으로 인쇄.
-  *-b, --copy*:: 클립보드로 복사(출력 플래그가 없으면 **기본**).
-  *-s, --selection*:: 기본 선택 영역으로 복사.
-  *-n, --lookback* _N_:: 연 또는 월을 거슬러 _N_개 결과 출력
-  (*-y* 및/또는 *-m* 프로필 필요). 레이블: `YYYY`, `MM`, 또는 `YYYY-MM`.
-  유효 솔트 예: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2`(전략 재시도).
+  Derive a password from the active profile (also available as top-level
+  _SALT_ arguments).
+  *-c, --console*:: print to stdout.
+  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
+  *-s, --selection*:: copy to primary selection.
+  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
+  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
+  Effective salt examples: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (strategy retry).
 
 *decode* _MNEMONIC_...::
-  BIP-39 단어 비밀번호를 정규화합니다.
+  Normalize a BIP-39 word password.
 
 *help* / *exit* / *quit*::
-  셸 도우미.
+  Shell helpers.
+
+== TUI
+
+Left pane lists `USER - PROFILE` for every vault under `~/.config/kdp/`.
+Right pane holds an in-memory salt list for this process.
+*Tab* switches panes; *Enter* selects a profile (left) or generates and
+copies (right); *e* on the left edits profile parameters; *a*/*i* add a
+salt; *d* deletes; *1* toggles password display; *0*/*2*-*9* set lookback
+_N_ for year/month history (*0*=10); *?* help; *q* quits.
+Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256(100000회, 9바이트) 또는 Argon2id
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
   (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256(`PRK=DK`, `info=kdp-password-v1`).
-. 프로필 문자셋으로 인코딩; 전략 실패 시 `@seq`로 재시도.
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Encode in the profile charset; retry with `@seq` if strategy fails.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  볼트 데이터.
+  Vault data.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  런타임 세션.
+  Runtime session.
 
 == Author
 
-{project-author} <{project-email}> 작성.
+Written by {project-author} <{project-email}>.
 
 == Copyright
 

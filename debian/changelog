@@ -1,3 +1,22 @@
+kdfuncs (0.2.0) unstable; urgency=medium
+
+  * Default UI is ncurses TUI; -i for readline shell; -t for TUI
+  * Top-level kdp [OPTIONS] SALT... generates and exits (clipboard or -c)
+  * login creates new vault passphrase or validates existing user
+  * passphrase is change-only after login
+  * TUI: all USER-PROFILE rows, in-memory salts, vim-ish keys
+  * TUI: e on a profile opens an edit screen for profile parameters
+  * TUI salts pane: 1 toggles password display; 0/2-9 set lookback N (0=10)
+
+ -- Lenik <pub.lenik@bodz.net>  Mon, 14 Sep 2026 16:30:00 +0800
+
+kdfuncs (0.1.1) unstable; urgency=medium
+
+  * Fix shell getopt reuse: reset optind to 0 so add/generate/login do
+    not read freed argv (invalid option -- '8')
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 14 Sep 2026 15:44:14 +0800
+
 kdfuncs (0.1.0) unstable; urgency=medium
 
   * Implement kdp key-derived password manager (vaults, session login,

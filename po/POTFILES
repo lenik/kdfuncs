@@ -1,4 +1,6 @@
 src/kdp.c
+src/tui.c
+src/generate.c
 src/util.c
 src/session.c
 src/vault.c

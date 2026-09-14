@@ -77,4 +77,13 @@ int vault_remove_profile(vault *v, const char *name);
 int vault_get_profile_password(const vault *v, const char *passphrase, const char *name, char *out,
                                size_t out_cap);
 
+/* Path to ~/.config/kdp (parent of per-user dirs). */
+int vault_root_dir(char *buf, size_t buflen);
+
+/*
+ * Call cb(user, arg) for each subdirectory of ~/.config/kdp.
+ * Returns 0, or -1 if root missing/unreadable (still OK if ENOENT → 0).
+ */
+int vault_foreach_user(int (*cb)(const char *user, void *arg), void *arg);
+
 #endif /* VAULT_H */

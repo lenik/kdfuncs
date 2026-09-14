@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 15:05+0800\n"
+"POT-Creation-Date: 2026-09-14 16:42+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,331 +16,657 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/kdp.c:42
+#: src/kdp.c:58
 msgid ""
 "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
-"Key-derived password manager. No COMMAND starts an interactive shell.\n"
+"       kdp [OPTION]... SALT...\n"
+"Key-derived password manager. Default UI is the TUI; -i starts a shell.\n"
+"With SALT arguments, derive passwords and exit (clipboard, or -c stdout).\n"
 msgstr ""
 "الاستخدام: kdp [OPTION]... [COMMAND [ARGS]...]\n"
-"مدير كلمات مرور مشتقة من مفتاح. بدون COMMAND يبدأ صدفة تفاعلية.\n"
-
-#: src/kdp.c:46
-msgid "Commands:\n"
-msgstr "الأوامر:\n"
-
-#: src/kdp.c:49
-msgid "unlock vault\n"
-msgstr "فتح الخزنة\n"
-
-#: src/kdp.c:51
-msgid "clear session\n"
-msgstr "مسح الجلسة\n"
-
-#: src/kdp.c:53
-msgid "set/change vault unlock passphrase\n"
-msgstr "تعيين/تغيير عبارة مرور فتح الخزنة\n"
-
-#: src/kdp.c:56
-msgid "create/update a profile\n"
-msgstr "إنشاء/تحديث ملف تعريف\n"
-
-#: src/kdp.c:58
-msgid "base32|bip39|base58|base62|base85|owasp95\n"
-msgstr "base32|bip39|base58|base62|base85|owasp95\n"
-
-#: src/kdp.c:60
-msgid "pbkdf2|argon2\n"
-msgstr "pbkdf2|argon2\n"
-
-#: src/kdp.c:62
-msgid "output symbol count\n"
-msgstr "عدد رموز الإخراج\n"
+"       kdp [OPTION]... SALT...\n"
+"مدير كلمات مرور مشتقة. الواجهة الافتراضية TUI؛ -i يبدأ صدفة.\n"
+"مع وسائط SALT يشتق ويخرج (الحافظة، أو -c إلى stdout).\n"
 
 #: src/kdp.c:64
-msgid "include @YYYY in salt\n"
-msgstr "تضمين @YYYY في الملح\n"
+msgid "Options:\n"
+msgstr "الخيارات:\n"
 
 #: src/kdp.c:66
-msgid "include @MM in salt (with -y: @YYYYMM)\n"
-msgstr "تضمين @MM في الملح (مع -y: @YYYYMM)\n"
-
-#: src/kdp.c:68
-msgid "strategy flags (default -Ap)\n"
-msgstr "أعلام الاستراتيجية (الافتراضي -Ap)\n"
-
-#: src/kdp.c:70
-msgid "remove a profile\n"
-msgstr "إزالة ملف تعريف\n"
-
-#: src/kdp.c:72
-msgid "list profiles\n"
-msgstr "سرد ملفات التعريف\n"
-
-#: src/kdp.c:74
-msgid "select / show active profile\n"
-msgstr "تحديد / عرض ملف التعريف النشط\n"
-
-#: src/kdp.c:76
-msgid "derive password from active profile\n"
-msgstr "اشتقاق كلمة المرور من ملف التعريف النشط\n"
-
-#: src/kdp.c:78
-msgid "print result to stdout\n"
+msgid "write result to stdout instead of clipboard\n"
 msgstr "طباعة النتيجة إلى stdout\n"
 
-#: src/kdp.c:80
-msgid "copy to clipboard (default)\n"
-msgstr "نسخ إلى الحافظة (افتراضي)\n"
+#: src/kdp.c:68
+msgid "readline shell mode\n"
+msgstr "وضع صدفة readline\n"
 
-#: src/kdp.c:82
-msgid "copy to primary selection\n"
-msgstr "نسخ إلى التحديد الأساسي\n"
+#: src/kdp.c:70
+msgid "TUI mode (default when no SALT/COMMAND)\n"
+msgstr "وضع TUI (افتراضي بلا SALT/COMMAND)\n"
 
-#: src/kdp.c:84
-msgid "emit N dated results (year/month profiles)\n"
-msgstr "إصدار N نتائج مؤرخة (ملفات سنة/شهر)\n"
-
-#: src/kdp.c:86
-msgid "normalize BIP-39 word password\n"
-msgstr "تطبيع كلمة مرور كلمات BIP-39\n"
-
-#: src/kdp.c:88
-msgid "show this help (shell)\n"
-msgstr "عرض هذه المساعدة (الصدفة)\n"
-
-#: src/kdp.c:90
-msgid "leave the shell\n"
-msgstr "مغادرة الصدفة\n"
-
-#: src/kdp.c:93
+#: src/kdp.c:72
 msgid "more verbose logging\n"
 msgstr "تسجيل أكثر تفصيلاً\n"
 
-#: src/kdp.c:95
+#: src/kdp.c:74
 msgid "less logging\n"
 msgstr "تسجيل أقل\n"
 
-#: src/kdp.c:97
+#: src/kdp.c:76
 msgid "display this help and exit\n"
 msgstr "عرض هذه المساعدة والخروج\n"
 
-#: src/kdp.c:99
+#: src/kdp.c:78
 msgid "output version information and exit\n"
 msgstr "عرض معلومات الإصدار والخروج\n"
 
-#: src/kdp.c:101
+#: src/kdp.c:80
+msgid "Commands:\n"
+msgstr "الأوامر:\n"
+
+#: src/kdp.c:83
+msgid "create vault or unlock existing\n"
+msgstr "إنشاء خزنة أو فتح موجودة\n"
+
+#: src/kdp.c:85
+msgid "clear session\n"
+msgstr "مسح الجلسة\n"
+
+#: src/kdp.c:87
+msgid "change vault unlock passphrase (after login)\n"
+msgstr "تغيير عبارة مرور فتح الخزنة (بعد تسجيل الدخول)\n"
+
+#: src/kdp.c:90
+msgid "create/update a profile\n"
+msgstr "إنشاء/تحديث ملف تعريف\n"
+
+#: src/kdp.c:92
+msgid "base32|bip39|base58|base62|base85|owasp95\n"
+msgstr "base32|bip39|base58|base62|base85|owasp95\n"
+
+#: src/kdp.c:94
+msgid "pbkdf2|argon2\n"
+msgstr "pbkdf2|argon2\n"
+
+#: src/kdp.c:96
+msgid "output symbol count\n"
+msgstr "عدد رموز الإخراج\n"
+
+#: src/kdp.c:98
+msgid "include @YYYY in salt\n"
+msgstr "تضمين @YYYY في الملح\n"
+
+#: src/kdp.c:100
+msgid "include @MM in salt (with -y: @YYYYMM)\n"
+msgstr "تضمين @MM في الملح (مع -y: @YYYYMM)\n"
+
+#: src/kdp.c:102
+msgid "strategy flags (default -Ap)\n"
+msgstr "أعلام الاستراتيجية (الافتراضي -Ap)\n"
+
+#: src/kdp.c:104
+msgid "remove a profile\n"
+msgstr "إزالة ملف تعريف\n"
+
+#: src/kdp.c:106
+msgid "list profiles\n"
+msgstr "سرد ملفات التعريف\n"
+
+#: src/kdp.c:108
+msgid "select / show active profile\n"
+msgstr "تحديد / عرض ملف التعريف النشط\n"
+
+#: src/kdp.c:110
+msgid "derive password from active profile\n"
+msgstr "اشتقاق كلمة المرور من ملف التعريف النشط\n"
+
+#: src/kdp.c:112
+msgid "print result to stdout\n"
+msgstr "طباعة النتيجة إلى stdout\n"
+
+#: src/kdp.c:114
+msgid "copy to clipboard (default)\n"
+msgstr "نسخ إلى الحافظة (افتراضي)\n"
+
+#: src/kdp.c:116
+msgid "copy to primary selection\n"
+msgstr "نسخ إلى التحديد الأساسي\n"
+
+#: src/kdp.c:118
+msgid "emit N dated results (year/month profiles)\n"
+msgstr "إصدار N نتائج مؤرخة (ملفات سنة/شهر)\n"
+
+#: src/kdp.c:120
+msgid "normalize BIP-39 word password\n"
+msgstr "تطبيع كلمة مرور كلمات BIP-39\n"
+
+#: src/kdp.c:122
+msgid "show this help (shell)\n"
+msgstr "عرض هذه المساعدة (الصدفة)\n"
+
+#: src/kdp.c:124
+msgid "leave the shell\n"
+msgstr "مغادرة الصدفة\n"
+
+#: src/kdp.c:126
 #, c-format
 msgid "Report bugs to: <%s>\n"
 msgstr "بلّغ عن الأخطاء إلى: <%s>\n"
 
-#: src/kdp.c:106 src/kdp.c:237
+#: src/kdp.c:131
 #, c-format
 msgid "kdp: not logged in\n"
 msgstr "kdp: لم يتم تسجيل الدخول\n"
 
-#: src/kdp.c:114
+#: src/kdp.c:139 src/generate.c:316
 #, c-format
 msgid "kdp: failed to load vault for %s\n"
 msgstr "kdp: فشل تحميل خزنة %s\n"
 
-#: src/kdp.c:141
+#: src/kdp.c:167
 #, c-format
 msgid "kdp: invalid expire date: %s\n"
 msgstr "kdp: تاريخ انتهاء غير صالح: %s\n"
 
-#: src/kdp.c:151
+#: src/kdp.c:177
 #, c-format
 msgid "kdp: invalid timeout: %s\n"
 msgstr "kdp: مهلة غير صالحة: %s\n"
 
-#: src/kdp.c:173
+#: src/kdp.c:199
 #, c-format
 msgid "kdp: USER required\n"
 msgstr "kdp: USER مطلوب\n"
 
-#: src/kdp.c:181
+#: src/kdp.c:207
 msgid "Passphrase:"
 msgstr "عبارة المرور:"
 
-#: src/kdp.c:182 src/kdp.c:257
+#: src/kdp.c:208 src/kdp.c:282
 #, c-format
 msgid "kdp: passphrase required\n"
 msgstr "kdp: عبارة المرور مطلوبة\n"
 
-#: src/kdp.c:195 src/kdp.c:551 src/kdp.c:662
+#: src/kdp.c:221 src/kdp.c:572 src/generate.c:190
 #, c-format
 msgid "kdp: invalid passphrase\n"
 msgstr "kdp: عبارة مرور غير صالحة\n"
 
-#: src/kdp.c:208
+#: src/kdp.c:228
 #, c-format
-msgid "kdp: failed to save session\n"
-msgstr "kdp: فشل حفظ الجلسة\n"
+msgid "kdp: failed to set passphrase\n"
+msgstr "kdp: فشل إنشاء كلمة المرور\n"
 
-#: src/kdp.c:248
-#, c-format
-msgid "kdp: login required to change passphrase\n"
-msgstr "kdp: يلزم تسجيل الدخول لتغيير عبارة المرور\n"
-
-#: src/kdp.c:256
-msgid "New passphrase:"
-msgstr "عبارة مرور جديدة:"
-
-#: src/kdp.c:266
-#, c-format
-msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr "kdp: فشل تعيين عبارة المرور (عبارة المرور الحالية غير صالحة؟)\n"
-
-#: src/kdp.c:271 src/kdp.c:456 src/kdp.c:483 src/kdp.c:559
+#: src/kdp.c:233 src/kdp.c:295 src/kdp.c:477 src/kdp.c:504 src/kdp.c:580
 #, c-format
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: فشل حفظ الخزنة\n"
 
-#: src/kdp.c:317
+#: src/kdp.c:246
+#, c-format
+msgid "kdp: failed to save session\n"
+msgstr "kdp: فشل حفظ الجلسة\n"
+
+#: src/kdp.c:273
+#, c-format
+msgid "kdp: login first to create a vault passphrase\n"
+msgstr "kdp: فشل تحديث ملف التعريف (عبارة مرور غير صالحة؟)\n"
+
+#: src/kdp.c:281
+msgid "New passphrase:"
+msgstr "عبارة مرور جديدة:"
+
+#: src/kdp.c:290
+#, c-format
+msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
+msgstr "kdp: فشل تعيين عبارة المرور (عبارة المرور الحالية غير صالحة؟)\n"
+
+#: src/kdp.c:338
 #, c-format
 msgid "kdp: unknown charset: %s\n"
 msgstr "kdp: مجموعة أحرف غير معروفة: %s\n"
 
-#: src/kdp.c:324
+#: src/kdp.c:345
 #, c-format
 msgid "kdp: unknown type: %s\n"
 msgstr "kdp: نوع غير معروف: %s\n"
 
-#: src/kdp.c:332
+#: src/kdp.c:353
 #, c-format
 msgid "kdp: invalid length\n"
 msgstr "kdp: طول غير صالح\n"
 
-#: src/kdp.c:381
+#: src/kdp.c:402
 #, c-format
 msgid "kdp: usage: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
 msgstr "kdp: الاستخدام: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
 
-#: src/kdp.c:396
+#: src/kdp.c:417
 #, c-format
-msgid "kdp: set a passphrase first (kdp passphrase)\n"
-msgstr "kdp: عيّن عبارة مرور أولاً (kdp passphrase)\n"
+msgid "kdp: login required\n"
+msgstr "kdp: USER مطلوب\n"
 
-#: src/kdp.c:426
+#: src/kdp.c:447
 #, c-format
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/kdp.c:433
+#: src/kdp.c:454
 msgid "Master key password:"
 msgstr "كلمة مرور المفتاح الرئيسي:"
 
-#: src/kdp.c:434
+#: src/kdp.c:455
 #, c-format
 msgid "kdp: password required\n"
 msgstr "kdp: كلمة المرور مطلوبة\n"
 
-#: src/kdp.c:443
+#: src/kdp.c:464
 #, c-format
 msgid "kdp: failed to add profile\n"
 msgstr "kdp: فشل إضافة ملف التعريف\n"
 
-#: src/kdp.c:449
+#: src/kdp.c:470
 #, c-format
 msgid "kdp: failed to update profile (invalid passphrase?)\n"
 msgstr "kdp: فشل تحديث ملف التعريف (عبارة مرور غير صالحة؟)\n"
 
-#: src/kdp.c:466
+#: src/kdp.c:487
 #, c-format
 msgid "kdp: usage: kdp remove PROFILE\n"
 msgstr "kdp: الاستخدام: kdp remove PROFILE\n"
 
-#: src/kdp.c:478 src/kdp.c:544
+#: src/kdp.c:499 src/kdp.c:565
 #, c-format
 msgid "kdp: profile not found: %s\n"
 msgstr "kdp: ملف التعريف غير موجود: %s\n"
 
-#: src/kdp.c:534
+#: src/kdp.c:555
 #, c-format
 msgid "kdp: no active profile\n"
 msgstr "kdp: لا يوجد ملف تعريف نشط\n"
 
-#: src/kdp.c:610
+#: src/kdp.c:619
 #, c-format
 msgid "kdp: invalid lookback\n"
 msgstr "kdp: lookback غير صالح\n"
 
-#: src/kdp.c:622
+#: src/kdp.c:631
 #, c-format
 msgid "kdp: usage: kdp generate [OPTIONS] SALT\n"
 msgstr "kdp: الاستخدام: kdp generate [OPTIONS] SALT\n"
 
-#: src/kdp.c:641
-#, c-format
-msgid "kdp: no active profile; use `kdp use PROFILE`\n"
-msgstr "kdp: لا يوجد ملف تعريف نشط؛ استخدم `kdp use PROFILE`\n"
-
-#: src/kdp.c:648
-#, c-format
-msgid "kdp: active profile missing\n"
-msgstr "kdp: ملف التعريف النشط مفقود\n"
-
-#: src/kdp.c:654
-#, c-format
-msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
-msgstr "kdp: --lookback يتطلب ملف تعريف مع -y/--year أو -m/--month\n"
-
-#: src/kdp.c:709
-#, c-format
-msgid "kdp: failed to generate password\n"
-msgstr "kdp: فشل إنشاء كلمة المرور\n"
-
-#: src/kdp.c:769
-#, c-format
-msgid "kdp: failed to copy to clipboard\n"
-msgstr "kdp: فشل النسخ إلى الحافظة\n"
-
-#: src/kdp.c:777
-#, c-format
-msgid "kdp: failed to copy to primary selection\n"
-msgstr "kdp: فشل النسخ إلى التحديد الأساسي\n"
-
-#: src/kdp.c:791
+#: src/kdp.c:652
 #, c-format
 msgid "kdp: usage: kdp decode MNEMONIC...\n"
 msgstr "kdp: الاستخدام: kdp decode MNEMONIC...\n"
 
-#: src/kdp.c:813
+#: src/kdp.c:674
 #, c-format
 msgid "kdp: invalid BIP-39 mnemonic\n"
 msgstr "kdp: عبارة BIP-39 غير صالحة\n"
 
-#: src/kdp.c:863
+#: src/kdp.c:724
 #, c-format
 msgid "kdp: unknown command: %s\n"
 msgstr "kdp: أمر غير معروف: %s\n"
 
-#: src/kdp.c:1120
+#: src/kdp.c:981
 #, c-format
 msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
 msgstr "kdp shell - اكتب 'help' للأوامر، و'exit' للخروج.\n"
 
-#: src/kdp.c:1185
+#: src/kdp.c:1061
 #, c-format
 msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
-#: src/kdp.c:1186
+#: src/kdp.c:1062
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "الرخصة AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/kdp.c:1188
+#: src/kdp.c:1064
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "هذا برنامج حر: لك حرية تغييره وإعادة توزيعه.\n"
 
-#: src/kdp.c:1190
+#: src/kdp.c:1066
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "يعارض هذا المشروع استغلال الذكاء الاصطناعي وهيمنته.\n"
 
-#: src/kdp.c:1191
+#: src/kdp.c:1067
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "يرفض هذا المشروع الترخيص بأسلوب MIT بلا تفكير والترخيص بأسلوب BSD الساذج سياسياً.\n"
 
-#: src/kdp.c:1194
+#: src/kdp.c:1070
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "لا توجد أي ضمانة، في الحدود التي يسمح بها القانون.\n"
+
+#: src/tui.c:108
+#, c-format
+msgid "Passphrase for %s:"
+msgstr "عبارة مرور لـ %s:"
+
+#: src/tui.c:114
+msgid "passphrase required"
+msgstr "عبارة المرور مطلوبة"
+
+#: src/tui.c:121 src/tui.c:173 src/tui.c:241 src/tui.c:358 src/tui.c:453
+msgid "failed to load vault"
+msgstr "فشل تحميل الخزنة"
+
+#: src/tui.c:129
+msgid "invalid passphrase"
+msgstr "عبارة مرور غير صالحة"
+
+#: src/tui.c:136
+msgid "failed to create vault passphrase"
+msgstr "فشل إنشاء عبارة مرور الخزنة"
+
+#: src/tui.c:149
+msgid "failed to save session"
+msgstr "فشل حفظ الجلسة"
+
+#: src/tui.c:152
+msgid "logged in"
+msgstr "تم تسجيل الدخول"
+
+#: src/tui.c:158
+msgid "no profiles; use shell: kdp -i"
+msgstr "لا توجد ملفات تعريف؛ استخدم الصدفة: kdp -i"
+
+#: src/tui.c:167 src/tui.c:347
+msgid "user has no profiles"
+msgstr "المستخدم بلا ملفات تعريف"
+
+#: src/tui.c:178 src/tui.c:364
+msgid "profile not found"
+msgstr "ملف التعريف غير موجود"
+
+#: src/tui.c:184 src/tui.c:463
+msgid "failed to save vault"
+msgstr "فشل حفظ الخزنة"
+
+#: src/tui.c:190
+#, c-format
+msgid "active: %s - %s"
+msgstr "نشط: %s - %s"
+
+#: src/tui.c:209
+msgid "cancelled"
+msgstr "أُلغي"
+
+#: src/tui.c:217
+msgid "no salt selected"
+msgstr "لم يُحدد ملح"
+
+#: src/tui.c:221
+msgid "select a profile first"
+msgstr "حدد ملف تعريف أولاً"
+
+#: src/tui.c:252
+msgid "generate failed"
+msgstr "فشل الإنشاء"
+
+#: src/tui.c:265
+msgid "clipboard copy failed"
+msgstr "فشل النسخ إلى الحافظة"
+
+#: src/tui.c:269
+msgid "copied to clipboard"
+msgstr "نُسخ إلى الحافظة"
+
+#: src/tui.c:276
+msgid "kdp TUI help"
+msgstr "مساعدة واجهة kdp"
+
+#: src/tui.c:278
+msgid "Tab / h / l     switch left/right pane"
+msgstr "Tab / h / l     تبديل اللوحة"
+
+#: src/tui.c:279
+msgid "j/k / arrows    move selection"
+msgstr "j/k / أسهم      تحريك التحديد"
+
+#: src/tui.c:280
+msgid "gg / G          top / bottom"
+msgstr "gg / G          أعلى / أسفل"
+
+#: src/tui.c:281
+msgid "Ctrl-d / Ctrl-u page down / up"
+msgstr "Ctrl-d / Ctrl-u صفحة لأسفل / لأعلى"
+
+#: src/tui.c:282
+msgid "Enter (left)    select user/profile (login if needed)"
+msgstr "Enter (يسار)    تحديد مستخدم/ملف (وتسجيل الدخول عند الحاجة)"
+
+#: src/tui.c:283
+msgid "e (left)        edit profile parameters"
+msgstr "e (يسار)        تحرير معاملات ملف التعريف"
+
+#: src/tui.c:284
+msgid "Enter (right)   generate password and copy"
+msgstr "Enter (يمين)    إنشاء كلمة المرور والنسخ"
+
+#: src/tui.c:285
+msgid "a / i (right)   add salt"
+msgstr "a / i (يمين)    إضافة ملح"
+
+#: src/tui.c:286
+msgid "d (right)       delete salt"
+msgstr "d (يمين)        حذف الملح"
+
+#: src/tui.c:287
+msgid "1 (right)       toggle password display"
+msgstr "1 (يمين)        إظهار/إخفاء كلمة المرور"
+
+#: src/tui.c:288
+msgid "0,2-9 (right)   lookback N history (0=10; year/month)"
+msgstr "0,2-9 (يمين)    سجل lookback N (0=10؛ سنة/شهر)"
+
+#: src/tui.c:289
+msgid "r               reload profile list"
+msgstr "r               إعادة تحميل القائمة"
+
+#: src/tui.c:290
+msgid "? / H           this help (q to close)"
+msgstr "? / H           هذه المساعدة (q للإغلاق)"
+
+#: src/tui.c:291
+msgid "q / Esc         quit"
+msgstr "q / Esc         خروج"
+
+#: src/tui.c:292
+msgid "Press any key..."
+msgstr "اضغط أي مفتاح..."
+
+#: src/tui.c:342
+msgid "no profile selected"
+msgstr "لم يُحدد ملف تعريف"
+
+#: src/tui.c:383
+msgid "Edit profile"
+msgstr "تحرير ملف التعريف"
+
+#: src/tui.c:389
+msgid "charset"
+msgstr "مجموعة الأحرف"
+
+#: src/tui.c:390
+msgid "type"
+msgstr "النوع"
+
+#: src/tui.c:391
+msgid "length"
+msgstr "الطول"
+
+#: src/tui.c:392
+msgid "year (@YYYY)"
+msgstr "سنة (@YYYY)"
+
+#: src/tui.c:393
+msgid "month (@MM)"
+msgstr "شهر (@MM)"
+
+#: src/tui.c:394
+msgid "strategy -A/--alnum"
+msgstr "استراتيجية -A/--alnum"
+
+#: src/tui.c:395
+msgid "strategy -a/--alpha"
+msgstr "استراتيجية -a/--alpha"
+
+#: src/tui.c:396
+msgid "strategy -u/--uppercase"
+msgstr "استراتيجية -u/--uppercase"
+
+#: src/tui.c:397
+msgid "strategy -n/--number"
+msgstr "استراتيجية -n/--number"
+
+#: src/tui.c:398
+msgid "strategy -p/--punct"
+msgstr "استراتيجية -p/--punct"
+
+#: src/tui.c:404 src/tui.c:406
+msgid "yes"
+msgstr "نعم"
+
+#: src/tui.c:404 src/tui.c:406
+msgid "no"
+msgstr "لا"
+
+#: src/tui.c:408 src/tui.c:410 src/tui.c:412 src/tui.c:414 src/tui.c:416
+msgid "on"
+msgstr "تشغيل"
+
+#: src/tui.c:408 src/tui.c:410 src/tui.c:412 src/tui.c:414 src/tui.c:416
+msgid "off"
+msgstr "إيقاف"
+
+#: src/tui.c:429
+msgid "strategy"
+msgstr "الاستراتيجية"
+
+#: src/tui.c:431
+msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
+msgstr "j/k: حقل  Enter/Space/h/l: تغيير  +/-: طول  s: حفظ  Esc: إلغاء"
+
+#: src/tui.c:441
+msgid "edit cancelled"
+msgstr "أُلغي التحرير"
+
+#: src/tui.c:458
+msgid "failed to update profile"
+msgstr "فشل تحديث ملف التعريف"
+
+#: src/tui.c:467
+msgid "profile saved"
+msgstr "تم حفظ ملف التعريف"
+
+#: src/tui.c:510
+msgid "Length:"
+msgstr "الطول:"
+
+#: src/tui.c:515
+msgid "invalid length"
+msgstr "طول غير صالح"
+
+#: src/tui.c:588
+msgid "TUI"
+msgstr "TUI"
+
+#: src/tui.c:592 src/tui.c:595
+msgid "Salts (in-memory)"
+msgstr "أملاح (في الذاكرة)"
+
+#: src/tui.c:592
+msgid "show"
+msgstr "عرض"
+
+#: src/tui.c:617
+msgid "no profile"
+msgstr "بلا ملف"
+
+#: src/tui.c:695
+msgid "(generate failed)"
+msgstr "(فشل الإنشاء)"
+
+#: src/tui.c:723
+msgid "Tab: pane  Enter: copy  e: edit  1: show  0/2-9: N  a: add  ?: help  q: quit"
+msgstr "Tab: لوحة  Enter: نسخ  e: تحرير  1: عرض  0/2-9: N  a: إضافة  ?: مساعدة  q: خروج"
+
+#: src/tui.c:809
+msgid "reloaded"
+msgstr "أُعيد التحميل"
+
+#: src/tui.c:871
+msgid "password display on"
+msgstr "عرض كلمة المرور مفعّل"
+
+#: src/tui.c:871
+msgid "password display off"
+msgstr "عرض كلمة المرور معطّل"
+
+#: src/tui.c:882
+#, c-format
+msgid "lookback N=%d"
+msgstr "lookback N=%d"
+
+#: src/tui.c:889
+msgid "Salt:"
+msgstr "الملح:"
+
+#: src/tui.c:894
+msgid "salt added"
+msgstr "أُضيف الملح"
+
+#: src/tui.c:896
+msgid "salt list full"
+msgstr "قائمة الأملاح ممتلئة"
+
+#: src/tui.c:910
+msgid "salt removed"
+msgstr "حُذف الملح"
+
+#: src/generate.c:172
+#, c-format
+msgid "kdp: no active profile; use `kdp use PROFILE`\n"
+msgstr "kdp: لا يوجد ملف تعريف نشط؛ استخدم `kdp use PROFILE`\n"
+
+#: src/generate.c:178
+#, c-format
+msgid "kdp: active profile missing\n"
+msgstr "kdp: ملف التعريف النشط مفقود\n"
+
+#: src/generate.c:183
+#, c-format
+msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
+msgstr "kdp: --lookback يتطلب ملف تعريف مع -y/--year أو -m/--month\n"
+
+#: src/generate.c:235
+#, c-format
+msgid "kdp: failed to generate password\n"
+msgstr "kdp: فشل إنشاء كلمة المرور\n"
+
+#: src/generate.c:289
+#, c-format
+msgid "kdp: failed to copy to clipboard\n"
+msgstr "kdp: فشل النسخ إلى الحافظة\n"
+
+#: src/generate.c:297
+#, c-format
+msgid "kdp: failed to copy to primary selection\n"
+msgstr "kdp: فشل النسخ إلى التحديد الأساسي\n"
+
+#~ msgid ""
+#~ "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+#~ "Key-derived password manager. No COMMAND starts an interactive shell.\n"
+#~ msgstr ""
+#~ "الاستخدام: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+#~ "مدير كلمات مرور مشتقة من مفتاح. بدون COMMAND يبدأ صدفة تفاعلية.\n"
+
+#~ msgid "unlock vault\n"
+#~ msgstr "فتح الخزنة\n"
+
+#, c-format
+#~ msgid "kdp: set a passphrase first (kdp passphrase)\n"
+#~ msgstr "kdp: عيّن عبارة مرور أولاً (kdp passphrase)\n"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 15:05+0800\n"
+"POT-Creation-Date: 2026-09-14 16:42+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,331 +17,657 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/kdp.c:42
+#: src/kdp.c:58
 msgid ""
 "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
-"Key-derived password manager. No COMMAND starts an interactive shell.\n"
+"       kdp [OPTION]... SALT...\n"
+"Key-derived password manager. Default UI is the TUI; -i starts a shell.\n"
+"With SALT arguments, derive passwords and exit (clipboard, or -c stdout).\n"
 msgstr ""
 "사용법: kdp [OPTION]... [COMMAND [ARGS]...]\n"
-"키 파생 비밀번호 관리자. COMMAND 없으면 대화형 셸을 시작합니다.\n"
-
-#: src/kdp.c:46
-msgid "Commands:\n"
-msgstr "명령:\n"
-
-#: src/kdp.c:49
-msgid "unlock vault\n"
-msgstr "볼트 잠금 해제\n"
-
-#: src/kdp.c:51
-msgid "clear session\n"
-msgstr "세션 지우기\n"
-
-#: src/kdp.c:53
-msgid "set/change vault unlock passphrase\n"
-msgstr "볼트 잠금 해제 패스프레이즈 설정/변경\n"
-
-#: src/kdp.c:56
-msgid "create/update a profile\n"
-msgstr "프로필 생성/업데이트\n"
-
-#: src/kdp.c:58
-msgid "base32|bip39|base58|base62|base85|owasp95\n"
-msgstr "base32|bip39|base58|base62|base85|owasp95\n"
-
-#: src/kdp.c:60
-msgid "pbkdf2|argon2\n"
-msgstr "pbkdf2|argon2\n"
-
-#: src/kdp.c:62
-msgid "output symbol count\n"
-msgstr "출력 기호 수\n"
+"       kdp [OPTION]... SALT...\n"
+"키 파생 비밀번호 관리자. 기본 UI는 TUI; -i로 셸 시작.\n"
+"SALT 인자가 있으면 파생 후 종료(클립보드, 또는 -c stdout).\n"
 
 #: src/kdp.c:64
-msgid "include @YYYY in salt\n"
-msgstr "솔트에 @YYYY 포함\n"
+msgid "Options:\n"
+msgstr "옵션:\n"
 
 #: src/kdp.c:66
-msgid "include @MM in salt (with -y: @YYYYMM)\n"
-msgstr "솔트에 @MM 포함 (-y와 함께면 @YYYYMM)\n"
-
-#: src/kdp.c:68
-msgid "strategy flags (default -Ap)\n"
-msgstr "전략 플래그 (기본 -Ap)\n"
-
-#: src/kdp.c:70
-msgid "remove a profile\n"
-msgstr "프로필 제거\n"
-
-#: src/kdp.c:72
-msgid "list profiles\n"
-msgstr "프로필 목록\n"
-
-#: src/kdp.c:74
-msgid "select / show active profile\n"
-msgstr "활성 프로필 선택/표시\n"
-
-#: src/kdp.c:76
-msgid "derive password from active profile\n"
-msgstr "활성 프로필에서 비밀번호 파생\n"
-
-#: src/kdp.c:78
-msgid "print result to stdout\n"
+msgid "write result to stdout instead of clipboard\n"
 msgstr "결과를 표준 출력으로 인쇄\n"
 
-#: src/kdp.c:80
-msgid "copy to clipboard (default)\n"
-msgstr "클립보드로 복사 (기본)\n"
+#: src/kdp.c:68
+msgid "readline shell mode\n"
+msgstr "readline 셸 모드\n"
 
-#: src/kdp.c:82
-msgid "copy to primary selection\n"
-msgstr "기본 선택 영역으로 복사\n"
+#: src/kdp.c:70
+msgid "TUI mode (default when no SALT/COMMAND)\n"
+msgstr "TUI 모드 (SALT/COMMAND 없을 때 기본)\n"
 
-#: src/kdp.c:84
-msgid "emit N dated results (year/month profiles)\n"
-msgstr "날짜가 있는 결과 N개 출력 (연/월 프로필)\n"
-
-#: src/kdp.c:86
-msgid "normalize BIP-39 word password\n"
-msgstr "BIP-39 단어 비밀번호 정규화\n"
-
-#: src/kdp.c:88
-msgid "show this help (shell)\n"
-msgstr "이 도움말 표시 (셸)\n"
-
-#: src/kdp.c:90
-msgid "leave the shell\n"
-msgstr "셸 종료\n"
-
-#: src/kdp.c:93
+#: src/kdp.c:72
 msgid "more verbose logging\n"
 msgstr "더 자세한 로깅\n"
 
-#: src/kdp.c:95
+#: src/kdp.c:74
 msgid "less logging\n"
 msgstr "로깅 줄이기\n"
 
-#: src/kdp.c:97
+#: src/kdp.c:76
 msgid "display this help and exit\n"
 msgstr "이 도움말을 표시하고 종료\n"
 
-#: src/kdp.c:99
+#: src/kdp.c:78
 msgid "output version information and exit\n"
 msgstr "버전 정보를 출력하고 종료\n"
 
-#: src/kdp.c:101
+#: src/kdp.c:80
+msgid "Commands:\n"
+msgstr "명령:\n"
+
+#: src/kdp.c:83
+msgid "create vault or unlock existing\n"
+msgstr "볼트 생성 또는 기존 잠금 해제\n"
+
+#: src/kdp.c:85
+msgid "clear session\n"
+msgstr "세션 지우기\n"
+
+#: src/kdp.c:87
+msgid "change vault unlock passphrase (after login)\n"
+msgstr "볼트 잠금 해제 패스프레이즈 변경 (로그인 후)\n"
+
+#: src/kdp.c:90
+msgid "create/update a profile\n"
+msgstr "프로필 생성/업데이트\n"
+
+#: src/kdp.c:92
+msgid "base32|bip39|base58|base62|base85|owasp95\n"
+msgstr "base32|bip39|base58|base62|base85|owasp95\n"
+
+#: src/kdp.c:94
+msgid "pbkdf2|argon2\n"
+msgstr "pbkdf2|argon2\n"
+
+#: src/kdp.c:96
+msgid "output symbol count\n"
+msgstr "출력 기호 수\n"
+
+#: src/kdp.c:98
+msgid "include @YYYY in salt\n"
+msgstr "솔트에 @YYYY 포함\n"
+
+#: src/kdp.c:100
+msgid "include @MM in salt (with -y: @YYYYMM)\n"
+msgstr "솔트에 @MM 포함 (-y와 함께면 @YYYYMM)\n"
+
+#: src/kdp.c:102
+msgid "strategy flags (default -Ap)\n"
+msgstr "전략 플래그 (기본 -Ap)\n"
+
+#: src/kdp.c:104
+msgid "remove a profile\n"
+msgstr "프로필 제거\n"
+
+#: src/kdp.c:106
+msgid "list profiles\n"
+msgstr "프로필 목록\n"
+
+#: src/kdp.c:108
+msgid "select / show active profile\n"
+msgstr "활성 프로필 선택/표시\n"
+
+#: src/kdp.c:110
+msgid "derive password from active profile\n"
+msgstr "활성 프로필에서 비밀번호 파생\n"
+
+#: src/kdp.c:112
+msgid "print result to stdout\n"
+msgstr "결과를 표준 출력으로 인쇄\n"
+
+#: src/kdp.c:114
+msgid "copy to clipboard (default)\n"
+msgstr "클립보드로 복사 (기본)\n"
+
+#: src/kdp.c:116
+msgid "copy to primary selection\n"
+msgstr "기본 선택 영역으로 복사\n"
+
+#: src/kdp.c:118
+msgid "emit N dated results (year/month profiles)\n"
+msgstr "날짜가 있는 결과 N개 출력 (연/월 프로필)\n"
+
+#: src/kdp.c:120
+msgid "normalize BIP-39 word password\n"
+msgstr "BIP-39 단어 비밀번호 정규화\n"
+
+#: src/kdp.c:122
+msgid "show this help (shell)\n"
+msgstr "이 도움말 표시 (셸)\n"
+
+#: src/kdp.c:124
+msgid "leave the shell\n"
+msgstr "셸 종료\n"
+
+#: src/kdp.c:126
 #, c-format
 msgid "Report bugs to: <%s>\n"
 msgstr "버그 보고: <%s>\n"
 
-#: src/kdp.c:106 src/kdp.c:237
+#: src/kdp.c:131
 #, c-format
 msgid "kdp: not logged in\n"
 msgstr "kdp: 로그인되지 않음\n"
 
-#: src/kdp.c:114
+#: src/kdp.c:139 src/generate.c:316
 #, c-format
 msgid "kdp: failed to load vault for %s\n"
 msgstr "kdp: %s의 볼트를 불러오지 못함\n"
 
-#: src/kdp.c:141
+#: src/kdp.c:167
 #, c-format
 msgid "kdp: invalid expire date: %s\n"
 msgstr "kdp: 잘못된 만료 날짜: %s\n"
 
-#: src/kdp.c:151
+#: src/kdp.c:177
 #, c-format
 msgid "kdp: invalid timeout: %s\n"
 msgstr "kdp: 잘못된 제한 시간: %s\n"
 
-#: src/kdp.c:173
+#: src/kdp.c:199
 #, c-format
 msgid "kdp: USER required\n"
 msgstr "kdp: USER 필요\n"
 
-#: src/kdp.c:181
+#: src/kdp.c:207
 msgid "Passphrase:"
 msgstr "패스프레이즈:"
 
-#: src/kdp.c:182 src/kdp.c:257
+#: src/kdp.c:208 src/kdp.c:282
 #, c-format
 msgid "kdp: passphrase required\n"
 msgstr "kdp: 패스프레이즈 필요\n"
 
-#: src/kdp.c:195 src/kdp.c:551 src/kdp.c:662
+#: src/kdp.c:221 src/kdp.c:572 src/generate.c:190
 #, c-format
 msgid "kdp: invalid passphrase\n"
 msgstr "kdp: 잘못된 패스프레이즈\n"
 
-#: src/kdp.c:208
+#: src/kdp.c:228
 #, c-format
-msgid "kdp: failed to save session\n"
-msgstr "kdp: 세션을 저장하지 못함\n"
+msgid "kdp: failed to set passphrase\n"
+msgstr "kdp: 비밀번호를 생성하지 못함\n"
 
-#: src/kdp.c:248
-#, c-format
-msgid "kdp: login required to change passphrase\n"
-msgstr "kdp: 패스프레이즈 변경에는 로그인 필요\n"
-
-#: src/kdp.c:256
-msgid "New passphrase:"
-msgstr "새 패스프레이즈:"
-
-#: src/kdp.c:266
-#, c-format
-msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr "kdp: 패스프레이즈를 설정하지 못함 (현재 패스프레이즈가 잘못됨?)\n"
-
-#: src/kdp.c:271 src/kdp.c:456 src/kdp.c:483 src/kdp.c:559
+#: src/kdp.c:233 src/kdp.c:295 src/kdp.c:477 src/kdp.c:504 src/kdp.c:580
 #, c-format
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: 볼트를 저장하지 못함\n"
 
-#: src/kdp.c:317
+#: src/kdp.c:246
+#, c-format
+msgid "kdp: failed to save session\n"
+msgstr "kdp: 세션을 저장하지 못함\n"
+
+#: src/kdp.c:273
+#, c-format
+msgid "kdp: login first to create a vault passphrase\n"
+msgstr "kdp: 프로필을 업데이트하지 못함 (패스프레이즈가 잘못됨?)\n"
+
+#: src/kdp.c:281
+msgid "New passphrase:"
+msgstr "새 패스프레이즈:"
+
+#: src/kdp.c:290
+#, c-format
+msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
+msgstr "kdp: 패스프레이즈를 설정하지 못함 (현재 패스프레이즈가 잘못됨?)\n"
+
+#: src/kdp.c:338
 #, c-format
 msgid "kdp: unknown charset: %s\n"
 msgstr "kdp: 알 수 없는 문자셋: %s\n"
 
-#: src/kdp.c:324
+#: src/kdp.c:345
 #, c-format
 msgid "kdp: unknown type: %s\n"
 msgstr "kdp: 알 수 없는 유형: %s\n"
 
-#: src/kdp.c:332
+#: src/kdp.c:353
 #, c-format
 msgid "kdp: invalid length\n"
 msgstr "kdp: 잘못된 길이\n"
 
-#: src/kdp.c:381
+#: src/kdp.c:402
 #, c-format
 msgid "kdp: usage: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
 msgstr "kdp: 사용법: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
 
-#: src/kdp.c:396
+#: src/kdp.c:417
 #, c-format
-msgid "kdp: set a passphrase first (kdp passphrase)\n"
-msgstr "kdp: 먼저 패스프레이즈를 설정하세요 (kdp passphrase)\n"
+msgid "kdp: login required\n"
+msgstr "kdp: USER 필요\n"
 
-#: src/kdp.c:426
+#: src/kdp.c:447
 #, c-format
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/kdp.c:433
+#: src/kdp.c:454
 msgid "Master key password:"
 msgstr "마스터 키 비밀번호:"
 
-#: src/kdp.c:434
+#: src/kdp.c:455
 #, c-format
 msgid "kdp: password required\n"
 msgstr "kdp: 비밀번호 필요\n"
 
-#: src/kdp.c:443
+#: src/kdp.c:464
 #, c-format
 msgid "kdp: failed to add profile\n"
 msgstr "kdp: 프로필을 추가하지 못함\n"
 
-#: src/kdp.c:449
+#: src/kdp.c:470
 #, c-format
 msgid "kdp: failed to update profile (invalid passphrase?)\n"
 msgstr "kdp: 프로필을 업데이트하지 못함 (패스프레이즈가 잘못됨?)\n"
 
-#: src/kdp.c:466
+#: src/kdp.c:487
 #, c-format
 msgid "kdp: usage: kdp remove PROFILE\n"
 msgstr "kdp: 사용법: kdp remove PROFILE\n"
 
-#: src/kdp.c:478 src/kdp.c:544
+#: src/kdp.c:499 src/kdp.c:565
 #, c-format
 msgid "kdp: profile not found: %s\n"
 msgstr "kdp: 프로필을 찾을 수 없음: %s\n"
 
-#: src/kdp.c:534
+#: src/kdp.c:555
 #, c-format
 msgid "kdp: no active profile\n"
 msgstr "kdp: 활성 프로필 없음\n"
 
-#: src/kdp.c:610
+#: src/kdp.c:619
 #, c-format
 msgid "kdp: invalid lookback\n"
 msgstr "kdp: 잘못된 lookback\n"
 
-#: src/kdp.c:622
+#: src/kdp.c:631
 #, c-format
 msgid "kdp: usage: kdp generate [OPTIONS] SALT\n"
 msgstr "kdp: 사용법: kdp generate [OPTIONS] SALT\n"
 
-#: src/kdp.c:641
-#, c-format
-msgid "kdp: no active profile; use `kdp use PROFILE`\n"
-msgstr "kdp: 활성 프로필 없음; `kdp use PROFILE`을 사용하세요\n"
-
-#: src/kdp.c:648
-#, c-format
-msgid "kdp: active profile missing\n"
-msgstr "kdp: 활성 프로필이 없음\n"
-
-#: src/kdp.c:654
-#, c-format
-msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
-msgstr "kdp: --lookback에는 -y/--year 또는 -m/--month 프로필이 필요함\n"
-
-#: src/kdp.c:709
-#, c-format
-msgid "kdp: failed to generate password\n"
-msgstr "kdp: 비밀번호를 생성하지 못함\n"
-
-#: src/kdp.c:769
-#, c-format
-msgid "kdp: failed to copy to clipboard\n"
-msgstr "kdp: 클립보드로 복사하지 못함\n"
-
-#: src/kdp.c:777
-#, c-format
-msgid "kdp: failed to copy to primary selection\n"
-msgstr "kdp: 기본 선택 영역으로 복사하지 못함\n"
-
-#: src/kdp.c:791
+#: src/kdp.c:652
 #, c-format
 msgid "kdp: usage: kdp decode MNEMONIC...\n"
 msgstr "kdp: 사용법: kdp decode MNEMONIC...\n"
 
-#: src/kdp.c:813
+#: src/kdp.c:674
 #, c-format
 msgid "kdp: invalid BIP-39 mnemonic\n"
 msgstr "kdp: 잘못된 BIP-39 니모닉\n"
 
-#: src/kdp.c:863
+#: src/kdp.c:724
 #, c-format
 msgid "kdp: unknown command: %s\n"
 msgstr "kdp: 알 수 없는 명령: %s\n"
 
-#: src/kdp.c:1120
+#: src/kdp.c:981
 #, c-format
 msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
 msgstr "kdp shell - 명령은 'help', 종료는 'exit'.\n"
 
-#: src/kdp.c:1185
+#: src/kdp.c:1061
 #, c-format
 msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
-#: src/kdp.c:1186
+#: src/kdp.c:1062
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "라이선스 AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/kdp.c:1188
+#: src/kdp.c:1064
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "이것은 자유 소프트웨어입니다. 자유롭게 변경하고 재배포할 수 있습니다.\n"
 
-#: src/kdp.c:1190
+#: src/kdp.c:1066
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "이 프로젝트는 AI 착취와 AI 패권에 반대합니다.\n"
 
-#: src/kdp.c:1191
+#: src/kdp.c:1067
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "이 프로젝트는 무분별한 MIT식 라이선스와 정치적으로 순진한 BSD식 라이선스를 거부합니다.\n"
 
-#: src/kdp.c:1194
+#: src/kdp.c:1070
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "법이 허용하는 범위에서 어떠한 보증도 없습니다.\n"
+
+#: src/tui.c:108
+#, c-format
+msgid "Passphrase for %s:"
+msgstr "%s 패스프레이즈:"
+
+#: src/tui.c:114
+msgid "passphrase required"
+msgstr "패스프레이즈 필요"
+
+#: src/tui.c:121 src/tui.c:173 src/tui.c:241 src/tui.c:358 src/tui.c:453
+msgid "failed to load vault"
+msgstr "볼트를 불러오지 못함"
+
+#: src/tui.c:129
+msgid "invalid passphrase"
+msgstr "잘못된 패스프레이즈"
+
+#: src/tui.c:136
+msgid "failed to create vault passphrase"
+msgstr "볼트 패스프레이즈 생성 실패"
+
+#: src/tui.c:149
+msgid "failed to save session"
+msgstr "세션을 저장하지 못함"
+
+#: src/tui.c:152
+msgid "logged in"
+msgstr "로그인됨"
+
+#: src/tui.c:158
+msgid "no profiles; use shell: kdp -i"
+msgstr "프로필 없음; 셸 사용: kdp -i"
+
+#: src/tui.c:167 src/tui.c:347
+msgid "user has no profiles"
+msgstr "사용자에 프로필 없음"
+
+#: src/tui.c:178 src/tui.c:364
+msgid "profile not found"
+msgstr "프로필을 찾을 수 없음"
+
+#: src/tui.c:184 src/tui.c:463
+msgid "failed to save vault"
+msgstr "볼트를 저장하지 못함"
+
+#: src/tui.c:190
+#, c-format
+msgid "active: %s - %s"
+msgstr "활성: %s - %s"
+
+#: src/tui.c:209
+msgid "cancelled"
+msgstr "취소됨"
+
+#: src/tui.c:217
+msgid "no salt selected"
+msgstr "솔트 미선택"
+
+#: src/tui.c:221
+msgid "select a profile first"
+msgstr "먼저 프로필을 선택하세요"
+
+#: src/tui.c:252
+msgid "generate failed"
+msgstr "생성 실패"
+
+#: src/tui.c:265
+msgid "clipboard copy failed"
+msgstr "클립보드 복사 실패"
+
+#: src/tui.c:269
+msgid "copied to clipboard"
+msgstr "클립보드에 복사됨"
+
+#: src/tui.c:276
+msgid "kdp TUI help"
+msgstr "kdp TUI 도움말"
+
+#: src/tui.c:278
+msgid "Tab / h / l     switch left/right pane"
+msgstr "Tab / h / l     좌/우 패널 전환"
+
+#: src/tui.c:279
+msgid "j/k / arrows    move selection"
+msgstr "j/k / 화살표    선택 이동"
+
+#: src/tui.c:280
+msgid "gg / G          top / bottom"
+msgstr "gg / G          맨 위 / 맨 아래"
+
+#: src/tui.c:281
+msgid "Ctrl-d / Ctrl-u page down / up"
+msgstr "Ctrl-d / Ctrl-u 페이지 아래 / 위"
+
+#: src/tui.c:282
+msgid "Enter (left)    select user/profile (login if needed)"
+msgstr "Enter(왼쪽)     사용자/프로필 선택(필요 시 로그인)"
+
+#: src/tui.c:283
+msgid "e (left)        edit profile parameters"
+msgstr "e(왼쪽)         프로필 매개변수 편집"
+
+#: src/tui.c:284
+msgid "Enter (right)   generate password and copy"
+msgstr "Enter(오른쪽)   비밀번호 생성 및 복사"
+
+#: src/tui.c:285
+msgid "a / i (right)   add salt"
+msgstr "a / i(오른쪽)   솔트 추가"
+
+#: src/tui.c:286
+msgid "d (right)       delete salt"
+msgstr "d(오른쪽)       솔트 삭제"
+
+#: src/tui.c:287
+msgid "1 (right)       toggle password display"
+msgstr "1(오른쪽)       비밀번호 표시 전환"
+
+#: src/tui.c:288
+msgid "0,2-9 (right)   lookback N history (0=10; year/month)"
+msgstr "0,2-9(오른쪽)   lookback N 기록(0=10; 연/월)"
+
+#: src/tui.c:289
+msgid "r               reload profile list"
+msgstr "r               프로필 목록 다시 로드"
+
+#: src/tui.c:290
+msgid "? / H           this help (q to close)"
+msgstr "? / H           이 도움말(q로 닫기)"
+
+#: src/tui.c:291
+msgid "q / Esc         quit"
+msgstr "q / Esc         종료"
+
+#: src/tui.c:292
+msgid "Press any key..."
+msgstr "아무 키나 누르세요…"
+
+#: src/tui.c:342
+msgid "no profile selected"
+msgstr "프로필 미선택"
+
+#: src/tui.c:383
+msgid "Edit profile"
+msgstr "프로필 편집"
+
+#: src/tui.c:389
+msgid "charset"
+msgstr "문자셋"
+
+#: src/tui.c:390
+msgid "type"
+msgstr "유형"
+
+#: src/tui.c:391
+msgid "length"
+msgstr "길이"
+
+#: src/tui.c:392
+msgid "year (@YYYY)"
+msgstr "연 (@YYYY)"
+
+#: src/tui.c:393
+msgid "month (@MM)"
+msgstr "월 (@MM)"
+
+#: src/tui.c:394
+msgid "strategy -A/--alnum"
+msgstr "전략 -A/--alnum"
+
+#: src/tui.c:395
+msgid "strategy -a/--alpha"
+msgstr "전략 -a/--alpha"
+
+#: src/tui.c:396
+msgid "strategy -u/--uppercase"
+msgstr "전략 -u/--uppercase"
+
+#: src/tui.c:397
+msgid "strategy -n/--number"
+msgstr "전략 -n/--number"
+
+#: src/tui.c:398
+msgid "strategy -p/--punct"
+msgstr "전략 -p/--punct"
+
+#: src/tui.c:404 src/tui.c:406
+msgid "yes"
+msgstr "예"
+
+#: src/tui.c:404 src/tui.c:406
+msgid "no"
+msgstr "아니오"
+
+#: src/tui.c:408 src/tui.c:410 src/tui.c:412 src/tui.c:414 src/tui.c:416
+msgid "on"
+msgstr "켜짐"
+
+#: src/tui.c:408 src/tui.c:410 src/tui.c:412 src/tui.c:414 src/tui.c:416
+msgid "off"
+msgstr "꺼짐"
+
+#: src/tui.c:429
+msgid "strategy"
+msgstr "전략"
+
+#: src/tui.c:431
+msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
+msgstr "j/k: 필드  Enter/Space/h/l: 변경  +/-: 길이  s: 저장  Esc: 취소"
+
+#: src/tui.c:441
+msgid "edit cancelled"
+msgstr "편집 취소됨"
+
+#: src/tui.c:458
+msgid "failed to update profile"
+msgstr "프로필 업데이트 실패"
+
+#: src/tui.c:467
+msgid "profile saved"
+msgstr "프로필 저장됨"
+
+#: src/tui.c:510
+msgid "Length:"
+msgstr "길이:"
+
+#: src/tui.c:515
+msgid "invalid length"
+msgstr "잘못된 길이"
+
+#: src/tui.c:588
+msgid "TUI"
+msgstr "TUI"
+
+#: src/tui.c:592 src/tui.c:595
+msgid "Salts (in-memory)"
+msgstr "솔트(메모리)"
+
+#: src/tui.c:592
+msgid "show"
+msgstr "표시"
+
+#: src/tui.c:617
+msgid "no profile"
+msgstr "프로필 없음"
+
+#: src/tui.c:695
+msgid "(generate failed)"
+msgstr "(생성 실패)"
+
+#: src/tui.c:723
+msgid "Tab: pane  Enter: copy  e: edit  1: show  0/2-9: N  a: add  ?: help  q: quit"
+msgstr "Tab: 패널  Enter: 복사  e: 편집  1: 표시  0/2-9: N  a: 추가  ?: 도움말  q: 종료"
+
+#: src/tui.c:809
+msgid "reloaded"
+msgstr "다시 로드됨"
+
+#: src/tui.c:871
+msgid "password display on"
+msgstr "비밀번호 표시 켜짐"
+
+#: src/tui.c:871
+msgid "password display off"
+msgstr "비밀번호 표시 꺼짐"
+
+#: src/tui.c:882
+#, c-format
+msgid "lookback N=%d"
+msgstr "lookback N=%d"
+
+#: src/tui.c:889
+msgid "Salt:"
+msgstr "솔트:"
+
+#: src/tui.c:894
+msgid "salt added"
+msgstr "솔트 추가됨"
+
+#: src/tui.c:896
+msgid "salt list full"
+msgstr "솔트 목록이 가득 참"
+
+#: src/tui.c:910
+msgid "salt removed"
+msgstr "솔트 제거됨"
+
+#: src/generate.c:172
+#, c-format
+msgid "kdp: no active profile; use `kdp use PROFILE`\n"
+msgstr "kdp: 활성 프로필 없음; `kdp use PROFILE`을 사용하세요\n"
+
+#: src/generate.c:178
+#, c-format
+msgid "kdp: active profile missing\n"
+msgstr "kdp: 활성 프로필이 없음\n"
+
+#: src/generate.c:183
+#, c-format
+msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
+msgstr "kdp: --lookback에는 -y/--year 또는 -m/--month 프로필이 필요함\n"
+
+#: src/generate.c:235
+#, c-format
+msgid "kdp: failed to generate password\n"
+msgstr "kdp: 비밀번호를 생성하지 못함\n"
+
+#: src/generate.c:289
+#, c-format
+msgid "kdp: failed to copy to clipboard\n"
+msgstr "kdp: 클립보드로 복사하지 못함\n"
+
+#: src/generate.c:297
+#, c-format
+msgid "kdp: failed to copy to primary selection\n"
+msgstr "kdp: 기본 선택 영역으로 복사하지 못함\n"
+
+#~ msgid ""
+#~ "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+#~ "Key-derived password manager. No COMMAND starts an interactive shell.\n"
+#~ msgstr ""
+#~ "사용법: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+#~ "키 파생 비밀번호 관리자. COMMAND 없으면 대화형 셸을 시작합니다.\n"
+
+#~ msgid "unlock vault\n"
+#~ msgstr "볼트 잠금 해제\n"
+
+#, c-format
+#~ msgid "kdp: set a passphrase first (kdp passphrase)\n"
+#~ msgstr "kdp: 먼저 패스프레이즈를 설정하세요 (kdp passphrase)\n"

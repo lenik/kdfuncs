@@ -22,11 +22,13 @@ BuildRequires:  libbas-c-devel
 BuildRequires:  openssl-devel
 BuildRequires:  libargon2-devel
 BuildRequires:  readline-devel
+BuildRequires:  ncurses-devel
 BuildRequires:  gettext
 
 %description
-kdfuncs provides kdp, a CLI (and interactive shell) that derives site
-passwords from profile master keys using PBKDF2-HMAC-SHA256 or Argon2id,
+kdfuncs provides kdp, a key-derived password manager with a ncurses TUI
+(default), readline shell (-i), and one-shot salt generation. Passwords
+are derived from profile master keys using PBKDF2-HMAC-SHA256 or Argon2id,
 HKDF-Expand, and configurable charsets (including BIP-39 words). Vaults
 are stored under ~/.config/kdp with a runtime session under XDG_RUNTIME_DIR.
 

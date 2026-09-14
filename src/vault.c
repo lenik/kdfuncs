@@ -9,6 +9,7 @@
 #include "vault.h"
 #include "strategy.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
@@ -690,5 +691,50 @@ int vault_save(const vault *v) {
         unlink(tmp);
         return -1;
     }
+    return 0;
+}
+
+int vault_root_dir(char *buf, size_t buflen) {
+    const char *home = getenv("HOME");
+    if (!home) {
+        return -1;
+    }
+    if (snprintf(buf, buflen, "%s/.config/kdp", home) >= (int)buflen) {
+        return -1;
+    }
+    return 0;
+}
+
+int vault_foreach_user(int (*cb)(const char *user, void *arg), void *arg) {
+    char root[512];
+    if (vault_root_dir(root, sizeof root) != 0) {
+        return -1;
+    }
+    DIR *d = opendir(root);
+    if (!d) {
+        if (errno == ENOENT) {
+            return 0;
+        }
+        return -1;
+    }
+    struct dirent *ent;
+    while ((ent = readdir(d)) != NULL) {
+        if (ent->d_name[0] == '.') {
+            continue;
+        }
+        char path[768];
+        if (snprintf(path, sizeof path, "%s/%s", root, ent->d_name) >= (int)sizeof path) {
+            continue;
+        }
+        struct stat st;
+        if (stat(path, &st) != 0 || !S_ISDIR(st.st_mode)) {
+            continue;
+        }
+        if (cb(ent->d_name, arg) != 0) {
+            closedir(d);
+            return -1;
+        }
+    }
+    closedir(d);
     return 0;
 }

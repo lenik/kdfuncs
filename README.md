@@ -6,20 +6,22 @@ charset (**base85** by default, or BIP-39 words).
 
 ## Concepts
 
-- **PASSPHRASE** — unlocks the vault (`login` / `passphrase`).
+- **PASSPHRASE** — unlocks the vault (`login` creates/validates; `passphrase` changes it after login).
 - **Profile** — named config: charset, strategy, type, length, year/month salt tags, plus encrypted master-key **PASSWORD**.
-- **SALT** — site tag for `generate`. Effective salt may append `@YYYY` / `@MM` / `@YYYYMM` and `@seq`.
+- **SALT** — site tag for generation. Effective salt may append `@YYYY` / `@MM` / `@YYYYMM` and `@seq`.
 
-Run `kdp` with no command for an interactive shell (`kdp>`) with Tab completion.
+Default UI is the **TUI** (`kdp` / `kdp -t`). Use `kdp -i` for a readline shell.
+`kdp SALT...` derives and exits (clipboard; `-c` → stdout).
 
 ## Quick start
 
 ```bash
-kdp login alice
-kdp passphrase
-kdp add personal               # defaults: base85, -Ap, pbkdf2, length 20
+kdp login alice                 # new user: sets unlock passphrase
+kdp add personal                # defaults: base85, -Ap, pbkdf2, length 20
 kdp use personal
-kdp generate example.com
+kdp -c example.com              # generate once to stdout
+kdp                             # TUI
+kdp -i                          # shell
 ```
 
 Vaults: `~/.config/kdp/<USER>/`.  
@@ -34,13 +36,13 @@ Session: `$XDG_RUNTIME_DIR/kdp/session`.
 | `-m` (no year) | `example.com@02` | `example.com@02@2` |
 | `-y -m` | `example.com@202603` | `example.com@202603@2` |
 
-### `generate` output & lookback
+### Generate output & lookback
 
 ```bash
-kdp generate -c example.com              # print to stdout (default is clipboard -b)
-kdp generate -b example.com              # copy to clipboard
-kdp generate -s example.com              # copy to primary selection
-kdp generate -c -b example.com           # both print and copy
+kdp -c example.com                       # top-level: stdout
+kdp generate -c example.com              # same via subcommand
+kdp generate -b example.com              # clipboard
+kdp generate -s example.com              # primary selection
 
 # Profile with -y; current year 2026, N=3:
 kdp generate -c -n 3 example.com
@@ -61,15 +63,14 @@ kdp generate -c -n 3 example.com
 # 2025-12  <password>
 ```
 
-(`-n/--lookback`; short `-b` is reserved for `--copy`.)
+(`-n/--lookback`; short `-b` on `generate` is `--copy`.)
 
 ## Example scenarios
 
 ### First-time setup
 
 ```bash
-kdp login alice
-kdp passphrase
+kdp login alice                  # creates vault + unlock passphrase
 kdp add personal
 kdp ls
 # * personal  charset=base85  strategy=Ap  type=pbkdf2  length=20 date=-
@@ -79,9 +80,24 @@ kdp ls
 
 ```bash
 kdp login alice
-kdp use personal
-kdp generate github.com
+kdp example.com                  # clipboard
+kdp -c example.com other.org     # stdout, one line each
 kdp logout
+```
+
+### TUI
+
+Left pane: all `USER - PROFILE` under `~/.config/kdp/`.  
+Right pane: in-memory salts for this process (`a` add, `Enter` copy).  
+`e` on a profile opens an edit screen (charset, type, length, year/month, strategy).  
+`1` toggles showing derived passwords; `0`/`2`–`9` set lookback _N_ (`0`=10) for year/month history.  
+`Tab` switches panes; `?` help; `q` quit.
+
+### Change unlock passphrase
+
+```bash
+kdp login alice
+kdp passphrase                   # change only (not first-time setup)
 ```
 
 ### Annual / monthly rotating salt
@@ -111,7 +127,7 @@ kdp add -c base58 -A only58            # no -p: base58 has no punctuation
 ### Interactive shell
 
 ```bash
-$ kdp
+$ kdp -i
 kdp> login alice
 kdp> ls
 kdp> generate example.com
@@ -130,12 +146,15 @@ kdp> exit
 
 | Command | Purpose |
 |---------|---------|
-| *(no args)* | Interactive shell |
+| *(no args)* | TUI (use `-i` for shell) |
+| `kdp SALT...` | Derive and exit |
 | `login` / `logout` / `passphrase` | Session / vault unlock |
 | `add [OPTIONS] PROFILE [PASSWORD]` | Create/update profile |
 | `remove` / `ls` / `use` | Profile management |
 | `generate SALT` | Derive site password |
 | `decode MNEMONIC...` | Normalize BIP-39 |
+
+**Global options:** `-c/--console`, `-i/--interactive`, `-t/--tui`.
 
 **`add` options:** `-c/--charset`, `-t/--type`, `-l/--length`, `-y/--year`, `-m/--month`,  
 strategy flags `-0/-A/-a/-u/-n/-p` (default **-Ap**). No separate `-s/--strategy`.
@@ -146,7 +165,7 @@ Default profile: charset **base85**, strategy **Ap**, type **pbkdf2**, length **
 
 ```bash
 sudo apt install meson ninja-build gcc pkg-config asciidoctor \
-    libbas-c-dev libssl-dev libargon2-dev libreadline-dev
+    libbas-c-dev libssl-dev libargon2-dev libreadline-dev libncurses-dev
 meson setup /build && ninja -C /build && meson test -C /build
 ```
 

@@ -6,17 +6,33 @@ _kdp()
 	_init_completion || return
 
 	local cmds='login logout passphrase add remove ls use generate decode help'
+	local global_opts='-c --console -i --interactive -t --tui -v --verbose -q --quiet -h --help --version'
 
-	if [[ $cword -eq 1 ]]; then
+	# Skip global options when finding the command word
+	local cmd= i=1
+	while [[ $i -lt $cword ]]; do
+		case ${words[i]} in
+		-c|--console|-i|--interactive|-t|--tui|-v|--verbose|-q|--quiet)
+			;;
+		-*)
+			;;
+		*)
+			cmd=${words[i]}
+			break
+			;;
+		esac
+		i=$((i + 1))
+	done
+
+	if [[ -z $cmd ]]; then
 		if [[ $cur == -* ]]; then
-			COMPREPLY=($(compgen -W '--verbose --quiet --help --version' -- "$cur"))
+			COMPREPLY=($(compgen -W "$global_opts" -- "$cur"))
 		else
 			COMPREPLY=($(compgen -W "$cmds" -- "$cur"))
 		fi
 		return
 	fi
 
-	local cmd=${words[1]}
 	case $cmd in
 	login)
 		if [[ $cur == -* ]]; then

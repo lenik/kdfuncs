@@ -55,6 +55,7 @@ bas_c_dep = dependency('bas-c', required: true)
 libcrypto_dep = dependency('libcrypto', required: true)
 libargon2_dep = dependency('libargon2', required: true)
 readline_dep = dependency('readline', required: true)
+ncurses_dep = dependency('ncurses', required: true)
 bas_args = ['-DLOGGER_NAME=' + meson.project_name(), '-DTEXT_DOMAIN=' + meson.project_name()]
 
 inc = include_directories('src', '.')
@@ -68,13 +69,15 @@ kdp_sources = [
     'src/charset.c',
     'src/strategy.c',
     'src/bip39_words.c',
+    'src/generate.c',
+    'src/tui.c',
 ]
 
 executable(
     'kdp',
     kdp_sources,
     include_directories: inc,
-    dependencies: [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep],
+    dependencies: [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep],
     c_args: bas_args,
     install: true,
     install_dir: bindir,

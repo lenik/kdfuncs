@@ -15,85 +15,120 @@ kdp - schlüsselabgeleiteter Passwort-Manager
 
 *kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
 
+*kdp* [_OPTION_]... _SALT_...
+
 == Description
 
-*kdp* leitet Site-Passwörter aus einem Master-Schlüssel mit PBKDF2-HMAC-SHA256 oder
-Argon2id ab, danach HKDF-Expand und ein konfigurierbarer Zeichensatz.
-Tresore liegen unter `~/.config/kdp/<USER>/`.
-Ein erfolgreiches *login* hält die Entsperr-Passphrase in
-`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) bis *logout*, Ablauf oder Sitzungsende.
+*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
+Argon2id, then HKDF-Expand and a configurable charset.
+Vaults live under `~/.config/kdp/<USER>/`.
+A successful *login* keeps the vault unlock passphrase in
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
 
-Ohne _COMMAND_ startet *kdp* eine interaktive Shell (`kdp>`) mit Readline-Vervollständigung.
+With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
+readline shell with *-i*).
+With one or more _SALT_ arguments, it derives passwords for the active
+profile and exits (clipboard by default; *-c* prints to stdout).
 
-Erzeugungseinstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Länge
-und optionale Jahr/Monat-Salt-Markierung.
+Generation settings belong to a *profile*: charset, strategy, type, length,
+and optional year/month salt tagging.
+
+== Options
+
+*-c, --console*::
+  Write derived passwords to stdout instead of the clipboard.
+
+*-i, --interactive*::
+  Start the readline shell instead of the TUI.
+
+*-t, --tui*::
+  Start the TUI (default when no command or salts are given).
+
+*-v, --verbose* / *-q, --quiet*::
+  Adjust logging.
+
+*-h, --help* / *--version*::
+  Help or version.
 
 == Commands
 
 *login* [_USER_] [_PASSPHRASE_]::
-  Tresor entsperren. *-e/--expire*, *-w/--timeout* setzen das Sitzungsablaufdatum.
+  Create a vault and set the unlock passphrase (new user), or unlock an
+  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
 
 *logout*::
-  Laufzeitsitzung löschen.
+  Clear the runtime session.
 
 *passphrase* [_PASSPHRASE_]::
-  Tresor-Entsperr-Passphrase setzen oder ändern.
+  Change the vault unlock passphrase (requires an active login).
+  First-time setup is done by *login*, not *passphrase*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  Profil erstellen oder aktualisieren (Master-Key-_PASSWORD_ wird beim Erstellen abgefragt).
+  Create or update a profile (master-key _PASSWORD_ prompted when creating).
   *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85` (**Standard**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2` (Standard) oder `argon2`.
-  *-l, --length* _NUM_:: Anzahl Ausgabesymbole (Standard 20).
-  *-y, --year*:: `@YYYY` in den effektiven Salt aufnehmen.
-  *-m, --month*:: `@MM` in den Salt aufnehmen (12-Monats-Zyklus). Mit *-y*: `@YYYYMM`.
-  Strategie-Flags (Standard *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
+  *-l, --length* _NUM_:: output symbol count (default 20).
+  *-y, --year*:: include `@YYYY` in the effective salt.
+  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
+  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
   *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  Zeichensatz- und Strategiekompatibilität werden geprüft.
+  Charset and strategy are checked for compatibility.
 
 *remove* _PROFILE_::
-  Profil löschen.
+  Delete a profile.
 
 *ls*::
-  Profile auflisten (aktives mit `*` markiert).
+  List profiles (active marked `*`).
 
 *use* [_PROFILE_]::
-  Aktives Profil wählen oder anzeigen.
+  Select or show the active profile.
 
 *generate* [_OPTIONS_] _SALT_::
-  Passwort aus dem aktiven Profil ableiten.
-  *-c, --console*:: auf stdout ausgeben.
-  *-b, --copy*:: in die Zwischenablage kopieren (**Standard**, wenn kein Ausgabe-Flag).
-  *-s, --selection*:: in die Primärselektion kopieren.
-  *-n, --lookback* _N_:: _N_ Ergebnisse ausgeben, rückwärts nach Jahr oder Monat
-  (Profil mit *-y* und/oder *-m* nötig). Labels: `YYYY`, `MM` oder `YYYY-MM`.
-  Effektive-Salt-Beispiele: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2` (Strategie-Wiederholung).
+  Derive a password from the active profile (also available as top-level
+  _SALT_ arguments).
+  *-c, --console*:: print to stdout.
+  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
+  *-s, --selection*:: copy to primary selection.
+  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
+  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
+  Effective salt examples: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (strategy retry).
 
 *decode* _MNEMONIC_...::
-  BIP-39-Wortpasswort normalisieren.
+  Normalize a BIP-39 word password.
 
 *help* / *exit* / *quit*::
-  Shell-Hilfen.
+  Shell helpers.
+
+== TUI
+
+Left pane lists `USER - PROFILE` for every vault under `~/.config/kdp/`.
+Right pane holds an in-memory salt list for this process.
+*Tab* switches panes; *Enter* selects a profile (left) or generates and
+copies (right); *e* on the left edits profile parameters; *a*/*i* add a
+salt; *d* deletes; *1* toggles password display; *0*/*2*-*9* set lookback
+_N_ for year/month history (*0*=10); *?* help; *q* quits.
+Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 Iterationen, 9 Bytes) oder Argon2id
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
   (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
 . `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
-. Im Profil-Zeichensatz kodieren; bei Strategiefehler mit `@seq` erneut versuchen.
+. Encode in the profile charset; retry with `@seq` if strategy fails.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Tresordaten.
+  Vault data.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Laufzeitsitzung.
+  Runtime session.
 
 == Author
 
-Geschrieben von {project-author} <{project-email}>.
+Written by {project-author} <{project-email}>.
 
 == Copyright
 
