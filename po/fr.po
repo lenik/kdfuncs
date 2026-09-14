@@ -1,0 +1,347 @@
+# French translations for kdfuncs package.
+# Copyright (C) 2026 THE kdfuncs'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kdfuncs package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kdfuncs 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-14 15:05+0800\n"
+"PO-Revision-Date: 2026-09-14 15:03+0800\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/kdp.c:42
+msgid ""
+"Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+"Key-derived password manager. No COMMAND starts an interactive shell.\n"
+msgstr ""
+"Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+"Gestionnaire de mots de passe dérivés d'une clé. Sans COMMAND, lance un shell interactif.\n"
+
+#: src/kdp.c:46
+msgid "Commands:\n"
+msgstr "Commandes:\n"
+
+#: src/kdp.c:49
+msgid "unlock vault\n"
+msgstr "déverrouiller le coffre\n"
+
+#: src/kdp.c:51
+msgid "clear session\n"
+msgstr "effacer la session\n"
+
+#: src/kdp.c:53
+msgid "set/change vault unlock passphrase\n"
+msgstr "définir/changer la phrase secrète du coffre\n"
+
+#: src/kdp.c:56
+msgid "create/update a profile\n"
+msgstr "créer/mettre à jour un profil\n"
+
+#: src/kdp.c:58
+msgid "base32|bip39|base58|base62|base85|owasp95\n"
+msgstr "base32|bip39|base58|base62|base85|owasp95\n"
+
+#: src/kdp.c:60
+msgid "pbkdf2|argon2\n"
+msgstr "pbkdf2|argon2\n"
+
+#: src/kdp.c:62
+msgid "output symbol count\n"
+msgstr "nombre de symboles en sortie\n"
+
+#: src/kdp.c:64
+msgid "include @YYYY in salt\n"
+msgstr "inclure @YYYY dans le sel\n"
+
+#: src/kdp.c:66
+msgid "include @MM in salt (with -y: @YYYYMM)\n"
+msgstr "inclure @MM dans le sel (avec -y: @YYYYMM)\n"
+
+#: src/kdp.c:68
+msgid "strategy flags (default -Ap)\n"
+msgstr "options de stratégie (défaut -Ap)\n"
+
+#: src/kdp.c:70
+msgid "remove a profile\n"
+msgstr "supprimer un profil\n"
+
+#: src/kdp.c:72
+msgid "list profiles\n"
+msgstr "lister les profils\n"
+
+#: src/kdp.c:74
+msgid "select / show active profile\n"
+msgstr "sélectionner / afficher le profil actif\n"
+
+#: src/kdp.c:76
+msgid "derive password from active profile\n"
+msgstr "dériver un mot de passe depuis le profil actif\n"
+
+#: src/kdp.c:78
+msgid "print result to stdout\n"
+msgstr "afficher le résultat sur la sortie standard\n"
+
+#: src/kdp.c:80
+msgid "copy to clipboard (default)\n"
+msgstr "copier dans le presse-papiers (défaut)\n"
+
+#: src/kdp.c:82
+msgid "copy to primary selection\n"
+msgstr "copier dans la sélection primaire\n"
+
+#: src/kdp.c:84
+msgid "emit N dated results (year/month profiles)\n"
+msgstr "émettre N résultats datés (profils année/mois)\n"
+
+#: src/kdp.c:86
+msgid "normalize BIP-39 word password\n"
+msgstr "normaliser un mot de passe BIP-39\n"
+
+#: src/kdp.c:88
+msgid "show this help (shell)\n"
+msgstr "afficher cette aide (shell)\n"
+
+#: src/kdp.c:90
+msgid "leave the shell\n"
+msgstr "quitter le shell\n"
+
+#: src/kdp.c:93
+msgid "more verbose logging\n"
+msgstr "journalisation plus détaillée\n"
+
+#: src/kdp.c:95
+msgid "less logging\n"
+msgstr "moins de journalisation\n"
+
+#: src/kdp.c:97
+msgid "display this help and exit\n"
+msgstr "afficher cette aide et quitter\n"
+
+#: src/kdp.c:99
+msgid "output version information and exit\n"
+msgstr "afficher la version et quitter\n"
+
+#: src/kdp.c:101
+#, c-format
+msgid "Report bugs to: <%s>\n"
+msgstr "Signaler les bogues à : <%s>\n"
+
+#: src/kdp.c:106 src/kdp.c:237
+#, c-format
+msgid "kdp: not logged in\n"
+msgstr "kdp: non connecté\n"
+
+#: src/kdp.c:114
+#, c-format
+msgid "kdp: failed to load vault for %s\n"
+msgstr "kdp: échec du chargement du coffre pour %s\n"
+
+#: src/kdp.c:141
+#, c-format
+msgid "kdp: invalid expire date: %s\n"
+msgstr "kdp: date d'expiration invalide : %s\n"
+
+#: src/kdp.c:151
+#, c-format
+msgid "kdp: invalid timeout: %s\n"
+msgstr "kdp: délai invalide : %s\n"
+
+#: src/kdp.c:173
+#, c-format
+msgid "kdp: USER required\n"
+msgstr "kdp: USER requis\n"
+
+#: src/kdp.c:181
+msgid "Passphrase:"
+msgstr "Phrase secrète:"
+
+#: src/kdp.c:182 src/kdp.c:257
+#, c-format
+msgid "kdp: passphrase required\n"
+msgstr "kdp: phrase secrète requise\n"
+
+#: src/kdp.c:195 src/kdp.c:551 src/kdp.c:662
+#, c-format
+msgid "kdp: invalid passphrase\n"
+msgstr "kdp: phrase secrète invalide\n"
+
+#: src/kdp.c:208
+#, c-format
+msgid "kdp: failed to save session\n"
+msgstr "kdp: échec de l'enregistrement de la session\n"
+
+#: src/kdp.c:248
+#, c-format
+msgid "kdp: login required to change passphrase\n"
+msgstr "kdp: connexion requise pour changer la phrase secrète\n"
+
+#: src/kdp.c:256
+msgid "New passphrase:"
+msgstr "Nouvelle phrase secrète:"
+
+#: src/kdp.c:266
+#, c-format
+msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
+msgstr "kdp: échec de la définition de la phrase secrète (phrase actuelle invalide ?)\n"
+
+#: src/kdp.c:271 src/kdp.c:456 src/kdp.c:483 src/kdp.c:559
+#, c-format
+msgid "kdp: failed to save vault\n"
+msgstr "kdp: échec de l'enregistrement du coffre\n"
+
+#: src/kdp.c:317
+#, c-format
+msgid "kdp: unknown charset: %s\n"
+msgstr "kdp: jeu de caractères inconnu : %s\n"
+
+#: src/kdp.c:324
+#, c-format
+msgid "kdp: unknown type: %s\n"
+msgstr "kdp: type inconnu : %s\n"
+
+#: src/kdp.c:332
+#, c-format
+msgid "kdp: invalid length\n"
+msgstr "kdp: longueur invalide\n"
+
+#: src/kdp.c:381
+#, c-format
+msgid "kdp: usage: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
+msgstr "kdp: syntaxe: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
+
+#: src/kdp.c:396
+#, c-format
+msgid "kdp: set a passphrase first (kdp passphrase)\n"
+msgstr "kdp: définissez d'abord une phrase secrète (kdp passphrase)\n"
+
+#: src/kdp.c:426
+#, c-format
+msgid "kdp: %s\n"
+msgstr "kdp: %s\n"
+
+#: src/kdp.c:433
+msgid "Master key password:"
+msgstr "Mot de passe de la clé maître:"
+
+#: src/kdp.c:434
+#, c-format
+msgid "kdp: password required\n"
+msgstr "kdp: mot de passe requis\n"
+
+#: src/kdp.c:443
+#, c-format
+msgid "kdp: failed to add profile\n"
+msgstr "kdp: échec de l'ajout du profil\n"
+
+#: src/kdp.c:449
+#, c-format
+msgid "kdp: failed to update profile (invalid passphrase?)\n"
+msgstr "kdp: échec de la mise à jour du profil (phrase secrète invalide ?)\n"
+
+#: src/kdp.c:466
+#, c-format
+msgid "kdp: usage: kdp remove PROFILE\n"
+msgstr "kdp: syntaxe: kdp remove PROFILE\n"
+
+#: src/kdp.c:478 src/kdp.c:544
+#, c-format
+msgid "kdp: profile not found: %s\n"
+msgstr "kdp: profil introuvable : %s\n"
+
+#: src/kdp.c:534
+#, c-format
+msgid "kdp: no active profile\n"
+msgstr "kdp: aucun profil actif\n"
+
+#: src/kdp.c:610
+#, c-format
+msgid "kdp: invalid lookback\n"
+msgstr "kdp: lookback invalide\n"
+
+#: src/kdp.c:622
+#, c-format
+msgid "kdp: usage: kdp generate [OPTIONS] SALT\n"
+msgstr "kdp: syntaxe: kdp generate [OPTIONS] SALT\n"
+
+#: src/kdp.c:641
+#, c-format
+msgid "kdp: no active profile; use `kdp use PROFILE`\n"
+msgstr "kdp: aucun profil actif ; utilisez `kdp use PROFILE`\n"
+
+#: src/kdp.c:648
+#, c-format
+msgid "kdp: active profile missing\n"
+msgstr "kdp: profil actif manquant\n"
+
+#: src/kdp.c:654
+#, c-format
+msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
+msgstr "kdp: --lookback nécessite un profil avec -y/--year ou -m/--month\n"
+
+#: src/kdp.c:709
+#, c-format
+msgid "kdp: failed to generate password\n"
+msgstr "kdp: échec de la génération du mot de passe\n"
+
+#: src/kdp.c:769
+#, c-format
+msgid "kdp: failed to copy to clipboard\n"
+msgstr "kdp: échec de la copie dans le presse-papiers\n"
+
+#: src/kdp.c:777
+#, c-format
+msgid "kdp: failed to copy to primary selection\n"
+msgstr "kdp: échec de la copie dans la sélection primaire\n"
+
+#: src/kdp.c:791
+#, c-format
+msgid "kdp: usage: kdp decode MNEMONIC...\n"
+msgstr "kdp: syntaxe: kdp decode MNEMONIC...\n"
+
+#: src/kdp.c:813
+#, c-format
+msgid "kdp: invalid BIP-39 mnemonic\n"
+msgstr "kdp: mnémonique BIP-39 invalide\n"
+
+#: src/kdp.c:863
+#, c-format
+msgid "kdp: unknown command: %s\n"
+msgstr "kdp: commande inconnue : %s\n"
+
+#: src/kdp.c:1120
+#, c-format
+msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
+msgstr "kdp shell - tapez 'help' pour les commandes, 'exit' pour quitter.\n"
+
+#: src/kdp.c:1185
+#, c-format
+msgid "Copyright (C) %d %s\n"
+msgstr "Copyright (C) %d %s\n"
+
+#: src/kdp.c:1186
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "Licence AGPL-3.0-or-later : <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+
+#: src/kdp.c:1188
+msgid "This is free software: you are free to change and redistribute it.\n"
+msgstr "Ceci est un logiciel libre : vous êtes libre de le modifier et de le redistribuer.\n"
+
+#: src/kdp.c:1190
+msgid "This project opposes AI exploitation and AI hegemony.\n"
+msgstr "Ce projet s'oppose à l'exploitation et à l'hégémonie de l'IA.\n"
+
+#: src/kdp.c:1191
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "Ce projet rejette les licences style MIT sans réflexion et les licences style BSD politiquement naïves.\n"
+
+#: src/kdp.c:1194
+msgid "There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr "Il n'y a AUCUNE GARANTIE, dans la mesure permise par la loi.\n"

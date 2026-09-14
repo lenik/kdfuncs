@@ -1,0 +1,7 @@
+src/kdp.c
+src/util.c
+src/session.c
+src/vault.c
+src/kdf.c
+src/charset.c
+src/strategy.c

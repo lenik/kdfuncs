@@ -1,0 +1,345 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kdfuncs package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: kdfuncs 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-14 15:05+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/kdp.c:42
+msgid ""
+"Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
+"Key-derived password manager. No COMMAND starts an interactive shell.\n"
+msgstr ""
+
+#: src/kdp.c:46
+msgid "Commands:\n"
+msgstr ""
+
+#: src/kdp.c:49
+msgid "unlock vault\n"
+msgstr ""
+
+#: src/kdp.c:51
+msgid "clear session\n"
+msgstr ""
+
+#: src/kdp.c:53
+msgid "set/change vault unlock passphrase\n"
+msgstr ""
+
+#: src/kdp.c:56
+msgid "create/update a profile\n"
+msgstr ""
+
+#: src/kdp.c:58
+msgid "base32|bip39|base58|base62|base85|owasp95\n"
+msgstr ""
+
+#: src/kdp.c:60
+msgid "pbkdf2|argon2\n"
+msgstr ""
+
+#: src/kdp.c:62
+msgid "output symbol count\n"
+msgstr ""
+
+#: src/kdp.c:64
+msgid "include @YYYY in salt\n"
+msgstr ""
+
+#: src/kdp.c:66
+msgid "include @MM in salt (with -y: @YYYYMM)\n"
+msgstr ""
+
+#: src/kdp.c:68
+msgid "strategy flags (default -Ap)\n"
+msgstr ""
+
+#: src/kdp.c:70
+msgid "remove a profile\n"
+msgstr ""
+
+#: src/kdp.c:72
+msgid "list profiles\n"
+msgstr ""
+
+#: src/kdp.c:74
+msgid "select / show active profile\n"
+msgstr ""
+
+#: src/kdp.c:76
+msgid "derive password from active profile\n"
+msgstr ""
+
+#: src/kdp.c:78
+msgid "print result to stdout\n"
+msgstr ""
+
+#: src/kdp.c:80
+msgid "copy to clipboard (default)\n"
+msgstr ""
+
+#: src/kdp.c:82
+msgid "copy to primary selection\n"
+msgstr ""
+
+#: src/kdp.c:84
+msgid "emit N dated results (year/month profiles)\n"
+msgstr ""
+
+#: src/kdp.c:86
+msgid "normalize BIP-39 word password\n"
+msgstr ""
+
+#: src/kdp.c:88
+msgid "show this help (shell)\n"
+msgstr ""
+
+#: src/kdp.c:90
+msgid "leave the shell\n"
+msgstr ""
+
+#: src/kdp.c:93
+msgid "more verbose logging\n"
+msgstr ""
+
+#: src/kdp.c:95
+msgid "less logging\n"
+msgstr ""
+
+#: src/kdp.c:97
+msgid "display this help and exit\n"
+msgstr ""
+
+#: src/kdp.c:99
+msgid "output version information and exit\n"
+msgstr ""
+
+#: src/kdp.c:101
+#, c-format
+msgid "Report bugs to: <%s>\n"
+msgstr ""
+
+#: src/kdp.c:106 src/kdp.c:237
+#, c-format
+msgid "kdp: not logged in\n"
+msgstr ""
+
+#: src/kdp.c:114
+#, c-format
+msgid "kdp: failed to load vault for %s\n"
+msgstr ""
+
+#: src/kdp.c:141
+#, c-format
+msgid "kdp: invalid expire date: %s\n"
+msgstr ""
+
+#: src/kdp.c:151
+#, c-format
+msgid "kdp: invalid timeout: %s\n"
+msgstr ""
+
+#: src/kdp.c:173
+#, c-format
+msgid "kdp: USER required\n"
+msgstr ""
+
+#: src/kdp.c:181
+msgid "Passphrase:"
+msgstr ""
+
+#: src/kdp.c:182 src/kdp.c:257
+#, c-format
+msgid "kdp: passphrase required\n"
+msgstr ""
+
+#: src/kdp.c:195 src/kdp.c:551 src/kdp.c:662
+#, c-format
+msgid "kdp: invalid passphrase\n"
+msgstr ""
+
+#: src/kdp.c:208
+#, c-format
+msgid "kdp: failed to save session\n"
+msgstr ""
+
+#: src/kdp.c:248
+#, c-format
+msgid "kdp: login required to change passphrase\n"
+msgstr ""
+
+#: src/kdp.c:256
+msgid "New passphrase:"
+msgstr ""
+
+#: src/kdp.c:266
+#, c-format
+msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
+msgstr ""
+
+#: src/kdp.c:271 src/kdp.c:456 src/kdp.c:483 src/kdp.c:559
+#, c-format
+msgid "kdp: failed to save vault\n"
+msgstr ""
+
+#: src/kdp.c:317
+#, c-format
+msgid "kdp: unknown charset: %s\n"
+msgstr ""
+
+#: src/kdp.c:324
+#, c-format
+msgid "kdp: unknown type: %s\n"
+msgstr ""
+
+#: src/kdp.c:332
+#, c-format
+msgid "kdp: invalid length\n"
+msgstr ""
+
+#: src/kdp.c:381
+#, c-format
+msgid "kdp: usage: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
+msgstr ""
+
+#: src/kdp.c:396
+#, c-format
+msgid "kdp: set a passphrase first (kdp passphrase)\n"
+msgstr ""
+
+#: src/kdp.c:426
+#, c-format
+msgid "kdp: %s\n"
+msgstr ""
+
+#: src/kdp.c:433
+msgid "Master key password:"
+msgstr ""
+
+#: src/kdp.c:434
+#, c-format
+msgid "kdp: password required\n"
+msgstr ""
+
+#: src/kdp.c:443
+#, c-format
+msgid "kdp: failed to add profile\n"
+msgstr ""
+
+#: src/kdp.c:449
+#, c-format
+msgid "kdp: failed to update profile (invalid passphrase?)\n"
+msgstr ""
+
+#: src/kdp.c:466
+#, c-format
+msgid "kdp: usage: kdp remove PROFILE\n"
+msgstr ""
+
+#: src/kdp.c:478 src/kdp.c:544
+#, c-format
+msgid "kdp: profile not found: %s\n"
+msgstr ""
+
+#: src/kdp.c:534
+#, c-format
+msgid "kdp: no active profile\n"
+msgstr ""
+
+#: src/kdp.c:610
+#, c-format
+msgid "kdp: invalid lookback\n"
+msgstr ""
+
+#: src/kdp.c:622
+#, c-format
+msgid "kdp: usage: kdp generate [OPTIONS] SALT\n"
+msgstr ""
+
+#: src/kdp.c:641
+#, c-format
+msgid "kdp: no active profile; use `kdp use PROFILE`\n"
+msgstr ""
+
+#: src/kdp.c:648
+#, c-format
+msgid "kdp: active profile missing\n"
+msgstr ""
+
+#: src/kdp.c:654
+#, c-format
+msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
+msgstr ""
+
+#: src/kdp.c:709
+#, c-format
+msgid "kdp: failed to generate password\n"
+msgstr ""
+
+#: src/kdp.c:769
+#, c-format
+msgid "kdp: failed to copy to clipboard\n"
+msgstr ""
+
+#: src/kdp.c:777
+#, c-format
+msgid "kdp: failed to copy to primary selection\n"
+msgstr ""
+
+#: src/kdp.c:791
+#, c-format
+msgid "kdp: usage: kdp decode MNEMONIC...\n"
+msgstr ""
+
+#: src/kdp.c:813
+#, c-format
+msgid "kdp: invalid BIP-39 mnemonic\n"
+msgstr ""
+
+#: src/kdp.c:863
+#, c-format
+msgid "kdp: unknown command: %s\n"
+msgstr ""
+
+#: src/kdp.c:1120
+#, c-format
+msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
+msgstr ""
+
+#: src/kdp.c:1185
+#, c-format
+msgid "Copyright (C) %d %s\n"
+msgstr ""
+
+#: src/kdp.c:1186
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr ""
+
+#: src/kdp.c:1188
+msgid "This is free software: you are free to change and redistribute it.\n"
+msgstr ""
+
+#: src/kdp.c:1190
+msgid "This project opposes AI exploitation and AI hegemony.\n"
+msgstr ""
+
+#: src/kdp.c:1191
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr ""
+
+#: src/kdp.c:1194
+msgid "There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""

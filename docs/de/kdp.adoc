@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - schlüsselabgeleiteter Passwort-Manager
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* leitet Site-Passwörter aus einem Master-Schlüssel mit PBKDF2-HMAC-SHA256 oder
+Argon2id ab, danach HKDF-Expand und ein konfigurierbarer Zeichensatz.
+Tresore liegen unter `~/.config/kdp/<USER>/`.
+Ein erfolgreiches *login* hält die Entsperr-Passphrase in
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) bis *logout*, Ablauf oder Sitzungsende.
+
+Ohne _COMMAND_ startet *kdp* eine interaktive Shell (`kdp>`) mit Readline-Vervollständigung.
+
+Erzeugungseinstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Länge
+und optionale Jahr/Monat-Salt-Markierung.
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  Tresor entsperren. *-e/--expire*, *-w/--timeout* setzen das Sitzungsablaufdatum.
+
+*logout*::
+  Laufzeitsitzung löschen.
+
+*passphrase* [_PASSPHRASE_]::
+  Tresor-Entsperr-Passphrase setzen oder ändern.
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  Profil erstellen oder aktualisieren (Master-Key-_PASSWORD_ wird beim Erstellen abgefragt).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85` (**Standard**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (Standard) oder `argon2`.
+  *-l, --length* _NUM_:: Anzahl Ausgabesymbole (Standard 20).
+  *-y, --year*:: `@YYYY` in den effektiven Salt aufnehmen.
+  *-m, --month*:: `@MM` in den Salt aufnehmen (12-Monats-Zyklus). Mit *-y*: `@YYYYMM`.
+  Strategie-Flags (Standard *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  Zeichensatz- und Strategiekompatibilität werden geprüft.
+
+*remove* _PROFILE_::
+  Profil löschen.
+
+*ls*::
+  Profile auflisten (aktives mit `*` markiert).
+
+*use* [_PROFILE_]::
+  Aktives Profil wählen oder anzeigen.
+
+*generate* [_OPTIONS_] _SALT_::
+  Passwort aus dem aktiven Profil ableiten.
+  *-c, --console*:: auf stdout ausgeben.
+  *-b, --copy*:: in die Zwischenablage kopieren (**Standard**, wenn kein Ausgabe-Flag).
+  *-s, --selection*:: in die Primärselektion kopieren.
+  *-n, --lookback* _N_:: _N_ Ergebnisse ausgeben, rückwärts nach Jahr oder Monat
+  (Profil mit *-y* und/oder *-m* nötig). Labels: `YYYY`, `MM` oder `YYYY-MM`.
+  Effektive-Salt-Beispiele: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (Strategie-Wiederholung).
+
+*decode* _MNEMONIC_...::
+  BIP-39-Wortpasswort normalisieren.
+
+*help* / *exit* / *quit*::
+  Shell-Hilfen.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256 (100000 Iterationen, 9 Bytes) oder Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Im Profil-Zeichensatz kodieren; bei Strategiefehler mit `@seq` erneut versuchen.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  Tresordaten.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  Laufzeitsitzung.
+
+== Author
+
+Geschrieben von {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

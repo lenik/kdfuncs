@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - 鍵導出パスワードマネージャ
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* は PBKDF2-HMAC-SHA256 または Argon2id、続けて HKDF-Expand と設定可能な文字セットで、
+マスターキーからサイトパスワードを導出します。
+ボルトは `~/.config/kdp/<USER>/` にあります。
+*login* 成功後、解除パスフレーズは `$XDG_RUNTIME_DIR/kdp/session`（tmpfs）に保持され、
+*logout*、期限切れ、またはセッション終了まで有効です。
+
+_COMMAND_ なしでは、*kdp* は readline 補完付きの対話シェル（`kdp>`）を開始します。
+
+生成設定は *プロファイル* に属します：文字セット、戦略、型、長さ、
+および任意の年/月ソルトタグ。
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  ボルトのロックを解除します。*-e/--expire*、*-w/--timeout* でセッション期限を設定します。
+
+*logout*::
+  ランタイムセッションを消去します。
+
+*passphrase* [_PASSPHRASE_]::
+  ボルト解除パスフレーズを設定または変更します。
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  プロファイルを作成または更新します（作成時にマスターキー _PASSWORD_ を求めます）。
+  *-c, --charset* _NAME_:: `32`/`base32`、`39`/`bip39`、`58`/`base58`、
+  `62`/`base62`、`85`/`base85`（**既定**）、`95`/`owasp95`。
+  *-t, --type* _TYPE_:: `pbkdf2`（既定）または `argon2`。
+  *-l, --length* _NUM_:: 出力記号数（既定 20）。
+  *-y, --year*:: 実効ソルトに `@YYYY` を含めます。
+  *-m, --month*:: ソルトに `@MM` を含めます（12 か月周期）。*-y* 併用時は `@YYYYMM`。
+  戦略フラグ（既定 *-Ap*）:: *-0/--none*、*-A/--alnum*、*-a/--alpha*、
+  *-u/--uppercase*、*-n/--number*、*-p/--punct*。
+  文字セットと戦略の互換性を検査します。
+
+*remove* _PROFILE_::
+  プロファイルを削除します。
+
+*ls*::
+  プロファイルを一覧表示します（アクティブは `*`）。
+
+*use* [_PROFILE_]::
+  アクティブなプロファイルを選択または表示します。
+
+*generate* [_OPTIONS_] _SALT_::
+  アクティブなプロファイルからパスワードを導出します。
+  *-c, --console*:: 標準出力へ表示。
+  *-b, --copy*:: クリップボードへコピー（出力フラグなしのとき**既定**）。
+  *-s, --selection*:: プライマリセレクションへコピー。
+  *-n, --lookback* _N_:: 年または月を遡って _N_ 件出力
+  （*-y* および/または *-m* のプロファイルが必要）。ラベル：`YYYY`、`MM`、または `YYYY-MM`。
+  実効ソルト例：`example.com@2026`、`example.com@02`、
+  `example.com@202603`、`example.com@202603@2`（戦略再試行）。
+
+*decode* _MNEMONIC_...::
+  BIP-39 単語パスワードを正規化します。
+
+*help* / *exit* / *quit*::
+  シェル補助。
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256（100000 回、9 バイト）または Argon2id
+  （`time_cost=3`、`memory_cost=65536`、`parallelism=4`、`hash_len=9`）。
+. `OKM` = HKDF-Expand-SHA256（`PRK=DK`、`info=kdp-password-v1`）。
+. プロファイルの文字セットで符号化；戦略失敗時は `@seq` で再試行。
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  ボルトデータ。
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  ランタイムセッション。
+
+== Author
+
+{project-author} <{project-email}> が作成。
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - 키 파생 비밀번호 관리자
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp*는 PBKDF2-HMAC-SHA256 또는 Argon2id, 이어서 HKDF-Expand와 설정 가능한 문자셋을 사용해
+마스터 키에서 사이트 비밀번호를 파생합니다.
+볼트는 `~/.config/kdp/<USER>/`에 있습니다.
+*login* 성공 시 잠금 해제 패스프레이즈는 `$XDG_RUNTIME_DIR/kdp/session`(tmpfs)에 유지되며
+*logout*, 만료 또는 세션 종료까지 유효합니다.
+
+_COMMAND_ 없이 실행하면 *kdp*는 readline 완성이 있는 대화형 셸(`kdp>`)을 시작합니다.
+
+생성 설정은 *프로필*에 속합니다: 문자셋, 전략, 유형, 길이,
+그리고 선택적 연/월 솔트 태그.
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  볼트를 잠금 해제합니다. *-e/--expire*, *-w/--timeout*으로 세션 만료를 설정합니다.
+
+*logout*::
+  런타임 세션을 지웁니다.
+
+*passphrase* [_PASSPHRASE_]::
+  볼트 잠금 해제 패스프레이즈를 설정하거나 변경합니다.
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  프로필을 생성하거나 업데이트합니다(생성 시 마스터 키 _PASSWORD_ 입력 요청).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85`(**기본**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2`(기본) 또는 `argon2`.
+  *-l, --length* _NUM_:: 출력 기호 수(기본 20).
+  *-y, --year*:: 유효 솔트에 `@YYYY` 포함.
+  *-m, --month*:: 솔트에 `@MM` 포함(12개월 주기). *-y*와 함께면 `@YYYYMM`.
+  전략 플래그(기본 *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  문자셋과 전략 호환성을 검사합니다.
+
+*remove* _PROFILE_::
+  프로필을 삭제합니다.
+
+*ls*::
+  프로필을 나열합니다(활성은 `*`).
+
+*use* [_PROFILE_]::
+  활성 프로필을 선택하거나 표시합니다.
+
+*generate* [_OPTIONS_] _SALT_::
+  활성 프로필에서 비밀번호를 파생합니다.
+  *-c, --console*:: 표준 출력으로 인쇄.
+  *-b, --copy*:: 클립보드로 복사(출력 플래그가 없으면 **기본**).
+  *-s, --selection*:: 기본 선택 영역으로 복사.
+  *-n, --lookback* _N_:: 연 또는 월을 거슬러 _N_개 결과 출력
+  (*-y* 및/또는 *-m* 프로필 필요). 레이블: `YYYY`, `MM`, 또는 `YYYY-MM`.
+  유효 솔트 예: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2`(전략 재시도).
+
+*decode* _MNEMONIC_...::
+  BIP-39 단어 비밀번호를 정규화합니다.
+
+*help* / *exit* / *quit*::
+  셸 도우미.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256(100000회, 9바이트) 또는 Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256(`PRK=DK`, `info=kdp-password-v1`).
+. 프로필 문자셋으로 인코딩; 전략 실패 시 `@seq`로 재시도.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  볼트 데이터.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  런타임 세션.
+
+== Author
+
+{project-author} <{project-email}> 작성.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

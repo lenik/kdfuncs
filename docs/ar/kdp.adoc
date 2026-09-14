@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - مدير كلمات المرور المشتقة من المفتاح
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* يشتق كلمات مرور المواقع من مفتاح رئيسي باستخدام PBKDF2-HMAC-SHA256 أو
+Argon2id، ثم HKDF-Expand ومجموعة أحرف قابلة للضبط.
+الخزنات تحت `~/.config/kdp/<USER>/`.
+بعد *login* ناجح تُحفظ عبارة مرور الفتح في
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) حتى *logout* أو الانتهاء أو نهاية الجلسة.
+
+بدون _COMMAND_، يبدأ *kdp* صدفة تفاعلية (`kdp>`) مع إكمال readline.
+
+إعدادات التوليد تنتمي إلى *ملف تعريف*: مجموعة الأحرف، الاستراتيجية، النوع، الطول،
+وعلامات ملح اختيارية للسنة/الشهر.
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  فتح خزنة. *-e/--expire* و*-w/--timeout* يحددان انتهاء الجلسة.
+
+*logout*::
+  مسح جلسة التشغيل.
+
+*passphrase* [_PASSPHRASE_]::
+  تعيين أو تغيير عبارة مرور فتح الخزنة.
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  إنشاء أو تحديث ملف تعريف (يُطلب _PASSWORD_ المفتاح الرئيسي عند الإنشاء).
+  *-c, --charset* _NAME_:: `32`/`base32`، `39`/`bip39`، `58`/`base58`،
+  `62`/`base62`، `85`/`base85` (**الافتراضي**)، `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (افتراضي) أو `argon2`.
+  *-l, --length* _NUM_:: عدد رموز الإخراج (افتراضي 20).
+  *-y, --year*:: تضمين `@YYYY` في الملح الفعلي.
+  *-m, --month*:: تضمين `@MM` في الملح (دورة 12 شهراً). مع *-y* استخدم `@YYYYMM`.
+  أعلام الاستراتيجية (افتراضي *-Ap*):: *-0/--none*، *-A/--alnum*، *-a/--alpha*،
+  *-u/--uppercase*، *-n/--number*، *-p/--punct*.
+  يُتحقق من توافق مجموعة الأحرف والاستراتيجية.
+
+*remove* _PROFILE_::
+  حذف ملف تعريف.
+
+*ls*::
+  سرد ملفات التعريف (النشط معلّم بـ `*`).
+
+*use* [_PROFILE_]::
+  تحديد أو عرض ملف التعريف النشط.
+
+*generate* [_OPTIONS_] _SALT_::
+  اشتقاق كلمة مرور من ملف التعريف النشط.
+  *-c, --console*:: الطباعة إلى stdout.
+  *-b, --copy*:: النسخ إلى الحافظة (**افتراضي** إن لم يُعطَ علم إخراج).
+  *-s, --selection*:: النسخ إلى التحديد الأساسي.
+  *-n, --lookback* _N_:: إصدار _N_ نتائج بالرجوع سنة أو شهراً
+  (يتطلب ملف تعريف مع *-y* و/أو *-m*). التسميات: `YYYY` أو `MM` أو `YYYY-MM`.
+  أمثلة الملح الفعلي: `example.com@2026`، `example.com@02`،
+  `example.com@202603`، `example.com@202603@2` (إعادة محاولة الاستراتيجية).
+
+*decode* _MNEMONIC_...::
+  تطبيع كلمة مرور كلمات BIP-39.
+
+*help* / *exit* / *quit*::
+  مساعدات الصدفة.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256 (100000 تكرار، 9 بايت) أو Argon2id
+  (`time_cost=3`، `memory_cost=65536`، `parallelism=4`، `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`، `info=kdp-password-v1`).
+. الترميز بمجموعة أحرف الملف؛ إعادة المحاولة بـ `@seq` إذا فشلت الاستراتيجية.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  بيانات الخزنة.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  جلسة التشغيل.
+
+== Author
+
+كتبه {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

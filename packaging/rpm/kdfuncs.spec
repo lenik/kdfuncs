@@ -7,7 +7,7 @@
 Name:           kdfuncs
 Version:        %{version}
 Release:        1%{?dist}
-Summary:        Simple C CLI project template with example app
+Summary:        Key-derived password manager (kdp)
 
 License:        AGPL-3.0-or-later
 URL:            https://github.com/lenik/kdfuncs
@@ -18,11 +18,17 @@ BuildRequires:  meson
 BuildRequires:  ninja-build
 BuildRequires:  pkgconf
 BuildRequires:  asciidoctor
+BuildRequires:  libbas-c-devel
+BuildRequires:  openssl-devel
+BuildRequires:  libargon2-devel
+BuildRequires:  readline-devel
+BuildRequires:  gettext
 
 %description
-kdfuncs is a Meson-based template for small C command-line utilities
-(no shared/static library packaging). It ships the kdp example
-application, AsciiDoc man pages, bash completion, and Debian packaging.
+kdfuncs provides kdp, a CLI (and interactive shell) that derives site
+passwords from profile master keys using PBKDF2-HMAC-SHA256 or Argon2id,
+HKDF-Expand, and configurable charsets (including BIP-39 words). Vaults
+are stored under ~/.config/kdp with a runtime session under XDG_RUNTIME_DIR.
 
 %prep
 %setup -q -n %{name}-%{srcversion}
@@ -45,6 +51,16 @@ meson install -C build --destdir=%{buildroot}
 %{_bindir}/kdp
 %{_datadir}/bash-completion/completions/kdp
 %{_mandir}/man1/kdp.1*
+%{_mandir}/*/man1/kdp.1*
+%{_mandir}/ar/man1/ar-kdp.1*
+%{_mandir}/de/man1/de-kdp.1*
+%{_mandir}/es_MX/man1/es_MX-kdp.1*
+%{_mandir}/fr/man1/fr-kdp.1*
+%{_mandir}/it/man1/it-kdp.1*
+%{_mandir}/ja/man1/ja-kdp.1*
+%{_mandir}/ko/man1/ko-kdp.1*
+%{_mandir}/zh_CN/man1/zh_CN-kdp.1*
+%{_datadir}/locale/*/LC_MESSAGES/kdfuncs.mo
 %{_datadir}/doc/%{name}/
 
 %changelog

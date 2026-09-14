@@ -2,7 +2,17 @@ Source: kdfuncs
 Section: utils
 Priority: optional
 Maintainer: Lenik <kdfuncs@bodz.net>
-Build-Depends: debhelper-compat (= 13), meson, ninja-build, pkgconf, libbas-c-dev, asciidoctor
+Build-Depends:
+    debhelper-compat (= 13),
+    meson,
+    ninja-build,
+    pkgconf,
+    libbas-c-dev,
+    libssl-dev,
+    libargon2-dev,
+    libreadline-dev,
+    gettext,
+    asciidoctor
 Standards-Version: 4.6.0
 Homepage: https://github.com/lenik/kdfuncs
 Rules-Requires-Root: no
@@ -12,7 +22,8 @@ Architecture: any
 Depends:
     ${shlibs:Depends},
     ${misc:Depends}
-Description: Simple C CLI project template with example app
- kdfuncs is a Meson-based template for small C command-line utilities
- (no shared/static library packaging). It ships the kdp example
- application, AsciiDoc man pages, bash completion, and Debian packaging.
+Description: Key-derived password manager (kdp)
+ kdfuncs provides kdp, a CLI (and interactive shell) that derives site
+ passwords from profile master keys using PBKDF2-HMAC-SHA256 or Argon2id,
+ HKDF-Expand, and configurable charsets (including BIP-39 words). Vaults
+ are stored under ~/.config/kdp with a runtime session under XDG_RUNTIME_DIR.

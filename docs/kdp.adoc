@@ -9,45 +9,88 @@ v{project-version}, {project-year}
 
 == Name
 
-kdp - concatenate files to standard output
+kdp - key-derived password manager
 
 == Synopsis
 
-*kdp* [_OPTION_]... [_FILE_]...
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
 
 == Description
 
-Copy each _FILE_ to standard output in order.
-If _FILE_ is a single dash (*-*), read standard input at that position.
-If no _FILE_ is given, read standard input once.
+*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
+Argon2id, then HKDF-Expand and a configurable charset.
+Vaults live under `~/.config/kdp/<USER>/`.
+A successful *login* keeps the vault unlock passphrase in
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
 
-*kdp* is similar in spirit to *cat*(1): it writes the concatenation of
-inputs to standard output.
+With no _COMMAND_, *kdp* starts an interactive shell (`kdp>`) with readline
+completion.
 
-== Options
+Generation settings belong to a *profile*: charset, strategy, type, length,
+and optional year/month salt tagging.
 
-*-v, --verbose*::
-  Print each file name (or ``standard input`` for *-*) to standard error
-  before copying that input.
-  Repeat for more verbose logging.
+== Commands
 
-*-q, --quiet*::
-  Suppress messages that would be printed by *--verbose*.
-  If both *--verbose* and *--quiet* are given, *--quiet* wins.
+*login* [_USER_] [_PASSPHRASE_]::
+  Unlock a vault. *-e/--expire*, *-w/--timeout* set session expiry.
 
-*-h, --help*::
-  Print a usage summary and exit successfully.
+*logout*::
+  Clear the runtime session.
 
-*--version*::
-  Print version and license information and exit successfully.
+*passphrase* [_PASSPHRASE_]::
+  Set or change the vault unlock passphrase.
 
-== Exit status
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  Create or update a profile (master-key _PASSWORD_ prompted when creating).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
+  *-l, --length* _NUM_:: output symbol count (default 20).
+  *-y, --year*:: include `@YYYY` in the effective salt.
+  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
+  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  Charset and strategy are checked for compatibility.
 
-*0*::
-  Success.
+*remove* _PROFILE_::
+  Delete a profile.
 
-*1*::
-  An error occurred (invalid options, unreadable file, or I/O error).
+*ls*::
+  List profiles (active marked `*`).
+
+*use* [_PROFILE_]::
+  Select or show the active profile.
+
+*generate* [_OPTIONS_] _SALT_::
+  Derive a password from the active profile.
+  *-c, --console*:: print to stdout.
+  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
+  *-s, --selection*:: copy to primary selection.
+  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
+  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
+  Effective salt examples: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (strategy retry).
+
+*decode* _MNEMONIC_...::
+  Normalize a BIP-39 word password.
+
+*help* / *exit* / *quit*::
+  Shell helpers.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Encode in the profile charset; retry with `@seq` if strategy fails.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  Vault data.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  Runtime session.
 
 == Author
 
@@ -57,10 +100,3 @@ Written by {project-author} <{project-email}>.
 
 Copyright (C) {project-year}.
 License AGPL-3.0-or-later.
-This is free software: you are free to change and redistribute it under the
-terms of the GNU Affero General Public License.
-There is NO WARRANTY, to the extent permitted by law.
-See the LICENSE file in the source distribution for the full license text,
-including supplemental terms stating this project opposes AI exploitation and
-AI hegemony, and rejects mindless MIT-style licensing and politically naive
-BSD-style licensing.

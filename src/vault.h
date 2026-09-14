@@ -1,0 +1,80 @@
+#ifndef VAULT_H
+#define VAULT_H
+
+#include "charset.h"
+#include "kdf.h"
+
+#include <stddef.h>
+
+#define VAULT_MAX_PROFILES 64
+#define VAULT_PROFILE_NAME_MAX 64
+#define VAULT_PASSWORD_MAX 512
+
+typedef struct {
+    char name[VAULT_PROFILE_NAME_MAX];
+    charset_id charset;
+    int strategy;
+    kdf_type type;
+    unsigned length;
+    int include_year;  /* append @YYYY to salt */
+    int include_month; /* append @MM, or @YYYYMM if include_year too */
+    unsigned char nonce[12];
+    unsigned char tag[16];
+    unsigned char *ct;
+    size_t ct_len;
+} vault_profile;
+
+typedef struct {
+    char user[128];
+    unsigned char wrap_salt[16];
+    int has_passphrase;
+    unsigned char verifier_nonce[12];
+    unsigned char verifier_ct[32];
+    size_t verifier_ct_len;
+    unsigned char verifier_tag[16];
+    char active_profile[VAULT_PROFILE_NAME_MAX];
+    vault_profile profiles[VAULT_MAX_PROFILES];
+    size_t nprofiles;
+} vault;
+
+typedef struct {
+    charset_id charset;
+    int strategy;
+    kdf_type type;
+    unsigned length;
+    int include_year;
+    int include_month;
+} profile_settings;
+
+void profile_settings_defaults(profile_settings *s);
+
+void vault_init_defaults(vault *v);
+
+int vault_dir(const char *user, char *buf, size_t buflen);
+int vault_path(const char *user, char *buf, size_t buflen);
+
+int vault_load(const char *user, vault *v);
+int vault_save(const vault *v);
+void vault_free(vault *v);
+
+int vault_wrap_key(const vault *v, const char *passphrase, unsigned char key[32]);
+int vault_set_passphrase(vault *v, const char *old_pass, const char *new_pass);
+int vault_check_passphrase(const vault *v, const char *passphrase);
+
+int vault_find_profile(const vault *v, const char *name);
+vault_profile *vault_get_profile(vault *v, const char *name);
+const vault_profile *vault_get_profile_const(const vault *v, const char *name);
+
+/* Create profile; fails if name exists. */
+int vault_add_profile(vault *v, const char *passphrase, const char *name,
+                      const profile_settings *settings, const char *password);
+
+/* Update settings and/or password on an existing profile. password may be NULL. */
+int vault_update_profile(vault *v, const char *passphrase, const char *name,
+                         const profile_settings *settings, const char *password);
+
+int vault_remove_profile(vault *v, const char *name);
+int vault_get_profile_password(const vault *v, const char *passphrase, const char *name, char *out,
+                               size_t out_cap);
+
+#endif /* VAULT_H */

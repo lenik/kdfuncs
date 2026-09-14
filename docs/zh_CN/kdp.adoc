@@ -1,0 +1,100 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - 密钥派生密码管理器
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* 使用 PBKDF2-HMAC-SHA256 或 Argon2id，再经 HKDF-Expand 与可配置字符集，
+从主密钥派生站点密码。
+保险库位于 `~/.config/kdp/<USER>/`。
+成功 *login* 后，解锁口令保存在 `$XDG_RUNTIME_DIR/kdp/session`（tmpfs），
+直至 *logout*、过期或会话结束。
+
+不带 _COMMAND_ 时，*kdp* 启动带 readline 补全的交互式 shell（`kdp>`）。
+
+生成设置属于 *配置档*：字符集、策略、类型、长度，以及可选的年/月盐标记。
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  解锁保险库。*-e/--expire*、*-w/--timeout* 设置会话过期。
+
+*logout*::
+  清除运行时会话。
+
+*passphrase* [_PASSPHRASE_]::
+  设置或更改保险库解锁口令。
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  创建或更新配置档（创建时提示输入主密钥 _PASSWORD_）。
+  *-c, --charset* _NAME_:: `32`/`base32`、`39`/`bip39`、`58`/`base58`、
+  `62`/`base62`、`85`/`base85`（**默认**）、`95`/`owasp95`。
+  *-t, --type* _TYPE_:: `pbkdf2`（默认）或 `argon2`。
+  *-l, --length* _NUM_:: 输出符号数量（默认 20）。
+  *-y, --year*:: 在实际盐中包含 `@YYYY`。
+  *-m, --month*:: 在盐中包含 `@MM`（12 个月循环）。与 *-y* 合用则为 `@YYYYMM`。
+  策略标志（默认 *-Ap*）:: *-0/--none*、*-A/--alnum*、*-a/--alpha*、
+  *-u/--uppercase*、*-n/--number*、*-p/--punct*。
+  会检查字符集与策略是否兼容。
+
+*remove* _PROFILE_::
+  删除配置档。
+
+*ls*::
+  列出配置档（当前以 `*` 标记）。
+
+*use* [_PROFILE_]::
+  选择或显示当前配置档。
+
+*generate* [_OPTIONS_] _SALT_::
+  用当前配置档派生密码。
+  *-c, --console*:: 打印到标准输出。
+  *-b, --copy*:: 复制到剪贴板（未指定输出标志时为**默认**）。
+  *-s, --selection*:: 复制到主键选择区。
+  *-n, --lookback* _N_:: 按年或月回溯输出 _N_ 个结果
+  （需要带 *-y* 和/或 *-m* 的配置档）。标签：`YYYY`、`MM` 或 `YYYY-MM`。
+  实际盐示例：`example.com@2026`、`example.com@02`、
+  `example.com@202603`、`example.com@202603@2`（策略重试）。
+
+*decode* _MNEMONIC_...::
+  规范化 BIP-39 词密码。
+
+*help* / *exit* / *quit*::
+  Shell 辅助命令。
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256（100000 次迭代，9 字节）或 Argon2id
+  （`time_cost=3`、`memory_cost=65536`、`parallelism=4`、`hash_len=9`）。
+. `OKM` = HKDF-Expand-SHA256（`PRK=DK`，`info=kdp-password-v1`）。
+. 按配置档字符集编码；策略失败时用 `@seq` 重试。
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  保险库数据。
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  运行时会话。
+
+== Author
+
+由 {project-author} <{project-email}> 编写。
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

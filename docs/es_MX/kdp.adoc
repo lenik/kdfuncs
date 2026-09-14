@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - administrador de contraseñas derivadas de clave
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* deriva contraseñas de sitio a partir de una clave maestra con PBKDF2-HMAC-SHA256 o
+Argon2id, luego HKDF-Expand y un conjunto de caracteres configurable.
+Las bóvedas viven en `~/.config/kdp/<USER>/`.
+Un *login* exitoso guarda la frase de paso de desbloqueo en
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) hasta *logout*, caducidad o fin de sesión.
+
+Sin _COMMAND_, *kdp* inicia un shell interactivo (`kdp>`) con completado readline.
+
+Los ajustes de generación pertenecen a un *perfil*: charset, estrategia, tipo, longitud
+y etiquetado opcional año/mes de la sal.
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  Desbloquear una bóveda. *-e/--expire*, *-w/--timeout* fijan la caducidad de sesión.
+
+*logout*::
+  Borrar la sesión en tiempo de ejecución.
+
+*passphrase* [_PASSPHRASE_]::
+  Establecer o cambiar la frase de paso de desbloqueo de la bóveda.
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  Crear o actualizar un perfil (contraseña maestra _PASSWORD_ solicitada al crear).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85` (**predeterminado**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (predeterminado) o `argon2`.
+  *-l, --length* _NUM_:: cantidad de símbolos de salida (predeterminado 20).
+  *-y, --year*:: incluir `@YYYY` en la sal efectiva.
+  *-m, --month*:: incluir `@MM` en la sal (ciclo de 12 meses). Con *-y*, usar `@YYYYMM`.
+  Indicadores de estrategia (predeterminado *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  Se comprueba la compatibilidad charset/estrategia.
+
+*remove* _PROFILE_::
+  Eliminar un perfil.
+
+*ls*::
+  Listar perfiles (activo marcado `*`).
+
+*use* [_PROFILE_]::
+  Seleccionar o mostrar el perfil activo.
+
+*generate* [_OPTIONS_] _SALT_::
+  Derivar una contraseña del perfil activo.
+  *-c, --console*:: imprimir en stdout.
+  *-b, --copy*:: copiar al portapapeles (**predeterminado** si no hay bandera de salida).
+  *-s, --selection*:: copiar a la selección primaria.
+  *-n, --lookback* _N_:: emitir _N_ resultados retrocediendo por año o mes
+  (requiere perfil con *-y* y/o *-m*). Etiquetas: `YYYY`, `MM` o `YYYY-MM`.
+  Ejemplos de sal efectiva: `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (reintento de estrategia).
+
+*decode* _MNEMONIC_...::
+  Normalizar una contraseña de palabras BIP-39.
+
+*help* / *exit* / *quit*::
+  Ayudas del shell.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) o Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Codificar en el charset del perfil; reintentar con `@seq` si falla la estrategia.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  Datos de la bóveda.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  Sesión en tiempo de ejecución.
+
+== Author
+
+Escrito por {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.

@@ -52,30 +52,33 @@ configure_file(
 )
 
 bas_c_dep = dependency('bas-c', required: true)
+libcrypto_dep = dependency('libcrypto', required: true)
+libargon2_dep = dependency('libargon2', required: true)
+readline_dep = dependency('readline', required: true)
 bas_args = ['-DLOGGER_NAME=' + meson.project_name(), '-DTEXT_DOMAIN=' + meson.project_name()]
 
 inc = include_directories('src', '.')
 
-app_sources = [
+kdp_sources = [
     'src/kdp.c',
+    'src/util.c',
+    'src/session.c',
+    'src/vault.c',
+    'src/kdf.c',
+    'src/charset.c',
+    'src/strategy.c',
+    'src/bip39_words.c',
 ]
 
-common_sources = [
-    'src/commons.c',
-]
-
-foreach source : app_sources
-    name = fs.stem(source.split('/')[-1])
-    executable(
-        name,
-        [source] + common_sources,
-        include_directories: inc,
-        dependencies: [bas_c_dep],
-        c_args: bas_args,
-        install: true,
-        install_dir: bindir,
-    )
-endforeach
+executable(
+    'kdp',
+    kdp_sources,
+    include_directories: inc,
+    dependencies: [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep],
+    c_args: bas_args,
+    install: true,
+    install_dir: bindir,
+)
 
 bash_files = [
     'kdp.bash',
@@ -99,26 +102,79 @@ install_data(
     install_dir: pkgdocdir,
 )
 
-custom_target(
-    'kdp-man',
-    input: 'docs/kdp.adoc',
-    output: 'kdp.1',
-    command: [
-        asciidoctor,
-        '-b', 'manpage',
-        '-a', 'project-version=' + meson.project_version(),
-        '-a', 'project-year=@0@'.format(project_year),
-        '-a', 'project-author=' + project_author,
-        '-a', 'project-email=' + project_email,
-        '-o', '@OUTPUT@',
-        '@INPUT@',
-    ],
-    build_by_default: true,
-    install: true,
-    install_dir: mandir / 'man1',
+man_puffs = [
+    'kdp',
+]
+foreach puff : man_puffs
+    custom_target(
+        puff + '-man',
+        input: 'docs' / (puff + '.adoc'),
+        output: puff + '.1',
+        command: [
+            asciidoctor,
+            '-b', 'manpage',
+            '-a', 'project-version=' + meson.project_version(),
+            '-a', 'project-year=@0@'.format(project_year),
+            '-a', 'project-author=' + project_author,
+            '-a', 'project-email=' + project_email,
+            '-o', '@OUTPUT@',
+            '@INPUT@',
+        ],
+        build_by_default: true,
+        install: true,
+        install_dir: mandir / 'man1',
+    )
+endforeach
+
+man_locales = ['ar', 'de', 'es_MX', 'fr', 'it', 'ja', 'ko', 'zh_CN']
+man_names = ['kdp']
+foreach locale : man_locales
+    foreach man_name : man_names
+        man_src = 'docs' / locale / (man_name + '.adoc')
+        if fs.exists(man_src)
+            custom_target(
+                man_name + '-man-' + locale,
+                input: man_src,
+                output: locale + '-' + man_name + '.1',
+                command: [
+                    asciidoctor,
+                    '-b', 'manpage',
+                    '-a', 'project-version=' + meson.project_version(),
+                    '-a', 'project-year=@0@'.format(project_year),
+                    '-a', 'project-author=' + project_author,
+                    '-a', 'project-email=' + project_email,
+                    '-o', '@OUTPUT@',
+                    '@INPUT@',
+                ],
+                build_by_default: true,
+                install: false,
+            )
+        endif
+    endforeach
+endforeach
+
+meson.add_install_script(
+    'sh',
+    '-euc',
+    '''
+    build="@0@"
+    prefix="${MESON_INSTALL_DESTDIR_PREFIX:-${DESTDIR:-}${MESON_INSTALL_PREFIX:-}}"
+    for loc in @1@; do
+      for name in kdp; do
+        src="$build/${loc}-${name}.1"
+        [ -f "$src" ] || continue
+        dest_dir="$prefix/share/man/${loc}/man1"
+        mkdir -p "$dest_dir"
+        install -m644 "$src" "$dest_dir/${loc}-${name}.1"
+        ln -sfn "${loc}-${name}.1" "$dest_dir/${name}.1"
+      done
+    done
+  '''.format(meson.current_build_dir(), ' '.join(man_locales)),
 )
 
 subdir('tests')
+
+subdir('po')
 
 run_target(
     'look',

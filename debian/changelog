@@ -1,3 +1,18 @@
+kdfuncs (0.1.0) unstable; urgency=medium
+
+  * Implement kdp key-derived password manager (vaults, session login,
+    PBKDF2/Argon2id, HKDF-Expand, charsets, strategy)
+  * Add profiles with per-profile charset/type/length and strategy flags
+    (-0/-A/-a/-u/-n/-p; default -Ap); default charset base85
+  * Profile -y/--year and -m/--month salt tags: @YYYY, @MM (12-month cycle
+    without year), or @YYYYMM; generate --lookback with YYYY/MM/YYYY-MM labels
+  * Interactive kdp shell (readline) when run with no command
+  * generate -c/--console, -b/--copy (default), -s/--selection
+  * gettext L1 catalogs and whole-document man translations
+  * Enlarge OKM margin for base85 rejection sampling; unit tests for KDF salts
+
+ -- Lenik <pub.lenik@bodz.net>  Mon, 14 Sep 2026 15:30:00 +0800
+
 kdfuncs (0.0.1) unstable; urgency=medium
 
   * Initial release

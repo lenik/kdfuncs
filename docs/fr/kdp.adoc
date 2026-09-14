@@ -1,0 +1,101 @@
+= kdp(1)
+Lenik <kdfuncs@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: kdfuncs
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+kdp - gestionnaire de mots de passe dérivés d'une clé
+
+== Synopsis
+
+*kdp* [_OPTION_]... [_COMMAND_ [_ARGS_]...]
+
+== Description
+
+*kdp* dérive des mots de passe de site à partir d'une clé maître via PBKDF2-HMAC-SHA256 ou
+Argon2id, puis HKDF-Expand et un jeu de caractères configurable.
+Les coffres sont sous `~/.config/kdp/<USER>/`.
+Un *login* réussi conserve la phrase secrète de déverrouillage dans
+`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) jusqu'à *logout*, expiration ou fin de session.
+
+Sans _COMMAND_, *kdp* lance un shell interactif (`kdp>`) avec complétion readline.
+
+Les paramètres de génération appartiennent à un *profil* : jeu de caractères, stratégie, type, longueur,
+et marquage optionnel année/mois du sel.
+
+== Commands
+
+*login* [_USER_] [_PASSPHRASE_]::
+  Déverrouiller un coffre. *-e/--expire*, *-w/--timeout* fixent l'expiration de session.
+
+*logout*::
+  Effacer la session d'exécution.
+
+*passphrase* [_PASSPHRASE_]::
+  Définir ou changer la phrase secrète de déverrouillage du coffre.
+
+*add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
+  Créer ou mettre à jour un profil (mot de passe maître _PASSWORD_ demandé à la création).
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
+  `62`/`base62`, `85`/`base85` (**défaut**), `95`/`owasp95`.
+  *-t, --type* _TYPE_:: `pbkdf2` (défaut) ou `argon2`.
+  *-l, --length* _NUM_:: nombre de symboles en sortie (défaut 20).
+  *-y, --year*:: inclure `@YYYY` dans le sel effectif.
+  *-m, --month*:: inclure `@MM` dans le sel (cycle de 12 mois). Avec *-y*, utiliser `@YYYYMM`.
+  Options de stratégie (défaut *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
+  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
+  Compatibilité jeu de caractères / stratégie vérifiée.
+
+*remove* _PROFILE_::
+  Supprimer un profil.
+
+*ls*::
+  Lister les profils (actif marqué `*`).
+
+*use* [_PROFILE_]::
+  Sélectionner ou afficher le profil actif.
+
+*generate* [_OPTIONS_] _SALT_::
+  Dériver un mot de passe depuis le profil actif.
+  *-c, --console*:: afficher sur la sortie standard.
+  *-b, --copy*:: copier dans le presse-papiers (**défaut** si aucun drapeau de sortie).
+  *-s, --selection*:: copier dans la sélection primaire.
+  *-n, --lookback* _N_:: émettre _N_ résultats en remontant année ou mois
+  (profil avec *-y* et/ou *-m* requis). Étiquettes : `YYYY`, `MM` ou `YYYY-MM`.
+  Exemples de sel effectif : `example.com@2026`, `example.com@02`,
+  `example.com@202603`, `example.com@202603@2` (nouvelle tentative de stratégie).
+
+*decode* _MNEMONIC_...::
+  Normaliser un mot de passe BIP-39.
+
+*help* / *exit* / *quit*::
+  Aides du shell.
+
+== Derivation
+
+. `DK` = PBKDF2-HMAC-SHA256 (100000 itérations, 9 octets) ou Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. Encoder dans le jeu de caractères du profil ; réessayer avec `@seq` si la stratégie échoue.
+
+== Files
+
+`~/.config/kdp/<USER>/vault`::
+  Données du coffre.
+
+`$XDG_RUNTIME_DIR/kdp/session`::
+  Session d'exécution.
+
+== Author
+
+Écrit par {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.
