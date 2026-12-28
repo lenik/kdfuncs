@@ -42,8 +42,14 @@ kdp - 密钥派生密码管理器
 *-P, --passphrase* _PASSPHRASE_::
   候选解锁口令（可为空）。可重复指定：提示输入前会逐一尝试。匹配成功即建立会话。
 
+*--passphrase-fd* _FD_::
+  从文件描述符 _FD_ 读取一行候选解锁口令。
+
 *-Q, --master-password* _PASSWORD_::
   对顶层盐、*generate* 或 *add* 使用此主密码。
+
+*--master-password-fd* _FD_::
+  从文件描述符 _FD_ 读取一行主密码。
 
 *--color*[=_WHEN_]::
   TUI 颜色高亮：*auto*（默认）、*always* 或 *never*。单独使用 *--color* 表示 *always*。
@@ -56,22 +62,22 @@ kdp - 密钥派生密码管理器
 
 == Commands
 
-命令可使用无歧义的前缀（例如 *g* 表示 *generate*，*s* 表示 *status*）。每个命令都支持 *-h/--help*。使用 `kdp -- SALT` 可将类似命令的词当作盐。*-P/--passphrase* 是解锁口令的通用选项，*-Q/--master-password* 是配置档主密码的通用选项。
+命令行上必须使用完整命令名。交互式 shell 中还可使用无歧义的前缀（例如 *g* 表示 *generate*，*s* 表示 *status*）。每个命令都支持 *-h/--help*。使用 `kdp -- SALT` 可将类似命令的词当作盐。*-P/--passphrase* 是解锁口令的通用选项，*-Q/--master-password* 是配置档主密码的通用选项。支持这两个选项的命令也支持 *--passphrase-fd* 和 *--master-password-fd*。交互式输入新口令或新主密码时需要输入两次确认。
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
-  创建保险库并设置解锁口令（新用户），或解锁已有保险库。口令可为空，也可用 *-P/--passphrase* 给出。*-r/--hint* 设置提示文本。*-e/--expire* _DATE_ 和 *-w/--timeout* _DURATION_ 设置会话过期时间。提示输入前会先尝试已记住的口令和全局 *-P* 候选。
+  创建保险库并设置解锁口令（新用户），或解锁已有保险库。口令可为空，也可用 *-P/--passphrase* 给出。*-r/--hint* 设置提示文本。*-e/--expire* _DATE_ 和 *-w/--timeout* _DURATION_ 设置会话过期时间。提示输入前会先尝试已记住的口令和全局 *-P* 候选。会话默认 8 小时后过期；*-w 0* 表示不过期。
 
 *logout*::
   清除运行时会话并忘记已记住的口令。
 
 *status*::
-  显示当前用户、会话过期时间和当前配置档。
+  显示当前用户、会话过期时间和当前配置档。未登录时退出码为 1。
 
 *users*::
   列出用户（当前用户以 `*` 标记）。
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
-  修改保险库解锁口令（需要先登录）。新口令也可用 *-P/--passphrase* 给出；*-r/--hint* 更新提示文本。首次设置由 *login* 完成。
+  修改保险库解锁口令（需要先登录）。新口令也可用 *-N/--new-passphrase* / *--new-passphrase-fd* _FD_ 给出；*-r/--hint* 更新提示文本。首次设置由 *login* 完成。
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   创建或更新配置档（创建时会提示输入主密钥 _PASSWORD_）。会检查字符集与策略是否兼容。
@@ -83,11 +89,12 @@ kdp - 密钥派生密码管理器
   *--no-year*, *--no-month*:: 不再加入年份或月份。
   *-P, --passphrase* _PASSPHRASE_:: 本命令使用的解锁口令。
   *-Q, --master-password* _PASSWORD_:: 配置档主密码。
+  *--legacy*:: 使用旧版 72 位派生。
   *-r, --hint* _TEXT_:: 主密码提示文本。
   策略标志 (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  删除配置档。
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  删除配置档。在终端下会要求确认，除非指定 *-f/--force*。
 
 *ls* [*-P* _PASSPHRASE_]::
   列出配置档（当前配置档以 `*` 标记）。
@@ -98,7 +105,7 @@ kdp - 密钥派生密码管理器
 *generate* [_OPTIONS_] _SALT_...::
   从当前配置档派生密码（也可直接使用顶层 _SALT_ 参数）。
   *-c, --console*:: 输出到标准输出。
-  *-b, --copy*:: 复制到剪贴板（未指定输出选项时的默认行为）。
+  *-b, --copy*:: 复制到剪贴板（未指定输出选项时的默认行为）。只复制最近的一个密码，不带日期标签。
   *-s, --selection*:: 复制到主选择区。
   *-n, --lookback* _N_:: 按年或按月向前回溯输出 _N_ 个结果（需要带 *-y* 和/或 *-m* 的配置档）。标签格式：`YYYY`、`MM` 或 `YYYY-MM`。
   *-u, --user* _USER_:: 使用此用户。
@@ -121,20 +128,33 @@ kdp - 密钥派生密码管理器
 
 左栏是树形结构：每个 *USER* 下有 *PROFILE* 子项，末尾是 `*new user*`。右栏显示保存在会话目录中的各用户盐列表。*Tab* 切换栏；左栏按 *Enter* 激活用户/配置档（不提示口令），或从 `*new user*` 创建用户。右栏按 *Enter* 生成密码、复制并保存到会话目录。
 
-*a* / *Insert* 添加配置档（左）或盐（右）；*d* / *Delete* 删除。*e* 编辑配置档参数（含主密码和提示）或用户提示；*L* 注销并忘记所有口令；*1* 切换密码显示；*0*/*2*-*9* 设置年/月回溯 _N_（*0*=10）；*?* 帮助；*q* 退出。Vim 风格的 *j*/*k*、*gg*/*G*、*Ctrl-d*/*Ctrl-u* 移动选择。颜色高亮由 *--color* 控制（默认 *auto*）。*-g/--gui* 打开具有相同操作流程的 wxWidgets 窗口。
+*a* / *Insert* 添加配置档（左）或盐（右）；*d* / *Delete* 删除。*e* 编辑配置档参数（含主密码和提示）或用户提示；*L* 注销并忘记所有口令；*1* 切换密码显示；*0*/*2*-*9* 设置年/月回溯 _N_（*0*=10）；*?* 帮助；*q* 退出。Vim 风格的 *j*/*k*、*gg*/*G*、*Ctrl-d*/*Ctrl-u* 移动选择。颜色高亮由 *--color* 控制（默认 *auto*）。*-g/--gui* 打开具有相同操作流程的 wxWidgets 窗口。删除配置档和用户前会要求确认。
 
 TUI、GUI 和 shell 会在内存中记住每个已解锁用户的口令，直到注销或退出。已解锁的用户以 `+` 标记。
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 字节) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 32 字节) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . 按配置档字符集编码；不满足策略时附加 `@seq` 重试。
+
+旧版本创建的配置档继续使用旧版派生（9 字节 `DK`，`info=kdp-password-v1`）。*ls* 会将其标记为 `legacy`。
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  候选解锁口令，相当于全局 *-P*。
+
+*KDP_MASTER_PASSWORD*::
+  本次运行使用的主密码，相当于全局 *-Q*。
+
+*KDP_TIMEOUT*::
+  默认会话时长（默认 8h；`0` 表示不过期）。
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  保险库数据。
+  保险库数据。格式版本为 2；仍可读取旧版保险库。
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   运行时会话（*logout* 时清除）。

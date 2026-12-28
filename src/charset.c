@@ -23,7 +23,7 @@ static const char BASE85[] =
     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     ".-:+=^!/"
     "*?&<>()[]{}@%$#";
-/* OWASP password specials + alnum (95 printable ASCII excluding space) */
+/* OWASP password specials + alnum (94 printable ASCII characters, no space) */
 static const char OWASP95[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
     "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
@@ -43,7 +43,7 @@ static const char *alphabet_for(charset_id id, unsigned *radix_out) {
         *radix_out = 85;
         return BASE85;
     case CHARSET_OWASP95:
-        *radix_out = 95;
+        *radix_out = sizeof OWASP95 - 1;
         return OWASP95;
     case CHARSET_BIP39:
         *radix_out = BIP39_WORD_COUNT;

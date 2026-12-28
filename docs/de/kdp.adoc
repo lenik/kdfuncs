@@ -42,8 +42,14 @@ Die Einstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Läng
 *-P, --passphrase* _PASSPHRASE_::
   Mögliche Entsperr-Passphrase (darf leer sein). Wiederholbar: jeder Wert wird vor der Abfrage probiert. Ein Treffer öffnet die Sitzung.
 
+*--passphrase-fd* _FD_::
+  Eine mögliche Entsperr-Passphrase aus dem Dateideskriptor _FD_ lesen (eine Zeile).
+
 *-Q, --master-password* _PASSWORD_::
   Dieses Hauptpasswort für Salts auf oberster Ebene, *generate* oder *add* verwenden.
+
+*--master-password-fd* _FD_::
+  Das Hauptpasswort aus dem Dateideskriptor _FD_ lesen (eine Zeile).
 
 *--color*[=_WHEN_]::
   Farbhervorhebung der TUI: *auto* (Standard), *always* oder *never*. *--color* allein bedeutet *always*.
@@ -56,22 +62,22 @@ Die Einstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Läng
 
 == Commands
 
-Befehle akzeptieren eindeutige Präfixe (z. B. *g* für *generate* und *s* für *status*). Jeder Befehl unterstützt *-h/--help*. Mit `kdp -- SALT` wird ein befehlsähnliches Wort als Salt behandelt. *-P/--passphrase* ist die gemeinsame Option für die Entsperr-Passphrase und *-Q/--master-password* für das Hauptpasswort des Profils.
+Auf der Befehlszeile müssen Befehlsnamen vollständig angegeben werden. Die interaktive Shell akzeptiert auch eindeutige Präfixe (z. B. *g* für *generate* und *s* für *status*). Jeder Befehl unterstützt *-h/--help*. Mit `kdp -- SALT` wird ein befehlsähnliches Wort als Salt behandelt. *-P/--passphrase* ist die gemeinsame Option für die Entsperr-Passphrase und *-Q/--master-password* für das Hauptpasswort des Profils. Befehle mit diesen Optionen akzeptieren auch *--passphrase-fd* und *--master-password-fd*. Neue Passphrasen und Hauptpasswörter werden bei interaktiver Eingabe zweimal abgefragt.
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
-  Einen Tresor anlegen und die Entsperr-Passphrase setzen (neuer Benutzer) oder einen vorhandenen Tresor entsperren. Die Passphrase darf leer sein und auch mit *-P/--passphrase* angegeben werden. *-r/--hint* setzt einen Hinweistext. *-e/--expire* _DATE_ und *-w/--timeout* _DURATION_ legen den Ablauf der Sitzung fest. Gemerkte Passphrasen und globale *-P*-Kandidaten werden vor der Abfrage probiert.
+  Einen Tresor anlegen und die Entsperr-Passphrase setzen (neuer Benutzer) oder einen vorhandenen Tresor entsperren. Die Passphrase darf leer sein und auch mit *-P/--passphrase* angegeben werden. *-r/--hint* setzt einen Hinweistext. *-e/--expire* _DATE_ und *-w/--timeout* _DURATION_ legen den Ablauf der Sitzung fest. Gemerkte Passphrasen und globale *-P*-Kandidaten werden vor der Abfrage probiert. Standardmäßig läuft die Sitzung nach 8 Stunden ab; *-w 0* deaktiviert den Ablauf.
 
 *logout*::
   Die Laufzeitsitzung löschen und gemerkte Passphrasen vergessen.
 
 *status*::
-  Aktuellen Benutzer, Sitzungsablauf und aktives Profil anzeigen.
+  Aktuellen Benutzer, Sitzungsablauf und aktives Profil anzeigen. Beendet sich mit Status 1, wenn niemand angemeldet ist.
 
 *users*::
   Benutzer auflisten (aktueller Benutzer mit `*` markiert).
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
-  Die Entsperr-Passphrase ändern (erfordert eine Anmeldung). Die neue Passphrase kann auch mit *-P/--passphrase* angegeben werden; *-r/--hint* aktualisiert den Hinweistext. Die Ersteinrichtung erfolgt über *login*.
+  Die Entsperr-Passphrase ändern (erfordert eine Anmeldung). Die neue Passphrase kann auch mit *-N/--new-passphrase* / *--new-passphrase-fd* _FD_ angegeben werden; *-r/--hint* aktualisiert den Hinweistext. Die Ersteinrichtung erfolgt über *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Ein Profil anlegen oder aktualisieren (beim Anlegen wird das Haupt-_PASSWORD_ abgefragt). Zeichensatz und Strategie werden auf Verträglichkeit geprüft.
@@ -83,11 +89,12 @@ Befehle akzeptieren eindeutige Präfixe (z. B. *g* für *generate* und *s* für 
   *--no-year*, *--no-month*:: Jahr oder Monat nicht mehr aufnehmen.
   *-P, --passphrase* _PASSPHRASE_:: Entsperr-Passphrase für diesen Befehl.
   *-Q, --master-password* _PASSWORD_:: Hauptpasswort des Profils.
+  *--legacy*:: die alte 72-Bit-Ableitung verwenden.
   *-r, --hint* _TEXT_:: Hinweistext für das Hauptpasswort.
   Strategie-Flags (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  Ein Profil löschen.
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  Ein Profil löschen. Fragt im Terminal nach einer Bestätigung, außer mit *-f/--force*.
 
 *ls* [*-P* _PASSPHRASE_]::
   Profile auflisten (aktives mit `*` markiert).
@@ -98,7 +105,7 @@ Befehle akzeptieren eindeutige Präfixe (z. B. *g* für *generate* und *s* für 
 *generate* [_OPTIONS_] _SALT_...::
   Ein Passwort aus dem aktiven Profil ableiten (auch als _SALT_-Argumente auf oberster Ebene verfügbar).
   *-c, --console*:: auf stdout ausgeben.
-  *-b, --copy*:: in die Zwischenablage kopieren (Standard ohne Ausgabeoption).
+  *-b, --copy*:: in die Zwischenablage kopieren (Standard ohne Ausgabeoption). Kopiert wird nur das neueste Passwort ohne Datumsangabe.
   *-s, --selection*:: in die primäre Auswahl kopieren.
   *-n, --lookback* _N_:: _N_ Ergebnisse rückwärts nach Jahr oder Monat ausgeben (erfordert ein Profil mit *-y* und/oder *-m*). Beschriftungen: `YYYY`, `MM` oder `YYYY-MM`.
   *-u, --user* _USER_:: diesen Benutzer verwenden.
@@ -121,20 +128,33 @@ Befehle akzeptieren eindeutige Präfixe (z. B. *g* für *generate* und *s* für 
 
 Der linke Bereich ist ein Baum: jeder *USER* mit untergeordneten *PROFILE*-Zeilen und `*new user*` am Ende. Der rechte Bereich zeigt die Salt-Liste des Benutzers aus dem Sitzungsverzeichnis. *Tab* wechselt den Bereich; *Enter* links aktiviert einen Benutzer oder ein Profil (ohne Passphrase-Abfrage) oder legt über `*new user*` einen Benutzer an. Rechts erzeugt *Enter* das Passwort, kopiert es und speichert es im Sitzungsverzeichnis.
 
-*a* / *Insert* fügt ein Profil (links) oder einen Salt (rechts) hinzu; *d* / *Delete* entfernt. *e* bearbeitet Profilparameter (einschließlich Hauptpasswort und Hinweis) oder den Hinweis eines Benutzers; *L* meldet ab und vergisst alle Passphrasen; *1* schaltet die Passwortanzeige um; *0*/*2*-*9* setzen den Rückblick _N_ (*0*=10); *?* Hilfe; *q* beendet. *j*/*k*, *gg*/*G* und *Ctrl-d*/*Ctrl-u* bewegen die Auswahl wie in Vim. Farben folgen *--color* (Standard *auto*). *-g/--gui* öffnet ein wxWidgets-Fenster mit demselben Ablauf.
+*a* / *Insert* fügt ein Profil (links) oder einen Salt (rechts) hinzu; *d* / *Delete* entfernt. *e* bearbeitet Profilparameter (einschließlich Hauptpasswort und Hinweis) oder den Hinweis eines Benutzers; *L* meldet ab und vergisst alle Passphrasen; *1* schaltet die Passwortanzeige um; *0*/*2*-*9* setzen den Rückblick _N_ (*0*=10); *?* Hilfe; *q* beendet. *j*/*k*, *gg*/*G* und *Ctrl-d*/*Ctrl-u* bewegen die Auswahl wie in Vim. Farben folgen *--color* (Standard *auto*). *-g/--gui* öffnet ein wxWidgets-Fenster mit demselben Ablauf. Profile und Benutzer werden erst nach Bestätigung gelöscht.
 
 TUI, GUI und Shell merken sich die Passphrase jedes entsperrten Benutzers im Speicher bis zur Abmeldung oder zum Beenden. Entsperrte Benutzer sind mit `+` markiert.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 Bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 32 Bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . Im Zeichensatz des Profils kodieren; bei Strategiefehlern mit `@seq` wiederholen.
+
+Mit früheren Versionen angelegte Profile behalten die alte Ableitung (9-Byte-`DK`, `info=kdp-password-v1`). *ls* kennzeichnet sie mit `legacy`.
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  Mögliche Entsperr-Passphrase, wie ein globales *-P*.
+
+*KDP_MASTER_PASSWORD*::
+  Hauptpasswort für diesen Aufruf, wie ein globales *-Q*.
+
+*KDP_TIMEOUT*::
+  Standarddauer einer Sitzung (Standard 8h; `0` deaktiviert den Ablauf).
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Tresordaten.
+  Tresordaten. Formatversion 2; ältere Tresore werden weiterhin gelesen.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Laufzeitsitzung (wird durch *logout* gelöscht).

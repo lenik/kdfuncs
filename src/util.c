@@ -9,6 +9,11 @@
 #include "util.h"
 #include "session.h"
 
+#include <bas/locale/i18n.h>
+
+#include <openssl/crypto.h>
+
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,6 +67,67 @@ int read_secret(const char *prompt, char *buf, size_t buflen) {
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &oldt);
     fputc('\n', stderr);
     return rc;
+}
+
+int read_new_secret(const char *prompt, char *buf, size_t buflen) {
+    if (read_secret(prompt, buf, buflen) != 0) {
+        return -1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        return 0;
+    }
+    char again[512];
+    int rc = read_secret(_("Confirm:"), again, sizeof again);
+    if (rc == 0 && strcmp(buf, again) != 0) {
+        fputs(_("Entries do not match.\n"), stderr);
+        rc = -1;
+    }
+    OPENSSL_cleanse(again, sizeof again);
+    if (rc != 0) {
+        OPENSSL_cleanse(buf, buflen);
+    }
+    return rc;
+}
+
+int read_secret_fd(const char *fd_text, char *buf, size_t buflen) {
+    char *end;
+    long fd = strtol(fd_text, &end, 10);
+    if (end == fd_text || *end || fd < 0 || fd > 65535 || buflen < 2) {
+        return -1;
+    }
+    size_t n = 0;
+    for (;;) {
+        char c;
+        ssize_t r = read((int)fd, &c, 1);
+        if (r < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        if (r == 0 || c == '\n') {
+            break;
+        }
+        if (n + 1 >= buflen) {
+            return -1;
+        }
+        buf[n++] = c;
+    }
+    if (n > 0 && buf[n - 1] == '\r') {
+        n--;
+    }
+    buf[n] = '\0';
+    return 0;
+}
+
+int confirm(const char *question) {
+    char ans[16];
+    fprintf(stderr, "%s [y/N] ", question);
+    fflush(stderr);
+    if (!fgets(ans, sizeof ans, stdin)) {
+        return 0;
+    }
+    return ans[0] == 'y' || ans[0] == 'Y';
 }
 
 int default_user(char *buf, size_t buflen) {

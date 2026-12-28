@@ -42,8 +42,14 @@ La configuración de generación pertenece a un *perfil*: juego de caracteres, e
 *-P, --passphrase* _PASSPHRASE_::
   Frase de paso candidata (puede estar vacía). Se puede repetir: cada valor se prueba antes de preguntar. Una coincidencia abre la sesión.
 
+*--passphrase-fd* _FD_::
+  Leer una frase de paso candidata del descriptor de archivo _FD_ (una línea).
+
 *-Q, --master-password* _PASSWORD_::
   Usar esta contraseña maestra para sales de nivel superior, *generate* o *add*.
+
+*--master-password-fd* _FD_::
+  Leer la contraseña maestra del descriptor de archivo _FD_ (una línea).
 
 *--color*[=_WHEN_]::
   Resaltado de color de la TUI: *auto* (predeterminado), *always* o *never*. *--color* solo equivale a *always*.
@@ -56,22 +62,22 @@ La configuración de generación pertenece a un *perfil*: juego de caracteres, e
 
 == Commands
 
-Los comandos aceptan prefijos únicos (por ejemplo *g* para *generate* y *s* para *status*). Todos los comandos admiten *-h/--help*. Use `kdp -- SALT` para tratar como sal una palabra parecida a un comando. *-P/--passphrase* es la opción común para la frase de paso y *-Q/--master-password* para la contraseña maestra del perfil.
+En la línea de comandos los nombres deben escribirse completos. El shell interactivo también acepta prefijos únicos (por ejemplo *g* para *generate* y *s* para *status*). Todos los comandos admiten *-h/--help*. Use `kdp -- SALT` para tratar como sal una palabra parecida a un comando. *-P/--passphrase* es la opción común para la frase de paso y *-Q/--master-password* para la contraseña maestra del perfil. Los comandos que las admiten también admiten *--passphrase-fd* y *--master-password-fd*. Las frases y contraseñas maestras nuevas se piden dos veces en la entrada interactiva.
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
-  Crear una bóveda y establecer la frase de paso (usuario nuevo), o desbloquear una existente. La frase puede estar vacía y también puede darse con *-P/--passphrase*. *-r/--hint* define un recordatorio. *-e/--expire* _DATE_ y *-w/--timeout* _DURATION_ fijan el vencimiento de la sesión. Las frases recordadas y las candidatas *-P* globales se prueban antes de preguntar.
+  Crear una bóveda y establecer la frase de paso (usuario nuevo), o desbloquear una existente. La frase puede estar vacía y también puede darse con *-P/--passphrase*. *-r/--hint* define un recordatorio. *-e/--expire* _DATE_ y *-w/--timeout* _DURATION_ fijan el vencimiento de la sesión. Las frases recordadas y las candidatas *-P* globales se prueban antes de preguntar. Por defecto la sesión vence a las 8 horas; *-w 0* desactiva el vencimiento.
 
 *logout*::
   Borrar la sesión y olvidar las frases de paso recordadas.
 
 *status*::
-  Mostrar el usuario actual, el vencimiento de la sesión y el perfil activo.
+  Mostrar el usuario actual, el vencimiento de la sesión y el perfil activo. Termina con estado 1 si no hay sesión iniciada.
 
 *users*::
   Listar usuarios (el actual se marca con `*`).
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
-  Cambiar la frase de paso de la bóveda (requiere sesión iniciada). La nueva frase también puede darse con *-P/--passphrase*; *-r/--hint* actualiza el recordatorio. La configuración inicial se hace con *login*.
+  Cambiar la frase de paso de la bóveda (requiere sesión iniciada). La nueva frase también puede darse con *-N/--new-passphrase* / *--new-passphrase-fd* _FD_; *-r/--hint* actualiza el recordatorio. La configuración inicial se hace con *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Crear o actualizar un perfil (al crear se pide la _PASSWORD_ maestra). Se verifica la compatibilidad entre juego de caracteres y estrategia.
@@ -83,11 +89,12 @@ Los comandos aceptan prefijos únicos (por ejemplo *g* para *generate* y *s* par
   *--no-year*, *--no-month*:: dejar de incluir el año o el mes.
   *-P, --passphrase* _PASSPHRASE_:: frase de paso para este comando.
   *-Q, --master-password* _PASSWORD_:: contraseña maestra del perfil.
+  *--legacy*:: usar la derivación heredada de 72 bits.
   *-r, --hint* _TEXT_:: recordatorio de la contraseña maestra.
   Opciones de estrategia (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  Eliminar un perfil.
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  Eliminar un perfil. Pide confirmación en una terminal salvo que se use *-f/--force*.
 
 *ls* [*-P* _PASSPHRASE_]::
   Listar perfiles (el activo se marca con `*`).
@@ -98,7 +105,7 @@ Los comandos aceptan prefijos únicos (por ejemplo *g* para *generate* y *s* par
 *generate* [_OPTIONS_] _SALT_...::
   Derivar una contraseña del perfil activo (también disponible con argumentos _SALT_ de nivel superior).
   *-c, --console*:: escribir en stdout.
-  *-b, --copy*:: copiar al portapapeles (predeterminado sin opción de salida).
+  *-b, --copy*:: copiar al portapapeles (predeterminado sin opción de salida). Solo se copia la contraseña más reciente, sin la fecha.
   *-s, --selection*:: copiar a la selección primaria.
   *-n, --lookback* _N_:: emitir _N_ resultados retrocediendo por año o mes (requiere un perfil con *-y* y/o *-m*). Etiquetas: `YYYY`, `MM` o `YYYY-MM`.
   *-u, --user* _USER_:: usar este usuario.
@@ -121,20 +128,33 @@ Los comandos aceptan prefijos únicos (por ejemplo *g* para *generate* y *s* par
 
 El panel izquierdo es un árbol: cada *USER* con sus filas *PROFILE* y `*new user*` al final. El panel derecho muestra la lista de sales del usuario guardada en el directorio de sesión. *Tab* cambia de panel; *Enter* a la izquierda activa un usuario o perfil (sin pedir la frase de paso) o crea un usuario desde `*new user*`. A la derecha, *Enter* genera, copia y guarda la contraseña en el directorio de sesión.
 
-*a* / *Insert* agrega un perfil (izquierda) o una sal (derecha); *d* / *Delete* elimina. *e* edita los parámetros del perfil (incluidas la contraseña maestra y la pista) o la pista de un usuario; *L* cierra la sesión y olvida todas las frases de paso; *1* alterna la visualización de contraseñas; *0*/*2*-*9* fijan el historial _N_ (*0*=10); *?* ayuda; *q* sale. *j*/*k*, *gg*/*G* y *Ctrl-d*/*Ctrl-u* mueven la selección al estilo Vim. Los colores siguen *--color* (*auto* por defecto). *-g/--gui* abre una ventana wxWidgets con el mismo flujo.
+*a* / *Insert* agrega un perfil (izquierda) o una sal (derecha); *d* / *Delete* elimina. *e* edita los parámetros del perfil (incluidas la contraseña maestra y la pista) o la pista de un usuario; *L* cierra la sesión y olvida todas las frases de paso; *1* alterna la visualización de contraseñas; *0*/*2*-*9* fijan el historial _N_ (*0*=10); *?* ayuda; *q* sale. *j*/*k*, *gg*/*G* y *Ctrl-d*/*Ctrl-u* mueven la selección al estilo Vim. Los colores siguen *--color* (*auto* por defecto). *-g/--gui* abre una ventana wxWidgets con el mismo flujo. Los perfiles y usuarios se eliminan tras confirmar.
 
 La TUI, la GUI y el shell recuerdan en memoria la frase de paso de cada usuario desbloqueado hasta cerrar la sesión o salir. Los usuarios desbloqueados se marcan con `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 32 bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . Codificar en el juego de caracteres del perfil; reintentar con `@seq` si la estrategia falla.
+
+Los perfiles creados por versiones anteriores conservan la derivación heredada (`DK` de 9 bytes, `info=kdp-password-v1`). *ls* los marca como `legacy`.
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  Frase de paso candidata, como un *-P* global.
+
+*KDP_MASTER_PASSWORD*::
+  Contraseña maestra para esta ejecución, como un *-Q* global.
+
+*KDP_TIMEOUT*::
+  Duración predeterminada de la sesión (8h; `0` desactiva el vencimiento).
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Datos de la bóveda.
+  Datos de la bóveda. Versión de formato 2; las bóvedas anteriores se siguen leyendo.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Sesión en ejecución (se borra con *logout*).

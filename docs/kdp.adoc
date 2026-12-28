@@ -24,6 +24,7 @@ Argon2id, then HKDF-Expand and a configurable charset.
 Vaults live under `~/.config/kdp/<USER>/`.
 A successful *login* keeps the vault unlock passphrase in
 `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
+Sessions expire after 8 hours by default.
 
 With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
 readline shell with *-i*).
@@ -54,8 +55,14 @@ plain text.
   Candidate unlock passphrase (may be empty). Repeatable: each value is tried
   against vaults before prompting. A match establishes the session.
 
+*--passphrase-fd* _FD_::
+  Read a candidate unlock passphrase from file descriptor _FD_ (one line).
+
 *-Q, --master-password* _PASSWORD_::
   Use this master password for top-level salts, *generate*, or *add*.
+
+*--master-password-fd* _FD_::
+  Read the master password from file descriptor _FD_ (one line).
 
 *--color*[=_WHEN_]::
   TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
@@ -69,17 +76,22 @@ plain text.
 
 == Commands
 
-Commands accept unique prefixes (for example *g* for *generate* and *s* for
+Command names must be spelled in full on the command line. The interactive
+shell also accepts unique prefixes (for example *g* for *generate* and *s* for
 *status*). Every command supports *-h/--help*. Use `kdp -- SALT` to treat a
 command-like word as a salt.
 *-P/--passphrase* is the common option for the unlock passphrase and
 *-Q/--master-password* for the profile master password.
+Commands that accept them also accept *--passphrase-fd* and
+*--master-password-fd*. New passphrases and master passwords are asked for
+twice at an interactive prompt.
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
   Create a vault and set the unlock passphrase (new user), or unlock an
   existing vault. The passphrase may be empty and can also be given with
   *-P/--passphrase*. *-r/--hint* sets a reminder text.
-  *-e/--expire* _DATE_ and *-w/--timeout* _DURATION_ set session expiry.
+  *-e/--expire* _DATE_ and *-w/--timeout* _DURATION_ set session expiry
+  (default 8h; *-w 0* disables expiry).
   Remembered passphrases and global *-P* candidates are tried before prompting.
 
 *logout*::
@@ -87,13 +99,15 @@ command-like word as a salt.
 
 *status*::
   Show the current user, session expiry, and active profile.
+  Exits with status 1 when not logged in.
 
 *users*::
   List users (current user marked `*`).
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
   Change the vault unlock passphrase (requires an active login).
-  The new passphrase can also be given with *-P/--passphrase*;
+  The new passphrase can also be given with *-N/--new-passphrase* or
+  *--new-passphrase-fd* _FD_;
   *-r/--hint* updates the reminder text.
   First-time setup is done by *login*.
 
@@ -108,13 +122,15 @@ command-like word as a salt.
   *--no-year*, *--no-month*:: stop including the year or month.
   *-P, --passphrase* _PASSPHRASE_:: unlock passphrase for this command.
   *-Q, --master-password* _PASSWORD_:: profile master password.
+  *--legacy*:: use the legacy 72-bit derivation.
   *-r, --hint* _TEXT_:: master password reminder text.
   Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
   *-u/--uppercase*, *-n/--number*, *-p/--punct*.
   Charset and strategy are checked for compatibility.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  Delete a profile.
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  Delete a profile. Asks for confirmation on a terminal unless *-f/--force*
+  is given.
 
 *ls* [*-P* _PASSPHRASE_]::
   List profiles (active marked `*`).
@@ -127,6 +143,7 @@ command-like word as a salt.
   _SALT_ arguments).
   *-c, --console*:: print to stdout.
   *-b, --copy*:: copy to clipboard (**default** if no output flag given).
+  Only the most recent password is copied, without its date label.
   *-s, --selection*:: copy to primary selection.
   *-n, --lookback* _N_:: emit _N_ results walking back by year or month
   (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
@@ -157,7 +174,7 @@ Right pane holds the per-user salt list kept in the session directory.
 prompt for passphrase) or creates a user from `*new user*`; activating a user
 reloads that user's salt list on the right. On the right, *Enter* generates,
 copies, and saves under the session directory.
-*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
+*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes (profiles and users after confirmation).
 *e* edits profile parameters (including master password and hint) or a user's hint;
 *L* logs out and forgets all passphrases; *1* toggles password display; *0*/*2*-*9* set
 lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
@@ -170,15 +187,29 @@ memory until logout or exit. Unlocked users are marked `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
-  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 32 bytes) or Argon2id
+  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . Encode in the profile charset; retry with `@seq` if strategy fails.
+
+Profiles created by earlier versions keep the legacy derivation (9-byte `DK`,
+`info=kdp-password-v1`). *ls* marks them `legacy`.
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  Candidate unlock passphrase, like a global *-P*.
+
+*KDP_MASTER_PASSWORD*::
+  Master password for this run, like a global *-Q*.
+
+*KDP_TIMEOUT*::
+  Default session lifetime (default 8h; `0` disables expiry).
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Vault data.
+  Vault data (format version 2; older vaults are still read).
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Runtime session (cleared by *logout*).

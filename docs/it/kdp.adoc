@@ -42,8 +42,14 @@ Le impostazioni di generazione appartengono a un *profilo*: set di caratteri, st
 *-P, --passphrase* _PASSPHRASE_::
   Passphrase di sblocco candidata (può essere vuota). Ripetibile: ogni valore viene provato prima della richiesta. Una corrispondenza apre la sessione.
 
+*--passphrase-fd* _FD_::
+  Leggere una passphrase candidata dal descrittore di file _FD_ (una riga).
+
 *-Q, --master-password* _PASSWORD_::
   Usare questa password principale per i salt di primo livello, *generate* o *add*.
+
+*--master-password-fd* _FD_::
+  Leggere la password principale dal descrittore di file _FD_ (una riga).
 
 *--color*[=_WHEN_]::
   Evidenziazione a colori della TUI: *auto* (predefinito), *always* o *never*. *--color* da solo equivale ad *always*.
@@ -56,22 +62,22 @@ Le impostazioni di generazione appartengono a un *profilo*: set di caratteri, st
 
 == Commands
 
-I comandi accettano prefissi univoci (ad esempio *g* per *generate* e *s* per *status*). Ogni comando supporta *-h/--help*. Usare `kdp -- SALT` per trattare come salt una parola simile a un comando. *-P/--passphrase* è l'opzione comune per la passphrase di sblocco e *-Q/--master-password* per la password principale del profilo.
+Sulla riga di comando i nomi dei comandi vanno scritti per intero. La shell interattiva accetta anche prefissi univoci (ad esempio *g* per *generate* e *s* per *status*). Ogni comando supporta *-h/--help*. Usare `kdp -- SALT` per trattare come salt una parola simile a un comando. *-P/--passphrase* è l'opzione comune per la passphrase di sblocco e *-Q/--master-password* per la password principale del profilo. I comandi che le accettano accettano anche *--passphrase-fd* e *--master-password-fd*. Le nuove passphrase e password principali vengono chieste due volte nell'inserimento interattivo.
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
-  Creare una cassaforte e impostare la passphrase (nuovo utente), oppure sbloccarne una esistente. La passphrase può essere vuota e può essere fornita anche con *-P/--passphrase*. *-r/--hint* imposta un promemoria. *-e/--expire* _DATE_ e *-w/--timeout* _DURATION_ impostano la scadenza della sessione. Le passphrase ricordate e le candidate *-P* globali vengono provate prima della richiesta.
+  Creare una cassaforte e impostare la passphrase (nuovo utente), oppure sbloccarne una esistente. La passphrase può essere vuota e può essere fornita anche con *-P/--passphrase*. *-r/--hint* imposta un promemoria. *-e/--expire* _DATE_ e *-w/--timeout* _DURATION_ impostano la scadenza della sessione. Le passphrase ricordate e le candidate *-P* globali vengono provate prima della richiesta. Per impostazione predefinita la sessione scade dopo 8 ore; *-w 0* disattiva la scadenza.
 
 *logout*::
   Cancellare la sessione e dimenticare le passphrase ricordate.
 
 *status*::
-  Mostrare l'utente corrente, la scadenza della sessione e il profilo attivo.
+  Mostrare l'utente corrente, la scadenza della sessione e il profilo attivo. Termina con stato 1 se nessun utente ha effettuato l'accesso.
 
 *users*::
   Elencare gli utenti (quello corrente è marcato `*`).
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
-  Cambiare la passphrase della cassaforte (richiede l'accesso). La nuova passphrase può essere fornita anche con *-P/--passphrase*; *-r/--hint* aggiorna il promemoria. La configurazione iniziale si fa con *login*.
+  Cambiare la passphrase della cassaforte (richiede l'accesso). La nuova passphrase può essere fornita anche con *-N/--new-passphrase* / *--new-passphrase-fd* _FD_; *-r/--hint* aggiorna il promemoria. La configurazione iniziale si fa con *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Creare o aggiornare un profilo (alla creazione viene chiesta la _PASSWORD_ principale). Viene verificata la compatibilità tra set di caratteri e strategia.
@@ -83,11 +89,12 @@ I comandi accettano prefissi univoci (ad esempio *g* per *generate* e *s* per *s
   *--no-year*, *--no-month*:: non includere più l'anno o il mese.
   *-P, --passphrase* _PASSPHRASE_:: passphrase di sblocco per questo comando.
   *-Q, --master-password* _PASSWORD_:: password principale del profilo.
+  *--legacy*:: usare la vecchia derivazione a 72 bit.
   *-r, --hint* _TEXT_:: promemoria della password principale.
   Flag di strategia (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  Eliminare un profilo.
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  Eliminare un profilo. Chiede conferma su un terminale, a meno che non si usi *-f/--force*.
 
 *ls* [*-P* _PASSPHRASE_]::
   Elencare i profili (quello attivo è marcato `*`).
@@ -98,7 +105,7 @@ I comandi accettano prefissi univoci (ad esempio *g* per *generate* e *s* per *s
 *generate* [_OPTIONS_] _SALT_...::
   Derivare una password dal profilo attivo (disponibile anche con argomenti _SALT_ di primo livello).
   *-c, --console*:: scrivere su stdout.
-  *-b, --copy*:: copiare negli appunti (predefinito senza opzioni di uscita).
+  *-b, --copy*:: copiare negli appunti (predefinito senza opzioni di uscita). Viene copiata solo la password più recente, senza la data.
   *-s, --selection*:: copiare nella selezione primaria.
   *-n, --lookback* _N_:: produrre _N_ risultati andando indietro per anno o mese (richiede un profilo con *-y* e/o *-m*). Etichette: `YYYY`, `MM` o `YYYY-MM`.
   *-u, --user* _USER_:: usare questo utente.
@@ -121,20 +128,33 @@ I comandi accettano prefissi univoci (ad esempio *g* per *generate* e *s* per *s
 
 Il riquadro sinistro è un albero: ogni *USER* con le righe *PROFILE* e `*new user*` in fondo. Il riquadro destro mostra l'elenco dei salt dell'utente conservato nella directory di sessione. *Tab* cambia riquadro; *Enter* a sinistra attiva un utente o profilo (senza chiedere la passphrase) o crea un utente da `*new user*`. A destra, *Enter* genera, copia e salva la password nella directory di sessione.
 
-*a* / *Insert* aggiunge un profilo (sinistra) o un salt (destra); *d* / *Delete* rimuove. *e* modifica i parametri del profilo (inclusi password principale e promemoria) o il promemoria di un utente; *L* disconnette e dimentica tutte le passphrase; *1* alterna la visualizzazione delle password; *0*/*2*-*9* impostano lo storico _N_ (*0*=10); *?* aiuto; *q* esce. *j*/*k*, *gg*/*G* e *Ctrl-d*/*Ctrl-u* spostano la selezione come in Vim. I colori seguono *--color* (*auto* predefinito). *-g/--gui* apre una finestra wxWidgets con lo stesso flusso.
+*a* / *Insert* aggiunge un profilo (sinistra) o un salt (destra); *d* / *Delete* rimuove. *e* modifica i parametri del profilo (inclusi password principale e promemoria) o il promemoria di un utente; *L* disconnette e dimentica tutte le passphrase; *1* alterna la visualizzazione delle password; *0*/*2*-*9* impostano lo storico _N_ (*0*=10); *?* aiuto; *q* esce. *j*/*k*, *gg*/*G* e *Ctrl-d*/*Ctrl-u* spostano la selezione come in Vim. I colori seguono *--color* (*auto* predefinito). *-g/--gui* apre una finestra wxWidgets con lo stesso flusso. Profili e utenti vengono eliminati dopo conferma.
 
 TUI, GUI e shell ricordano in memoria la passphrase di ogni utente sbloccato fino alla disconnessione o all'uscita. Gli utenti sbloccati sono marcati `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 byte) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 32 byte) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . Codificare nel set di caratteri del profilo; riprovare con `@seq` se la strategia fallisce.
+
+I profili creati da versioni precedenti mantengono la vecchia derivazione (`DK` di 9 byte, `info=kdp-password-v1`). *ls* li contrassegna con `legacy`.
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  Passphrase candidata, come un *-P* globale.
+
+*KDP_MASTER_PASSWORD*::
+  Password principale per questa esecuzione, come un *-Q* globale.
+
+*KDP_TIMEOUT*::
+  Durata predefinita della sessione (8h; `0` disattiva la scadenza).
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Dati della cassaforte.
+  Dati della cassaforte. Versione del formato 2; le casseforti precedenti vengono ancora lette.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Sessione di esecuzione (cancellata da *logout*).

@@ -42,8 +42,14 @@ Les paramètres de génération appartiennent à un *profil* : jeu de caractère
 *-P, --passphrase* _PASSPHRASE_::
   Phrase secrète de déverrouillage candidate (peut être vide). Répétable : chaque valeur est essayée avant la demande. Une correspondance ouvre la session.
 
+*--passphrase-fd* _FD_::
+  Lire une phrase secrète candidate depuis le descripteur de fichier _FD_ (une ligne).
+
 *-Q, --master-password* _PASSWORD_::
   Utiliser ce mot de passe maître pour les sels de premier niveau, *generate* ou *add*.
+
+*--master-password-fd* _FD_::
+  Lire le mot de passe maître depuis le descripteur de fichier _FD_ (une ligne).
 
 *--color*[=_WHEN_]::
   Mise en couleur de la TUI : *auto* (par défaut), *always* ou *never*. *--color* seul équivaut à *always*.
@@ -56,22 +62,22 @@ Les paramètres de génération appartiennent à un *profil* : jeu de caractère
 
 == Commands
 
-Les commandes acceptent les préfixes uniques (par exemple *g* pour *generate* et *s* pour *status*). Chaque commande prend en charge *-h/--help*. Utilisez `kdp -- SALT` pour traiter comme sel un mot ressemblant à une commande. *-P/--passphrase* est l'option commune pour la phrase secrète et *-Q/--master-password* pour le mot de passe maître du profil.
+Sur la ligne de commande, les noms de commande doivent être écrits en entier. Le shell interactif accepte aussi les préfixes uniques (par exemple *g* pour *generate* et *s* pour *status*). Chaque commande prend en charge *-h/--help*. Utilisez `kdp -- SALT` pour traiter comme sel un mot ressemblant à une commande. *-P/--passphrase* est l'option commune pour la phrase secrète et *-Q/--master-password* pour le mot de passe maître du profil. Les commandes qui les acceptent acceptent aussi *--passphrase-fd* et *--master-password-fd*. Les nouvelles phrases secrètes et nouveaux mots de passe maîtres sont demandés deux fois en saisie interactive.
 
 *login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
-  Créer un coffre et définir la phrase secrète (nouvel utilisateur), ou déverrouiller un coffre existant. La phrase secrète peut être vide et peut aussi être fournie avec *-P/--passphrase*. *-r/--hint* définit un indice. *-e/--expire* _DATE_ et *-w/--timeout* _DURATION_ fixent l'expiration de la session. Les phrases mémorisées et les candidates *-P* globales sont essayées avant la demande.
+  Créer un coffre et définir la phrase secrète (nouvel utilisateur), ou déverrouiller un coffre existant. La phrase secrète peut être vide et peut aussi être fournie avec *-P/--passphrase*. *-r/--hint* définit un indice. *-e/--expire* _DATE_ et *-w/--timeout* _DURATION_ fixent l'expiration de la session. Les phrases mémorisées et les candidates *-P* globales sont essayées avant la demande. Par défaut, la session expire après 8 heures ; *-w 0* désactive l'expiration.
 
 *logout*::
   Effacer la session et oublier les phrases secrètes mémorisées.
 
 *status*::
-  Afficher l'utilisateur courant, l'expiration de la session et le profil actif.
+  Afficher l'utilisateur courant, l'expiration de la session et le profil actif. Se termine avec le code 1 si aucun utilisateur n'est connecté.
 
 *users*::
   Lister les utilisateurs (l'utilisateur courant est marqué `*`).
 
 *passphrase* [_OPTIONS_] [_PASSPHRASE_]::
-  Changer la phrase secrète du coffre (connexion requise). La nouvelle phrase peut aussi être fournie avec *-P/--passphrase* ; *-r/--hint* met à jour l'indice. La configuration initiale se fait avec *login*.
+  Changer la phrase secrète du coffre (connexion requise). La nouvelle phrase peut aussi être fournie avec *-N/--new-passphrase* / *--new-passphrase-fd* _FD_ ; *-r/--hint* met à jour l'indice. La configuration initiale se fait avec *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Créer ou mettre à jour un profil (le _PASSWORD_ maître est demandé à la création). La compatibilité entre jeu de caractères et stratégie est vérifiée.
@@ -83,11 +89,12 @@ Les commandes acceptent les préfixes uniques (par exemple *g* pour *generate* e
   *--no-year*, *--no-month*:: ne plus inclure l'année ou le mois.
   *-P, --passphrase* _PASSPHRASE_:: phrase secrète pour cette commande.
   *-Q, --master-password* _PASSWORD_:: mot de passe maître du profil.
+  *--legacy*:: utiliser l'ancienne dérivation sur 72 bits.
   *-r, --hint* _TEXT_:: indice pour le mot de passe maître.
   Options de stratégie (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* [*-P* _PASSPHRASE_] _PROFILE_::
-  Supprimer un profil.
+*remove* [*-P* _PASSPHRASE_] [*-f*] _PROFILE_::
+  Supprimer un profil. Demande une confirmation dans un terminal, sauf avec *-f/--force*.
 
 *ls* [*-P* _PASSPHRASE_]::
   Lister les profils (le profil actif est marqué `*`).
@@ -98,7 +105,7 @@ Les commandes acceptent les préfixes uniques (par exemple *g* pour *generate* e
 *generate* [_OPTIONS_] _SALT_...::
   Dériver un mot de passe depuis le profil actif (aussi disponible avec des arguments _SALT_ de premier niveau).
   *-c, --console*:: écrire sur stdout.
-  *-b, --copy*:: copier dans le presse-papiers (par défaut sans option de sortie).
+  *-b, --copy*:: copier dans le presse-papiers (par défaut sans option de sortie). Seul le mot de passe le plus récent est copié, sans la date.
   *-s, --selection*:: copier dans la sélection primaire.
   *-n, --lookback* _N_:: produire _N_ résultats en remontant par année ou par mois (nécessite un profil avec *-y* et/ou *-m*). Libellés : `YYYY`, `MM` ou `YYYY-MM`.
   *-u, --user* _USER_:: utiliser cet utilisateur.
@@ -121,20 +128,33 @@ Les commandes acceptent les préfixes uniques (par exemple *g* pour *generate* e
 
 Le volet gauche est une arborescence : chaque *USER* avec ses *PROFILE* et `*new user*` à la fin. Le volet droit affiche la liste de sels de l'utilisateur conservée dans le répertoire de session. *Tab* change de volet ; *Enter* à gauche active un utilisateur ou un profil (sans demander la phrase secrète) ou crée un utilisateur depuis `*new user*`. À droite, *Enter* génère, copie et enregistre le mot de passe dans le répertoire de session.
 
-*a* / *Insert* ajoute un profil (gauche) ou un sel (droite) ; *d* / *Delete* supprime. *e* modifie les paramètres du profil (dont le mot de passe maître et l'indice) ou l'indice d'un utilisateur ; *L* déconnecte et oublie toutes les phrases secrètes ; *1* bascule l'affichage des mots de passe ; *0*/*2*-*9* fixent l'historique _N_ (*0*=10) ; *?* aide ; *q* quitte. *j*/*k*, *gg*/*G* et *Ctrl-d*/*Ctrl-u* déplacent la sélection comme dans Vim. Les couleurs suivent *--color* (*auto* par défaut). *-g/--gui* ouvre une fenêtre wxWidgets au même fonctionnement.
+*a* / *Insert* ajoute un profil (gauche) ou un sel (droite) ; *d* / *Delete* supprime. *e* modifie les paramètres du profil (dont le mot de passe maître et l'indice) ou l'indice d'un utilisateur ; *L* déconnecte et oublie toutes les phrases secrètes ; *1* bascule l'affichage des mots de passe ; *0*/*2*-*9* fixent l'historique _N_ (*0*=10) ; *?* aide ; *q* quitte. *j*/*k*, *gg*/*G* et *Ctrl-d*/*Ctrl-u* déplacent la sélection comme dans Vim. Les couleurs suivent *--color* (*auto* par défaut). *-g/--gui* ouvre une fenêtre wxWidgets au même fonctionnement. Les profils et utilisateurs sont supprimés après confirmation.
 
 La TUI, l'interface graphique et le shell mémorisent en mémoire la phrase secrète de chaque utilisateur déverrouillé jusqu'à la déconnexion ou la sortie. Les utilisateurs déverrouillés sont marqués `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 octets) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 32 octets) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
 . Encoder dans le jeu de caractères du profil ; réessayer avec `@seq` si la stratégie échoue.
+
+Les profils créés par des versions antérieures conservent l'ancienne dérivation (`DK` de 9 octets, `info=kdp-password-v1`). *ls* les signale par `legacy`.
+
+== Environment
+
+*KDP_PASSPHRASE*::
+  Phrase secrète candidate, comme un *-P* global.
+
+*KDP_MASTER_PASSWORD*::
+  Mot de passe maître pour cette exécution, comme un *-Q* global.
+
+*KDP_TIMEOUT*::
+  Durée de session par défaut (8h ; `0` désactive l'expiration).
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Données du coffre.
+  Données du coffre. Format version 2 ; les anciens coffres restent lisibles.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Session d'exécution (effacée par *logout*).

@@ -154,5 +154,24 @@ int main(void) {
     expect_eq_int("id base85", (int)id, (int)CHARSET_BASE85);
     expect_eq_int("parse bip39", charset_parse("bip39", &id), 0);
 
+    expect_eq_int("owasp95 radix", (int)charset_radix(CHARSET_OWASP95), 94);
+    char long_pw[300];
+    expect_eq_int("owasp95 long",
+                  kdf_generate_password_v(KDF_VERSION_CURRENT, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0,
+                                          CHARSET_OWASP95, 256, STRAT_NONE, long_pw,
+                                          sizeof long_pw),
+                  0);
+    expect_eq_int("owasp95 no NUL", (int)strlen(long_pw), 256);
+
+    char v1[64], v2[64];
+    kdf_generate_password(KDF_PBKDF2, pwd, salt, 0, 0, 0, 0, CHARSET_BASE85, 16, 0, v1, sizeof v1);
+    kdf_generate_password_v(KDF_VERSION_CURRENT, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0,
+                            CHARSET_BASE85, 16, 0, v2, sizeof v2);
+    expect_true("v2 differs from v1", strcmp(v1, v2) != 0);
+    expect_eq_int("unknown version",
+                  kdf_generate_password_v(9, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0, CHARSET_BASE85, 16,
+                                          0, v2, sizeof v2),
+                  -1);
+
     return failures == 0 ? 0 : 1;
 }

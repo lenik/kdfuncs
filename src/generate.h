@@ -46,4 +46,7 @@ int generate_password_buf(const kdp_session *sess, const vault *v, const char *s
 int generate_lookback_text(const kdp_session *sess, const vault *v, const char *salt, int lookback,
                            char *out, size_t out_cap);
 
+/* Extract the most recent password, without date label, from lookback text. */
+void generate_clipboard_text(const vault *v, const char *blob, char *out, size_t out_cap);
+
 #endif /* GENERATE_H */

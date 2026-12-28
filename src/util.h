@@ -6,6 +6,15 @@
 /* Prompt on tty / read line from stdin. Returns 0 on success. */
 int read_secret(const char *prompt, char *buf, size_t buflen);
 
+/* Prompt for a new secret; on a terminal ask twice and require a match. */
+int read_new_secret(const char *prompt, char *buf, size_t buflen);
+
+/* Read one line from a file descriptor given as text. */
+int read_secret_fd(const char *fd_text, char *buf, size_t buflen);
+
+/* Ask a yes/no question on the terminal. Returns 1 for yes. */
+int confirm(const char *question);
+
 /* Default USER from session, else $USER / getlogin. */
 int default_user(char *buf, size_t buflen);
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 17:57+0800\n"
+"POT-Creation-Date: 2026-12-28 18:25+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,179 +17,257 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/kdp.c:131
+#: src/auth.c:146 src/cli_session.c:115
+#, c-format
+msgid "Hint: %s\n"
+msgstr "ヒント: %s\n"
+
+#: src/auth.c:148 src/gui.cpp:241
+#, c-format
+msgid "Passphrase for %s:"
+msgstr "%s のパスフレーズ:"
+
+#: src/cli_generate.c:57 src/cli_generate.c:79 src/cli_generate.c:92
+#: src/cli_help.c:323 src/cli_help.c:333 src/cli_profile.c:344
+#: src/cli_session.c:113 src/generate.c:194
+#, c-format
+msgid "kdp: invalid passphrase\n"
+msgstr "kdp: パスフレーズが無効です\n"
+
+#: src/cli_generate.c:60 src/cli_help.c:302
+#, c-format
+msgid "kdp: not logged in\n"
+msgstr "kdp: ログインしていません\n"
+
+#: src/cli_generate.c:73
+#, c-format
+msgid "kdp: user not found: %s\n"
+msgstr "kdp: ユーザーが見つかりません: %s\n"
+
+#: src/cli_generate.c:87 src/cli_session.c:101 src/cli_session.c:309
+#, c-format
+msgid "kdp: failed to read passphrase\n"
+msgstr "kdp: パスフレーズの読み取りに失敗しました\n"
+
+#: src/cli_generate.c:103 src/cli_profile.c:267 src/cli_profile.c:342
+#, c-format
+msgid "kdp: profile not found: %s\n"
+msgstr "kdp: プロファイルが見つかりません: %s\n"
+
+#: src/cli_generate.c:155
+#, c-format
+msgid "kdp: invalid lookback\n"
+msgstr "kdp: 無効な lookback\n"
+
+#: src/cli_generate.c:225
+#, c-format
+msgid "kdp: invalid BIP-39 mnemonic\n"
+msgstr "kdp: 無効な BIP-39 ニーモニック\n"
+
+#: src/cli_help.c:19
+#, c-format
+msgid "kdp: cannot read secret from file descriptor %s\n"
+msgstr "kdp: ファイル記述子 %s から秘密を読み取れません\n"
+
+#: src/cli_help.c:91
+#, c-format
 msgid "kdp: ambiguous command: %s ("
 msgstr "kdp: あいまいなコマンド: %s ("
 
-#: src/kdp.c:150
+#: src/cli_help.c:110
 msgid "create vault or unlock existing\n"
 msgstr "ボルト作成または既存の解除\n"
 
-#: src/kdp.c:153
+#: src/cli_help.c:113
 msgid "clear session\n"
 msgstr "セッションを消去\n"
 
-#: src/kdp.c:156
+#: src/cli_help.c:116
 msgid "show current login and profile"
 msgstr "現在のログインとプロファイルを表示"
 
-#: src/kdp.c:159
+#: src/cli_help.c:119
 msgid "list users"
 msgstr "ユーザーを一覧表示"
 
-#: src/kdp.c:162
+#: src/cli_help.c:122
 msgid "change vault unlock passphrase (after login)\n"
 msgstr "ボルト解除パスフレーズを変更（ログイン後）\n"
 
-#: src/kdp.c:165
+#: src/cli_help.c:125
 msgid "create/update a profile\n"
 msgstr "プロファイルの作成/更新\n"
 
-#: src/kdp.c:168
+#: src/cli_help.c:128
 msgid "remove a profile\n"
 msgstr "プロファイルを削除\n"
 
-#: src/kdp.c:171
+#: src/cli_help.c:131
 msgid "list profiles\n"
 msgstr "プロファイル一覧\n"
 
-#: src/kdp.c:174
+#: src/cli_help.c:134
 msgid "select / show active profile\n"
 msgstr "アクティブなプロファイルを選択/表示\n"
 
-#: src/kdp.c:177
+#: src/cli_help.c:137
 msgid "derive password from active profile\n"
 msgstr "アクティブなプロファイルからパスワードを導出\n"
 
-#: src/kdp.c:180
+#: src/cli_help.c:140
 msgid "normalize BIP-39 word password\n"
 msgstr "BIP-39 単語パスワードを正規化\n"
 
-#: src/kdp.c:183
+#: src/cli_help.c:143
 msgid "show help for kdp or a command"
 msgstr "kdp またはコマンドのヘルプを表示"
 
-#: src/kdp.c:185 src/kdp.c:270
+#: src/cli_help.c:145 src/cli_help.c:253
 msgid "leave the shell\n"
 msgstr "シェルを終了\n"
 
-#: src/kdp.c:190 src/kdp.c:211 src/kdp.c:215
+#: src/cli_help.c:149
 msgid "vault unlock passphrase"
 msgstr "保管庫の解除用パスフレーズ"
 
-#: src/kdp.c:191 src/kdp.c:196
+#: src/cli_help.c:150 src/cli_help.c:166 src/cli_help.c:199 src/cli_help.c:236
+msgid "read the passphrase from file descriptor FD"
+msgstr "ファイル記述子 FD からパスフレーズを読む"
+
+#: src/cli_help.c:155
+msgid "read the master password from file descriptor FD"
+msgstr "ファイル記述子 FD からマスターパスワードを読む"
+
+#: src/cli_help.c:161 src/cli_help.c:167
 msgid "passphrase reminder text"
 msgstr "パスフレーズのヒント"
 
-#: src/kdp.c:192
+#: src/cli_help.c:162
 msgid "session expiry date (YYYY-MM-DD[ HH:MM] or @EPOCH)"
 msgstr "セッションの有効期限（YYYY-MM-DD[ HH:MM] または @EPOCH）"
 
-#: src/kdp.c:193
-msgid "session lifetime (30s, 5m, 2h, 1d)"
-msgstr "セッションの有効期間（30s、5m、2h、1d）"
+#: src/cli_help.c:163
+msgid "session lifetime (30s, 5m, 2h, 1d; default 8h; 0 disables)"
+msgstr "セッションの有効期間（30s、5m、2h、1d。既定 8h、0 で無効）"
 
-#: src/kdp.c:195
+#: src/cli_help.c:165
 msgid "new vault unlock passphrase"
 msgstr "新しい保管庫の解除用パスフレーズ"
 
-#: src/kdp.c:200
+#: src/cli_help.c:171
 msgid "output symbol count (default 12)"
 msgstr "出力シンボル数（既定 12）"
 
-#: src/kdp.c:201
+#: src/cli_help.c:172
 msgid "include @YYYY in salt\n"
 msgstr "ソルトに @YYYY を含める\n"
 
-#: src/kdp.c:202
+#: src/cli_help.c:173
 msgid "stop including the year in salt"
 msgstr "ソルトに年を含めない"
 
-#: src/kdp.c:203
+#: src/cli_help.c:174
 msgid "include @MM in salt (with -y: @YYYYMM)\n"
 msgstr "ソルトに @MM を含める（-y 併用時は @YYYYMM）\n"
 
-#: src/kdp.c:204
+#: src/cli_help.c:175
 msgid "stop including the month in salt"
 msgstr "ソルトに月を含めない"
 
-#: src/kdp.c:205
+#: src/cli_help.c:176
 msgid "disable strategy"
 msgstr "戦略を無効にする"
 
-#: src/kdp.c:206
+#: src/cli_help.c:177
 msgid "require an uppercase letter and a digit"
 msgstr "大文字と数字を必須にする"
 
-#: src/kdp.c:207
+#: src/cli_help.c:178
 msgid "require a letter"
 msgstr "英字を必須にする"
 
-#: src/kdp.c:208
+#: src/cli_help.c:179
 msgid "require an uppercase letter"
 msgstr "大文字を必須にする"
 
-#: src/kdp.c:209
+#: src/cli_help.c:180
 msgid "require a digit"
 msgstr "数字を必須にする"
 
-#: src/kdp.c:210
+#: src/cli_help.c:181
 msgid "require punctuation"
 msgstr "記号を必須にする"
 
-#: src/kdp.c:212
+#: src/cli_help.c:183
 msgid "profile master password"
 msgstr "プロファイルのマスターパスワード"
 
-#: src/kdp.c:213
+#: src/cli_help.c:185
+msgid "use the legacy 72-bit derivation"
+msgstr "旧式の 72 ビット導出を使う"
+
+#: src/cli_help.c:186
 msgid "master password reminder text"
 msgstr "マスターパスワードのヒント"
 
-#: src/kdp.c:217
+#: src/cli_help.c:190
+msgid "remove without asking for confirmation"
+msgstr "確認せずに削除する"
+
+#: src/cli_help.c:193
 msgid "print result to stdout\n"
 msgstr "結果を標準出力に表示\n"
 
-#: src/kdp.c:218
+#: src/cli_help.c:194
 msgid "copy to clipboard (default)\n"
 msgstr "クリップボードへコピー（既定）\n"
 
-#: src/kdp.c:219
+#: src/cli_help.c:195
 msgid "copy to primary selection\n"
 msgstr "プライマリセレクションへコピー\n"
 
-#: src/kdp.c:220
+#: src/cli_help.c:196
 msgid "emit N dated results (year/month profiles)\n"
 msgstr "日付付き結果を N 件出力（年/月プロファイル）\n"
 
-#: src/kdp.c:221
+#: src/cli_help.c:197
 msgid "use this user for this run only"
 msgstr "今回の実行のみこのユーザーを使う"
 
-#: src/kdp.c:222
+#: src/cli_help.c:198
 msgid "use this passphrase for this run only"
 msgstr "今回の実行のみこのパスフレーズを使う"
 
-#: src/kdp.c:223
+#: src/cli_help.c:200
 msgid "use this profile for this run only"
 msgstr "今回の実行のみこのプロファイルを使う"
 
-#: src/kdp.c:225 src/kdp.c:255
+#: src/cli_help.c:202 src/cli_help.c:237
 msgid "use this master password for this run only"
 msgstr "今回の実行のみこのマスターパスワードを使う"
 
-#: src/kdp.c:230
+#: src/cli_help.c:208
+#, c-format
 msgid "Usage: kdp %s\n"
 msgstr "使い方: kdp %s\n"
 
-#: src/kdp.c:233 src/kdp.c:248
+#: src/cli_help.c:211 src/cli_help.c:229
 msgid "Options:\n"
 msgstr "オプション:\n"
 
-#: src/kdp.c:235 src/kdp.c:259
+#: src/cli_help.c:213 src/cli_help.c:242
 msgid "display this help and exit\n"
 msgstr "このヘルプを表示して終了\n"
 
-#: src/kdp.c:237
+#: src/cli_help.c:215
+msgid ""
+"\n"
+"Exits with status 1 when not logged in.\n"
+msgstr ""
+"\n"
+"ログインしていない場合は終了ステータス 1 を返します。\n"
+
+#: src/cli_help.c:218
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
@@ -197,7 +275,7 @@ msgstr ""
 "\n"
 "既定の戦略: -Ap\n"
 
-#: src/kdp.c:242
+#: src/cli_help.c:223
 msgid ""
 "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
 "       kdp [OPTION]... SALT...\n"
@@ -209,769 +287,228 @@ msgstr ""
 "鍵導出パスワードマネージャ。既定 UI は TUI；-i でシェルを開始。\n"
 "SALT 引数付きでは導出して終了（クリップボード、または -c で stdout）。\n"
 
-#: src/kdp.c:249
+#: src/cli_help.c:230
 msgid "write result to stdout instead of clipboard\n"
 msgstr "結果を標準出力に表示\n"
 
-#: src/kdp.c:250
+#: src/cli_help.c:231
 msgid "readline shell mode\n"
 msgstr "readline シェルモード\n"
 
-#: src/kdp.c:251
+#: src/cli_help.c:232
 msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "TUI モード（SALT/COMMAND なし時の既定）\n"
 
-#: src/kdp.c:252
+#: src/cli_help.c:233
 msgid "wxWidgets GUI (same behavior as TUI)\n"
 msgstr "wxWidgets GUI（TUI と同じ動作）\n"
 
-#: src/kdp.c:254
+#: src/cli_help.c:235
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
 msgstr "候補の解除パスフレーズ（繰り返し可；空可）\n"
 
-#: src/kdp.c:256
+#: src/cli_help.c:239
 msgid "TUI color highlights: auto (default), always, never\n"
 msgstr "TUI の色強調: auto（既定）、always、never\n"
 
-#: src/kdp.c:257
+#: src/cli_help.c:240
 msgid "more verbose logging\n"
 msgstr "より詳細なログ\n"
 
-#: src/kdp.c:258
+#: src/cli_help.c:241
 msgid "less logging\n"
 msgstr "ログを減らす\n"
 
-#: src/kdp.c:260
+#: src/cli_help.c:243
 msgid "output version information and exit\n"
 msgstr "バージョン情報を表示して終了\n"
 
-#: src/kdp.c:262
-msgid "Commands (unique prefixes accepted):\n"
-msgstr "コマンド（一意な接頭辞が使えます）:\n"
+#: src/cli_help.c:245
+msgid "Commands (unique prefixes accepted in the shell):\n"
+msgstr "コマンド（シェルでは一意な接頭辞が使えます）:\n"
 
-#: src/kdp.c:273
+#: src/cli_help.c:256
 msgid "Run 'kdp COMMAND --help' for command options.\n"
 msgstr "コマンドのオプションは 'kdp COMMAND --help' で確認できます。\n"
 
-#: src/kdp.c:274
+#: src/cli_help.c:257
+msgid "Environment: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT.\n"
+msgstr "環境変数: KDP_PASSPHRASE、KDP_MASTER_PASSWORD、KDP_TIMEOUT\n"
+
+#: src/cli_help.c:258
 #, c-format
 msgid "Report bugs to: <%s>\n"
 msgstr "バグ報告先: <%s>\n"
 
-#: src/kdp.c:279
+#: src/cli_help.c:263
+#, c-format
 msgid "kdp: usage: kdp %s\n"
 msgstr "kdp: 使い方: kdp %s\n"
 
-#: src/kdp.c:285
+#: src/cli_help.c:269
+#, c-format
 msgid "kdp: unexpected argument: %s\n"
 msgstr "kdp: 予期しない引数: %s\n"
 
-#: src/kdp.c:293
+#: src/cli_help.c:277
+#, c-format
 msgid "kdp: invalid user name: %s\n"
 msgstr "kdp: 無効なユーザー名: %s\n"
 
-#: src/kdp.c:297
+#: src/cli_help.c:281
 #, c-format
 msgid "kdp: failed to load vault for %s\n"
 msgstr "kdp: %s のボルトを読み込めませんでした\n"
 
-#: src/kdp.c:305
+#: src/cli_help.c:289
 #, c-format
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: ボルトを保存できませんでした\n"
 
-#: src/kdp.c:318 src/kdp.c:1160
-#, c-format
-msgid "kdp: not logged in\n"
-msgstr "kdp: ログインしていません\n"
-
-#: src/kdp.c:339 src/kdp.c:349 src/kdp.c:464 src/kdp.c:1103 src/kdp.c:1157
-#: src/kdp.c:1179 src/kdp.c:1192 src/generate.c:194
-#, c-format
-msgid "kdp: invalid passphrase\n"
-msgstr "kdp: パスフレーズが無効です\n"
-
-#: src/kdp.c:359 src/tui.c:343 src/tui.c:426 src/tui.c:712 src/tui.c:944
-#: src/gui.cpp:450 src/gui.cpp:723
+#: src/cli_help.c:343 src/gui_actions.cpp:12 src/gui_edit.cpp:27
+#: src/tui_actions.c:283 src/tui_actions.c:367 src/tui_edit.c:67
+#: src/tui_edit.c:299
 msgid "Hint (optional):"
 msgstr "ヒント（任意）:"
 
-#: src/kdp.c:392
-#, c-format
-msgid "kdp: invalid expire date: %s\n"
-msgstr "kdp: 無効な有効期限: %s\n"
-
-#: src/kdp.c:399
-#, c-format
-msgid "kdp: invalid timeout: %s\n"
-msgstr "kdp: 無効なタイムアウト: %s\n"
-
-#: src/kdp.c:432
-#, c-format
-msgid "kdp: USER required\n"
-msgstr "kdp: USER が必要です\n"
-
-#: src/kdp.c:452 src/kdp.c:753 src/kdp.c:1187
-#, c-format
-msgid "kdp: failed to read passphrase\n"
-msgstr "kdp: パスフレーズの読み取りに失敗しました\n"
-
-#: src/kdp.c:466 src/auth.c:146
-#, c-format
-msgid "Hint: %s\n"
-msgstr "ヒント: %s\n"
-
-#: src/kdp.c:481
-#, c-format
-msgid "kdp: failed to set passphrase\n"
-msgstr "kdp: パスワードを生成できませんでした\n"
-
-#: src/kdp.c:501 src/kdp.c:783
-#, c-format
-msgid "kdp: failed to save session\n"
-msgstr "kdp: セッションを保存できませんでした\n"
-
-#: src/kdp.c:586
-msgid "Not logged in"
-msgstr "ログインしていません"
-
-#: src/kdp.c:593
-#, c-format
-msgid "User:     %s\n"
-msgstr "ユーザー:     %s\n"
-
-#: src/kdp.c:595
-#, c-format
-msgid "Hint:     %s\n"
-msgstr "ヒント:       %s\n"
-
-#: src/kdp.c:602 src/kdp.c:604
-#, c-format
-msgid "Expires:  %s\n"
-msgstr "有効期限:     %s\n"
-
-#: src/kdp.c:604
-msgid "never"
-msgstr "なし"
-
-#: src/kdp.c:609 src/kdp.c:613
-msgid "Profile:  %s\n"
-msgstr "プロファイル: %s\n"
-
-#: src/kdp.c:613
-msgid "(none)"
-msgstr "（なし）"
-
-#: src/kdp.c:615
-#, c-format
-msgid "Profiles: %zu\n"
-msgstr "プロファイル数: %zu\n"
-
-#: src/kdp.c:617
-msgid "Unlocked:"
-msgstr "解除済み:"
-
-#: src/kdp.c:744
-#, c-format
-msgid "kdp: login first to create a vault passphrase\n"
-msgstr "kdp: プロファイルを更新できませんでした（パスフレーズが無効？）\n"
-
-#: src/kdp.c:752
-msgid "New passphrase:"
-msgstr "新しいパスフレーズ:"
-
-#: src/kdp.c:767
-#, c-format
-msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr "kdp: パスフレーズを設定できませんでした（現在のパスフレーズが無効？）\n"
-
-#: src/kdp.c:839
+#: src/cli_profile.c:54
 #, c-format
 msgid "kdp: unknown charset: %s\n"
 msgstr "kdp: 未知の文字セット: %s\n"
 
-#: src/kdp.c:846
+#: src/cli_profile.c:61
 #, c-format
 msgid "kdp: unknown type: %s\n"
 msgstr "kdp: 未知のタイプ: %s\n"
 
-#: src/kdp.c:854
+#: src/cli_profile.c:69
 #, c-format
 msgid "kdp: invalid length\n"
 msgstr "kdp: 無効な長さ\n"
 
-#: src/kdp.c:939
+#: src/cli_profile.c:168
 #, c-format
 msgid "kdp: login required\n"
 msgstr "kdp: USER が必要です\n"
 
-#: src/kdp.c:969
+#: src/cli_profile.c:201
 #, c-format
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/kdp.c:977 src/tui.c:399 src/tui.c:938 src/gui.cpp:514
+#: src/cli_profile.c:209 src/gui_actions.cpp:106 src/tui_actions.c:340
+#: src/tui_edit.c:293
 msgid "Master key password:"
 msgstr "マスターキーのパスワード:"
 
-#: src/kdp.c:978
+#: src/cli_profile.c:210
 #, c-format
 msgid "kdp: password required\n"
 msgstr "kdp: パスワードが必要です\n"
 
-#: src/kdp.c:993
+#: src/cli_profile.c:225
 #, c-format
 msgid "kdp: failed to add profile\n"
 msgstr "kdp: プロファイルを追加できませんでした\n"
 
-#: src/kdp.c:998
+#: src/cli_profile.c:230
 #, c-format
 msgid "kdp: failed to update profile (invalid passphrase?)\n"
 msgstr "kdp: プロファイルを更新できませんでした（パスフレーズが無効？）\n"
 
-#: src/kdp.c:1035 src/kdp.c:1101 src/kdp.c:1203
-#, c-format
-msgid "kdp: profile not found: %s\n"
-msgstr "kdp: プロファイルが見つかりません: %s\n"
+#: src/cli_profile.c:273
+msgid "Remove profile %s?"
+msgstr "プロファイル %s を削除しますか？"
 
-#: src/kdp.c:1098
+#: src/cli_profile.c:339
 #, c-format
 msgid "kdp: no active profile\n"
 msgstr "kdp: アクティブなプロファイルがありません\n"
 
-#: src/kdp.c:1173
-msgid "kdp: user not found: %s\n"
-msgstr "kdp: ユーザーが見つかりません: %s\n"
-
-#: src/kdp.c:1253
+#: src/cli_session.c:36
 #, c-format
-msgid "kdp: invalid lookback\n"
-msgstr "kdp: 無効な lookback\n"
+msgid "kdp: invalid expire date: %s\n"
+msgstr "kdp: 無効な有効期限: %s\n"
 
-#: src/kdp.c:1313
+#: src/cli_session.c:43
 #, c-format
-msgid "kdp: invalid BIP-39 mnemonic\n"
-msgstr "kdp: 無効な BIP-39 ニーモニック\n"
+msgid "kdp: invalid timeout: %s\n"
+msgstr "kdp: 無効なタイムアウト: %s\n"
 
-#: src/kdp.c:1329
+#: src/cli_session.c:81
 #, c-format
-msgid "kdp: unknown command: %s\n"
-msgstr "kdp: 未知のコマンド: %s\n"
+msgid "kdp: USER required\n"
+msgstr "kdp: USER が必要です\n"
 
-#: src/kdp.c:1615
+#: src/cli_session.c:130
+#, c-format
+msgid "kdp: failed to set passphrase\n"
+msgstr "kdp: パスワードを生成できませんでした\n"
+
+#: src/cli_session.c:150 src/cli_session.c:339
+#, c-format
+msgid "kdp: failed to save session\n"
+msgstr "kdp: セッションを保存できませんでした\n"
+
+#: src/cli_session.c:180
+msgid "Not logged in"
+msgstr "ログインしていません"
+
+#: src/cli_session.c:187
+#, c-format
+msgid "User:     %s\n"
+msgstr "ユーザー:     %s\n"
+
+#: src/cli_session.c:189
+#, c-format
+msgid "Hint:     %s\n"
+msgstr "ヒント:       %s\n"
+
+#: src/cli_session.c:196 src/cli_session.c:198
+#, c-format
+msgid "Expires:  %s\n"
+msgstr "有効期限:     %s\n"
+
+#: src/cli_session.c:198
+msgid "never"
+msgstr "なし"
+
+#: src/cli_session.c:203 src/cli_session.c:207
+#, c-format
+msgid "Profile:  %s\n"
+msgstr "プロファイル: %s\n"
+
+#: src/cli_session.c:207
+msgid "(none)"
+msgstr "（なし）"
+
+#: src/cli_session.c:209
+#, c-format
+msgid "Profiles: %zu\n"
+msgstr "プロファイル数: %zu\n"
+
+#: src/cli_session.c:211
+msgid "Unlocked:"
+msgstr "解除済み:"
+
+#: src/cli_session.c:300
+#, c-format
+msgid "kdp: login first to create a vault passphrase\n"
+msgstr "kdp: プロファイルを更新できませんでした（パスフレーズが無効？）\n"
+
+#: src/cli_session.c:308
+msgid "New passphrase:"
+msgstr "新しいパスフレーズ:"
+
+#: src/cli_session.c:323
+#, c-format
+msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
+msgstr "kdp: パスフレーズを設定できませんでした（現在のパスフレーズが無効？）\n"
+
+#: src/cli_shell.c:224
 #, c-format
 msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
 msgstr "kdp shell - コマンドは 'help'、終了は 'exit'。\n"
-
-#: src/kdp.c:1735
-#, c-format
-msgid "kdp: too many --passphrase values\n"
-msgstr "kdp: --passphrase の値が多すぎます\n"
-
-#: src/kdp.c:1745
-#, c-format
-msgid "kdp: invalid --color value (use auto, always, never)\n"
-msgstr "kdp: 無効な --color 値です（auto、always、never）\n"
-
-#: src/kdp.c:1762
-#, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr "Copyright (C) %d %s\n"
-
-#: src/kdp.c:1763
-msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr "ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-
-#: src/kdp.c:1765
-msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr "これはフリーソフトウェアです。自由に変更および再配布できます。\n"
-
-#: src/kdp.c:1767
-msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr "本プロジェクトは AI による搾取と AI 覇権に反対します。\n"
-
-#: src/kdp.c:1768
-msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
-msgstr "本プロジェクトは無思慮な MIT 流ライセンスと政治的に未熟な BSD 流ライセンスを拒否します。\n"
-
-#: src/kdp.c:1771
-msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr "法律で認められる範囲で、保証は一切ありません。\n"
-
-#: src/tui.c:205 src/gui.cpp:368
-msgid "invalid passphrase"
-msgstr "パスフレーズが無効です"
-
-#: src/tui.c:208
-msgid "logged in"
-msgstr "ログイン済み"
-
-#: src/tui.c:214
-msgid "no selection"
-msgstr "選択なし"
-
-#: src/tui.c:241 src/tui.c:274 src/gui.cpp:419 src/gui.cpp:444
-#, c-format
-msgid "active: %s - %s"
-msgstr "アクティブ: %s - %s"
-
-#: src/tui.c:243 src/gui.cpp:417
-#, c-format
-msgid "active: %s"
-msgstr "アクティブ: %s"
-
-#: src/tui.c:255 src/tui.c:328 src/tui.c:406 src/tui.c:469 src/tui.c:494
-#: src/tui.c:593 src/tui.c:718 src/tui.c:740 src/tui.c:845 src/gui.cpp:349
-#: src/gui.cpp:430 src/gui.cpp:470 src/gui.cpp:523 src/gui.cpp:574
-#: src/gui.cpp:590 src/gui.cpp:671 src/gui.cpp:720 src/gui.cpp:748
-#: src/gui.cpp:848
-msgid "failed to load vault"
-msgstr "ボルトを読み込めません"
-
-#: src/tui.c:260 src/tui.c:474 src/tui.c:746 src/gui.cpp:435 src/gui.cpp:754
-msgid "profile not found"
-msgstr "プロファイルが見つかりません"
-
-#: src/tui.c:266 src/tui.c:431 src/tui.c:479 src/tui.c:725 src/tui.c:857
-#: src/gui.cpp:542 src/gui.cpp:728 src/gui.cpp:862
-msgid "failed to save vault"
-msgstr "ボルトを保存できません"
-
-#: src/tui.c:295 src/tui.c:308 src/tui.c:713 src/gui.cpp:361 src/gui.cpp:460
-#: src/gui.cpp:481 src/gui.cpp:510 src/gui.cpp:516 src/gui.cpp:630
-msgid "cancelled"
-msgstr "キャンセル"
-
-#: src/tui.c:316 src/gui.cpp:458
-msgid "New user:"
-msgstr "新規ユーザー:"
-
-#: src/tui.c:321 src/gui.cpp:465
-msgid "invalid user name"
-msgstr "無効なユーザー名"
-
-#: src/tui.c:333 src/gui.cpp:475
-msgid "user already exists"
-msgstr "ユーザーは既に存在します"
-
-#: src/tui.c:338 src/gui.cpp:478
-msgid "Passphrase:"
-msgstr "パスフレーズ:"
-
-#: src/tui.c:347 src/gui.cpp:488
-msgid "failed to create user"
-msgstr "ユーザーを作成できませんでした"
-
-#: src/tui.c:358 src/gui.cpp:383
-msgid "failed to save session"
-msgstr "セッションを保存できません"
-
-#: src/tui.c:372 src/gui.cpp:500
-msgid "user created"
-msgstr "ユーザーを作成しました"
-
-#: src/tui.c:378 src/tui.c:531 src/gui.cpp:625
-msgid "select a user first"
-msgstr "先にユーザーを選択してください"
-
-#: src/tui.c:394 src/gui.cpp:508
-msgid "Profile name:"
-msgstr "プロファイル名:"
-
-#: src/tui.c:412 src/gui.cpp:528
-msgid "profile already exists"
-msgstr "プロファイルは既に存在します"
-
-#: src/tui.c:421 src/gui.cpp:535
-msgid "failed to add profile"
-msgstr "プロファイルを追加できませんでした"
-
-#: src/tui.c:447 src/gui.cpp:550
-msgid "profile added"
-msgstr "プロファイルを追加しました"
-
-#: src/tui.c:453 src/gui.cpp:560
-msgid "nothing to remove"
-msgstr "削除するものがありません"
-
-#: src/tui.c:458 src/gui.cpp:564
-msgid "cannot remove"
-msgstr "削除できません"
-
-#: src/tui.c:487 src/gui.cpp:585
-msgid "profile removed"
-msgstr "プロファイルを削除しました"
-
-#: src/tui.c:499 src/gui.cpp:595
-msgid "remove profiles first"
-msgstr "先にプロファイルを削除してください"
-
-#: src/tui.c:509 src/gui.cpp:604
-msgid "failed to remove user"
-msgstr "ユーザーを削除できませんでした"
-
-#: src/tui.c:525 src/gui.cpp:620
-msgid "user removed"
-msgstr "ユーザーを削除しました"
-
-#: src/tui.c:535 src/gui.cpp:628
-msgid "Salt:"
-msgstr "ソルト:"
-
-#: src/tui.c:539
-msgid "salt list full"
-msgstr "ソルト一覧が満杯"
-
-#: src/tui.c:545
-msgid "salt already listed"
-msgstr "ソルトは既に一覧にあります"
-
-#: src/tui.c:553 src/gui.cpp:640
-msgid "salt added"
-msgstr "ソルト追加"
-
-#: src/tui.c:559 src/tui.c:578 src/gui.cpp:646 src/gui.cpp:658
-msgid "no salt selected"
-msgstr "ソルト未選択"
-
-#: src/tui.c:572 src/gui.cpp:652
-msgid "salt removed"
-msgstr "ソルト削除"
-
-#: src/tui.c:582 src/gui.cpp:662
-msgid "select a profile first"
-msgstr "先にプロファイルを選択"
-
-#: src/tui.c:603 src/gui.cpp:680
-msgid "generate failed"
-msgstr "生成に失敗"
-
-#: src/tui.c:620 src/gui.cpp:698
-msgid "clipboard copy failed"
-msgstr "クリップボードコピー失敗"
-
-#: src/tui.c:625 src/gui.cpp:694 src/gui.cpp:696
-msgid "copied to clipboard"
-msgstr "クリップボードへコピーしました"
-
-#: src/tui.c:633
-msgid "kdp TUI help"
-msgstr "kdp TUI ヘルプ"
-
-#: src/tui.c:636
-msgid "Tab / h / l     switch left/right pane"
-msgstr "Tab / h / l     左右ペイン切替"
-
-#: src/tui.c:637
-msgid "j/k / arrows    move selection"
-msgstr "j/k / 矢印      選択移動"
-
-#: src/tui.c:638
-msgid "gg / G          top / bottom"
-msgstr "gg / G          先頭 / 末尾"
-
-#: src/tui.c:639
-msgid "Ctrl-d / Ctrl-u page down / up"
-msgstr "Ctrl-d / Ctrl-u ページ下 / 上"
-
-#: src/tui.c:640
-msgid "Enter (left)    activate user/profile (no login); create *new user*"
-msgstr "Enter（左）      ユーザー/プロファイルをアクティブ化（ログインなし）；*新規ユーザー* 作成"
-
-#: src/tui.c:641
-msgid "e (left)        edit profile parameters or user hint"
-msgstr "e (左)          プロファイル設定またはユーザーのヒントを編集"
-
-#: src/tui.c:642
-msgid "a / Insert      add profile (left) or salt (right)"
-msgstr "a / Insert      プロファイル（左）またはソルト（右）を追加"
-
-#: src/tui.c:643
-msgid "d / Delete      remove profile/user (left) or salt (right)"
-msgstr "d / Delete      プロファイル/ユーザー（左）またはソルト（右）を削除"
-
-#: src/tui.c:644
-msgid "Enter (right)   generate password, copy, save under session"
-msgstr "Enter（右）      パスワード生成・コピー・セッション配下に保存"
-
-#: src/tui.c:645
-msgid "1 (right)       toggle password display"
-msgstr "1（右）          パスワード表示切替"
-
-#: src/tui.c:646
-msgid "0,2-9 (right)   lookback N history (0=10; year/month)"
-msgstr "0,2-9（右）      lookback N 履歴（0=10；年/月）"
-
-#: src/tui.c:647
-msgid "r               reload user/profile tree"
-msgstr "r               ユーザー/プロファイルツリーを再読込"
-
-#: src/tui.c:648
-msgid "L               log out and forget all passphrases"
-msgstr "L               ログアウトしてすべてのパスフレーズを忘れる"
-
-#: src/tui.c:649
-msgid "? / H           this help (q to close)"
-msgstr "? / H           このヘルプ（q で閉じる）"
-
-#: src/tui.c:650
-msgid "q / Esc         quit"
-msgstr "q / Esc         終了"
-
-#: src/tui.c:651
-msgid "Press any key..."
-msgstr "キーを押してください…"
-
-#: src/tui.c:702
-msgid "no profile selected"
-msgstr "プロファイル未選択"
-
-#: src/tui.c:725 src/gui.cpp:727
-msgid "user saved"
-msgstr "ユーザーを保存しました"
-
-#: src/tui.c:729 src/gui.cpp:739
-msgid "select a profile to edit"
-msgstr "編集するプロファイルを選択してください"
-
-#: src/tui.c:765 src/gui.cpp:763 src/gui.cpp:842
-msgid "Edit profile"
-msgstr "プロファイル編集"
-
-#: src/tui.c:772 src/gui.cpp:780
-msgid "charset"
-msgstr "文字セット"
-
-#: src/tui.c:773 src/gui.cpp:785
-msgid "type"
-msgstr "タイプ"
-
-#: src/tui.c:774 src/gui.cpp:788
-msgid "length"
-msgstr "長さ"
-
-#: src/tui.c:775 src/gui.cpp:797
-msgid "year (@YYYY)"
-msgstr "年 (@YYYY)"
-
-#: src/tui.c:776 src/gui.cpp:798
-msgid "month (@MM)"
-msgstr "月 (@MM)"
-
-#: src/tui.c:777 src/gui.cpp:800
-msgid "strategy -A/--alnum"
-msgstr "戦略 -A/--alnum"
-
-#: src/tui.c:778 src/gui.cpp:800
-msgid "strategy -a/--alpha"
-msgstr "戦略 -a/--alpha"
-
-#: src/tui.c:779 src/gui.cpp:801
-msgid "strategy -u/--uppercase"
-msgstr "戦略 -u/--uppercase"
-
-#: src/tui.c:780 src/gui.cpp:801
-msgid "strategy -n/--number"
-msgstr "戦略 -n/--number"
-
-#: src/tui.c:781 src/gui.cpp:802
-msgid "strategy -p/--punct"
-msgstr "戦略 -p/--punct"
-
-#: src/tui.c:782 src/gui.cpp:812
-msgid "master password"
-msgstr "マスターパスワード"
-
-#: src/tui.c:783 src/tui.c:1169 src/gui.cpp:355 src/gui.cpp:814
-msgid "hint"
-msgstr "ヒント"
-
-#: src/tui.c:789 src/tui.c:791
-msgid "yes"
-msgstr "はい"
-
-#: src/tui.c:789 src/tui.c:791
-msgid "no"
-msgstr "いいえ"
-
-#: src/tui.c:793 src/tui.c:795 src/tui.c:797 src/tui.c:799 src/tui.c:801
-msgid "on"
-msgstr "オン"
-
-#: src/tui.c:793 src/tui.c:795 src/tui.c:797 src/tui.c:799 src/tui.c:801
-msgid "off"
-msgstr "オフ"
-
-#: src/tui.c:804
-msgid "(changed)"
-msgstr "（変更済み）"
-
-#: src/tui.c:804
-msgid "(unchanged)"
-msgstr "（変更なし）"
-
-#: src/tui.c:818
-msgid "strategy"
-msgstr "戦略"
-
-#: src/tui.c:820
-msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
-msgstr "j/k: 項目  Enter/Space/h/l: 変更  +/-: 長さ  s: 保存  Esc: 取消"
-
-#: src/tui.c:833 src/gui.cpp:730 src/gui.cpp:823
-msgid "edit cancelled"
-msgstr "編集をキャンセル"
-
-#: src/tui.c:851 src/gui.cpp:855
-msgid "failed to update profile"
-msgstr "プロファイル更新に失敗"
-
-#: src/tui.c:863 src/gui.cpp:867
-msgid "profile saved"
-msgstr "プロファイルを保存しました"
-
-#: src/tui.c:906
-msgid "Length:"
-msgstr "長さ:"
-
-#: src/tui.c:911
-msgid "invalid length"
-msgstr "無効な長さ"
-
-#: src/tui.c:997
-msgid "Users"
-msgstr "ユーザー"
-
-#: src/tui.c:1001 src/tui.c:1003
-msgid "Salts"
-msgstr "ソルト"
-
-#: src/tui.c:1001
-msgid "show"
-msgstr "表示"
-
-#: src/tui.c:1041 src/gui.cpp:277
-msgid "*new user*"
-msgstr "*新規ユーザー*"
-
-#: src/tui.c:1141 src/gui.cpp:314
-msgid "(generate failed)"
-msgstr "（生成失敗）"
-
-#: src/tui.c:1173
-msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
-msgstr "Tab: ペイン  Enter: アクティブ化/コピー  a/Ins: 追加  d/Del: 削除  e: 編集  ?: ヘルプ"
-
-#: src/tui.c:1284 src/gui.cpp:924
-msgid "reloaded"
-msgstr "再読込済み"
-
-#: src/tui.c:1349 src/gui.cpp:958
-msgid "logged out"
-msgstr "ログアウトしました"
-
-#: src/tui.c:1363 src/gui.cpp:930
-msgid "password display on"
-msgstr "パスワード表示オン"
-
-#: src/tui.c:1363 src/gui.cpp:931
-msgid "password display off"
-msgstr "パスワード表示オフ"
-
-#: src/tui.c:1374 src/gui.cpp:950
-#, c-format
-msgid "lookback N=%d"
-msgstr "履歴 N=%d"
-
-#: src/gui.cpp:161
-msgid "&New user"
-msgstr "新規ユーザー(&N)"
-
-#: src/gui.cpp:162
-msgid "&Log out"
-msgstr "ログアウト(&L)"
-
-#: src/gui.cpp:163
-msgid "&Reload"
-msgstr "再読み込み(&R)"
-
-#: src/gui.cpp:165
-msgid "&Quit"
-msgstr "終了(&Q)"
-
-#: src/gui.cpp:166
-msgid "&File"
-msgstr "ファイル(&F)"
-
-#: src/gui.cpp:169
-msgid "&Add"
-msgstr "追加(&A)"
-
-#: src/gui.cpp:170
-msgid "Add &salt"
-msgstr "ソルトを追加(&S)"
-
-#: src/gui.cpp:171
-msgid "&Remove"
-msgstr "削除(&R)"
-
-#: src/gui.cpp:172
-msgid "&Edit profile"
-msgstr "プロファイルを編集(&E)"
-
-#: src/gui.cpp:174
-msgid "&Generate"
-msgstr "生成(&G)"
-
-#: src/gui.cpp:175
-msgid "Toggle &password display"
-msgstr "パスワード表示切替(&P)"
-
-#: src/gui.cpp:176
-msgid "&Lookback..."
-msgstr "履歴(&L)..."
-
-#: src/gui.cpp:177
-msgid "&Edit"
-msgstr "編集(&E)"
-
-#: src/gui.cpp:186
-msgid "Salt"
-msgstr "ソルト"
-
-#: src/gui.cpp:187
-msgid "Password"
-msgstr "パスワード"
-
-#: src/gui.cpp:191
-msgid "Enter activates user/profile; Insert adds; Delete removes"
-msgstr "Enter でユーザー/プロファイルをアクティブ化；Insert で追加；Delete で削除"
-
-#: src/gui.cpp:352 src/auth.c:148
-#, c-format
-msgid "Passphrase for %s:"
-msgstr "%s のパスフレーズ:"
-
-#: src/gui.cpp:374
-msgid "failed to create vault passphrase"
-msgstr "パスフレーズを作成できません"
-
-#: src/gui.cpp:807
-msgid "Change master password"
-msgstr "マスターパスワードを変更"
-
-#: src/gui.cpp:943
-msgid "Number of results for year/month profiles"
-msgstr "年/月プロファイルの結果数"
-
-#: src/gui.cpp:944
-msgid "Lookback"
-msgstr "履歴"
-
-#: src/gui_stub.c:14
-#, c-format
-msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
-msgstr "kdp: ビルド時に GUI が有効化されていません（wxWidgets が必要）\n"
 
 #: src/generate.c:174
 #, c-format
@@ -988,17 +525,556 @@ msgstr "kdp: アクティブなプロファイルがありません\n"
 msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
 msgstr "kdp: --lookback には -y/--year または -m/--month のプロファイルが必要です\n"
 
-#: src/generate.c:239
+#: src/generate.c:241
 #, c-format
 msgid "kdp: failed to generate password\n"
 msgstr "kdp: パスワードを生成できませんでした\n"
 
-#: src/generate.c:297
+#: src/generate.c:292
 #, c-format
 msgid "kdp: failed to copy to clipboard\n"
 msgstr "kdp: クリップボードへコピーできませんでした\n"
 
-#: src/generate.c:305
+#: src/generate.c:301
 #, c-format
 msgid "kdp: failed to copy to primary selection\n"
 msgstr "kdp: プライマリセレクションへコピーできませんでした\n"
+
+#: src/gui.cpp:50
+msgid "&New user"
+msgstr "新規ユーザー(&N)"
+
+#: src/gui.cpp:51
+msgid "&Log out"
+msgstr "ログアウト(&L)"
+
+#: src/gui.cpp:52
+msgid "&Reload"
+msgstr "再読み込み(&R)"
+
+#: src/gui.cpp:54
+msgid "&Quit"
+msgstr "終了(&Q)"
+
+#: src/gui.cpp:55
+msgid "&File"
+msgstr "ファイル(&F)"
+
+#: src/gui.cpp:58
+msgid "&Add"
+msgstr "追加(&A)"
+
+#: src/gui.cpp:59
+msgid "Add &salt"
+msgstr "ソルトを追加(&S)"
+
+#: src/gui.cpp:60
+msgid "&Remove"
+msgstr "削除(&R)"
+
+#: src/gui.cpp:61
+msgid "&Edit profile"
+msgstr "プロファイルを編集(&E)"
+
+#: src/gui.cpp:63
+msgid "&Generate"
+msgstr "生成(&G)"
+
+#: src/gui.cpp:64
+msgid "Toggle &password display"
+msgstr "パスワード表示切替(&P)"
+
+#: src/gui.cpp:65
+msgid "&Lookback..."
+msgstr "履歴(&L)..."
+
+#: src/gui.cpp:66
+msgid "&Edit"
+msgstr "編集(&E)"
+
+#: src/gui.cpp:75
+msgid "Salt"
+msgstr "ソルト"
+
+#: src/gui.cpp:76
+msgid "Password"
+msgstr "パスワード"
+
+#: src/gui.cpp:80
+msgid "Enter activates user/profile; Insert adds; Delete removes"
+msgstr "Enter でユーザー/プロファイルをアクティブ化；Insert で追加；Delete で削除"
+
+#: src/gui.cpp:166 src/tui_draw.c:124
+msgid "*new user*"
+msgstr "*新規ユーザー*"
+
+#: src/gui.cpp:203 src/tui_draw.c:224
+msgid "(generate failed)"
+msgstr "（生成失敗）"
+
+#: src/gui.cpp:238 src/gui.cpp:328 src/gui_actions.cpp:62
+#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:182
+#: src/gui_actions.cpp:266 src/gui_edit.cpp:24 src/gui_edit.cpp:52
+#: src/gui_edit.cpp:165 src/tui_actions.c:180 src/tui_actions.c:268
+#: src/tui_actions.c:347 src/tui_actions.c:414 src/tui_actions.c:439
+#: src/tui_actions.c:542 src/tui_edit.c:73 src/tui_edit.c:95 src/tui_edit.c:200
+msgid "failed to load vault"
+msgstr "ボルトを読み込めません"
+
+#: src/gui.cpp:244 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
+msgid "hint"
+msgstr "ヒント"
+
+#: src/gui.cpp:250 src/gui_actions.cpp:22 src/gui_actions.cpp:27
+#: src/gui_actions.cpp:43 src/gui_actions.cpp:52 src/gui_actions.cpp:101
+#: src/gui_actions.cpp:222 src/tui_actions.c:220 src/tui_actions.c:235
+#: src/tui_actions.c:248 src/tui_edit.c:68
+msgid "cancelled"
+msgstr "キャンセル"
+
+#: src/gui.cpp:255 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
+msgid "Confirm:"
+msgstr "確認:"
+
+#: src/gui.cpp:258 src/gui_actions.cpp:31 src/gui_edit.cpp:150
+msgid "entries do not match"
+msgstr "入力が一致しません"
+
+#: src/gui.cpp:265 src/tui_actions.c:130
+msgid "invalid passphrase"
+msgstr "パスフレーズが無効です"
+
+#: src/gui.cpp:271
+msgid "failed to create vault passphrase"
+msgstr "パスフレーズを作成できません"
+
+#: src/gui.cpp:281 src/tui_actions.c:299
+msgid "failed to save session"
+msgstr "セッションを保存できません"
+
+#: src/gui.cpp:315 src/tui_actions.c:168
+#, c-format
+msgid "active: %s"
+msgstr "アクティブ: %s"
+
+#: src/gui.cpp:317 src/gui.cpp:342 src/tui_actions.c:166 src/tui_actions.c:199
+#, c-format
+msgid "active: %s - %s"
+msgstr "アクティブ: %s - %s"
+
+#: src/gui.cpp:333 src/gui_edit.cpp:58 src/tui_actions.c:185
+#: src/tui_actions.c:419 src/tui_edit.c:101
+msgid "profile not found"
+msgstr "プロファイルが見つかりません"
+
+#: src/gui.cpp:401 src/tui.c:116
+msgid "reloaded"
+msgstr "再読込済み"
+
+#: src/gui.cpp:407 src/tui.c:195
+msgid "password display on"
+msgstr "パスワード表示オン"
+
+#: src/gui.cpp:408 src/tui.c:195
+msgid "password display off"
+msgstr "パスワード表示オフ"
+
+#: src/gui.cpp:420
+msgid "Number of results for year/month profiles"
+msgstr "年/月プロファイルの結果数"
+
+#: src/gui.cpp:421
+msgid "Lookback"
+msgstr "履歴"
+
+#: src/gui.cpp:427 src/tui.c:206
+#, c-format
+msgid "lookback N=%d"
+msgstr "履歴 N=%d"
+
+#: src/gui.cpp:435 src/tui.c:181
+msgid "logged out"
+msgstr "ログアウトしました"
+
+#: src/gui_actions.cpp:40 src/tui_actions.c:230
+msgid "Remove %s?"
+msgstr "%s を削除しますか？"
+
+#: src/gui_actions.cpp:50 src/tui_actions.c:256
+msgid "New user:"
+msgstr "新規ユーザー:"
+
+#: src/gui_actions.cpp:57 src/tui_actions.c:261
+msgid "invalid user name"
+msgstr "無効なユーザー名"
+
+#: src/gui_actions.cpp:67 src/tui_actions.c:273
+msgid "user already exists"
+msgstr "ユーザーは既に存在します"
+
+#: src/gui_actions.cpp:71 src/tui_actions.c:278
+msgid "Passphrase:"
+msgstr "パスフレーズ:"
+
+#: src/gui_actions.cpp:78 src/tui_actions.c:287
+msgid "failed to create user"
+msgstr "ユーザーを作成できませんでした"
+
+#: src/gui_actions.cpp:91 src/tui_actions.c:313
+msgid "user created"
+msgstr "ユーザーを作成しました"
+
+#: src/gui_actions.cpp:99 src/tui_actions.c:335
+msgid "Profile name:"
+msgstr "プロファイル名:"
+
+#: src/gui_actions.cpp:117 src/tui_actions.c:353
+msgid "profile already exists"
+msgstr "プロファイルは既に存在します"
+
+#: src/gui_actions.cpp:124 src/tui_actions.c:362
+msgid "failed to add profile"
+msgstr "プロファイルを追加できませんでした"
+
+#: src/gui_actions.cpp:131 src/gui_edit.cpp:32 src/gui_edit.cpp:179
+#: src/tui_actions.c:191 src/tui_actions.c:372 src/tui_actions.c:424
+#: src/tui_edit.c:80 src/tui_edit.c:212
+msgid "failed to save vault"
+msgstr "ボルトを保存できません"
+
+#: src/gui_actions.cpp:139 src/tui_actions.c:388
+msgid "profile added"
+msgstr "プロファイルを追加しました"
+
+#: src/gui_actions.cpp:149 src/tui_actions.c:394
+msgid "nothing to remove"
+msgstr "削除するものがありません"
+
+#: src/gui_actions.cpp:153 src/tui_actions.c:399
+msgid "cannot remove"
+msgstr "削除できません"
+
+#: src/gui_actions.cpp:177 src/tui_actions.c:432
+msgid "profile removed"
+msgstr "プロファイルを削除しました"
+
+#: src/gui_actions.cpp:187 src/tui_actions.c:444
+msgid "remove profiles first"
+msgstr "先にプロファイルを削除してください"
+
+#: src/gui_actions.cpp:196 src/tui_actions.c:454
+msgid "failed to remove user"
+msgstr "ユーザーを削除できませんでした"
+
+#: src/gui_actions.cpp:212 src/tui_actions.c:470
+msgid "user removed"
+msgstr "ユーザーを削除しました"
+
+#: src/gui_actions.cpp:217 src/tui_actions.c:319 src/tui_actions.c:476
+msgid "select a user first"
+msgstr "先にユーザーを選択してください"
+
+#: src/gui_actions.cpp:220 src/tui_actions.c:480
+msgid "Salt:"
+msgstr "ソルト:"
+
+#: src/gui_actions.cpp:232 src/tui_actions.c:499
+msgid "salt added"
+msgstr "ソルト追加"
+
+#: src/gui_actions.cpp:238 src/gui_actions.cpp:253 src/tui_actions.c:505
+#: src/tui_actions.c:527
+msgid "no salt selected"
+msgstr "ソルト未選択"
+
+#: src/gui_actions.cpp:242 src/tui_actions.c:509
+msgid "failed to remove salt"
+msgstr "ソルトを削除できません"
+
+#: src/gui_actions.cpp:247 src/tui_actions.c:521
+msgid "salt removed"
+msgstr "ソルト削除"
+
+#: src/gui_actions.cpp:257 src/tui_actions.c:531
+msgid "select a profile first"
+msgstr "先にプロファイルを選択"
+
+#: src/gui_actions.cpp:275 src/tui_actions.c:552
+msgid "generate failed"
+msgstr "生成に失敗"
+
+#: src/gui_actions.cpp:289 src/gui_actions.cpp:291 src/tui_actions.c:572
+msgid "copied to clipboard"
+msgstr "クリップボードへコピーしました"
+
+#: src/gui_actions.cpp:293 src/tui_actions.c:567
+msgid "clipboard copy failed"
+msgstr "クリップボードコピー失敗"
+
+#: src/gui_edit.cpp:31 src/tui_edit.c:80
+msgid "user saved"
+msgstr "ユーザーを保存しました"
+
+#: src/gui_edit.cpp:34 src/gui_edit.cpp:135 src/tui_edit.c:188
+msgid "edit cancelled"
+msgstr "編集をキャンセル"
+
+#: src/gui_edit.cpp:43 src/tui_edit.c:84
+msgid "select a profile to edit"
+msgstr "編集するプロファイルを選択してください"
+
+#: src/gui_edit.cpp:67 src/gui_edit.cpp:151 src/gui_edit.cpp:159
+#: src/tui_edit.c:120
+msgid "Edit profile"
+msgstr "プロファイル編集"
+
+#: src/gui_edit.cpp:84 src/tui_edit.c:127
+msgid "charset"
+msgstr "文字セット"
+
+#: src/gui_edit.cpp:89 src/tui_edit.c:128
+msgid "type"
+msgstr "タイプ"
+
+#: src/gui_edit.cpp:92 src/tui_edit.c:129
+msgid "length"
+msgstr "長さ"
+
+#: src/gui_edit.cpp:101 src/tui_edit.c:130
+msgid "year (@YYYY)"
+msgstr "年 (@YYYY)"
+
+#: src/gui_edit.cpp:102 src/tui_edit.c:131
+msgid "month (@MM)"
+msgstr "月 (@MM)"
+
+#: src/gui_edit.cpp:104 src/tui_edit.c:132
+msgid "strategy -A/--alnum"
+msgstr "戦略 -A/--alnum"
+
+#: src/gui_edit.cpp:104 src/tui_edit.c:133
+msgid "strategy -a/--alpha"
+msgstr "戦略 -a/--alpha"
+
+#: src/gui_edit.cpp:105 src/tui_edit.c:134
+msgid "strategy -u/--uppercase"
+msgstr "戦略 -u/--uppercase"
+
+#: src/gui_edit.cpp:105 src/tui_edit.c:135
+msgid "strategy -n/--number"
+msgstr "戦略 -n/--number"
+
+#: src/gui_edit.cpp:106 src/tui_edit.c:136
+msgid "strategy -p/--punct"
+msgstr "戦略 -p/--punct"
+
+#: src/gui_edit.cpp:111
+msgid "Change master password"
+msgstr "マスターパスワードを変更"
+
+#: src/gui_edit.cpp:116 src/tui_edit.c:137
+msgid "master password"
+msgstr "マスターパスワード"
+
+#: src/gui_edit.cpp:172 src/tui_edit.c:206
+msgid "failed to update profile"
+msgstr "プロファイル更新に失敗"
+
+#: src/gui_edit.cpp:184 src/tui_edit.c:218
+msgid "profile saved"
+msgstr "プロファイルを保存しました"
+
+#: src/gui_stub.c:14
+#, c-format
+msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
+msgstr "kdp: ビルド時に GUI が有効化されていません（wxWidgets が必要）\n"
+
+#: src/kdp.c:33
+#, c-format
+msgid "kdp: unknown command: %s\n"
+msgstr "kdp: 未知のコマンド: %s\n"
+
+#: src/kdp.c:171 src/kdp.c:184
+#, c-format
+msgid "kdp: too many --passphrase values\n"
+msgstr "kdp: --passphrase の値が多すぎます\n"
+
+#: src/kdp.c:197
+#, c-format
+msgid "kdp: invalid --color value (use auto, always, never)\n"
+msgstr "kdp: 無効な --color 値です（auto、always、never）\n"
+
+#: src/kdp.c:214
+#, c-format
+msgid "Copyright (C) %d %s\n"
+msgstr "Copyright (C) %d %s\n"
+
+#: src/kdp.c:215
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+
+#: src/kdp.c:217
+msgid "This is free software: you are free to change and redistribute it.\n"
+msgstr "これはフリーソフトウェアです。自由に変更および再配布できます。\n"
+
+#: src/kdp.c:219
+msgid "This project opposes AI exploitation and AI hegemony.\n"
+msgstr "本プロジェクトは AI による搾取と AI 覇権に反対します。\n"
+
+#: src/kdp.c:220
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "本プロジェクトは無思慮な MIT 流ライセンスと政治的に未熟な BSD 流ライセンスを拒否します。\n"
+
+#: src/kdp.c:223
+msgid "There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr "法律で認められる範囲で、保証は一切ありません。\n"
+
+#: src/tui_actions.c:133
+msgid "logged in"
+msgstr "ログイン済み"
+
+#: src/tui_actions.c:139
+msgid "no selection"
+msgstr "選択なし"
+
+#: src/tui_actions.c:484
+msgid "salt list full"
+msgstr "ソルト一覧が満杯"
+
+#: src/tui_actions.c:490
+msgid "salt already listed"
+msgstr "ソルトは既に一覧にあります"
+
+#: src/tui_draw.c:15
+msgid "kdp TUI help"
+msgstr "kdp TUI ヘルプ"
+
+#: src/tui_draw.c:18
+msgid "Tab / h / l     switch left/right pane"
+msgstr "Tab / h / l     左右ペイン切替"
+
+#: src/tui_draw.c:19
+msgid "j/k / arrows    move selection"
+msgstr "j/k / 矢印      選択移動"
+
+#: src/tui_draw.c:20
+msgid "gg / G          top / bottom"
+msgstr "gg / G          先頭 / 末尾"
+
+#: src/tui_draw.c:21
+msgid "Ctrl-d / Ctrl-u page down / up"
+msgstr "Ctrl-d / Ctrl-u ページ下 / 上"
+
+#: src/tui_draw.c:22
+msgid "Enter (left)    activate user/profile (no login); create *new user*"
+msgstr "Enter（左）      ユーザー/プロファイルをアクティブ化（ログインなし）；*新規ユーザー* 作成"
+
+#: src/tui_draw.c:23
+msgid "e (left)        edit profile parameters or user hint"
+msgstr "e (左)          プロファイル設定またはユーザーのヒントを編集"
+
+#: src/tui_draw.c:24
+msgid "a / Insert      add profile (left) or salt (right)"
+msgstr "a / Insert      プロファイル（左）またはソルト（右）を追加"
+
+#: src/tui_draw.c:25
+msgid "d / Delete      remove profile/user (left) or salt (right)"
+msgstr "d / Delete      プロファイル/ユーザー（左）またはソルト（右）を削除"
+
+#: src/tui_draw.c:26
+msgid "Enter (right)   generate password, copy, save under session"
+msgstr "Enter（右）      パスワード生成・コピー・セッション配下に保存"
+
+#: src/tui_draw.c:27
+msgid "1 (right)       toggle password display"
+msgstr "1（右）          パスワード表示切替"
+
+#: src/tui_draw.c:28
+msgid "0,2-9 (right)   lookback N history (0=10; year/month)"
+msgstr "0,2-9（右）      lookback N 履歴（0=10；年/月）"
+
+#: src/tui_draw.c:29
+msgid "r               reload user/profile tree"
+msgstr "r               ユーザー/プロファイルツリーを再読込"
+
+#: src/tui_draw.c:30
+msgid "L               log out and forget all passphrases"
+msgstr "L               ログアウトしてすべてのパスフレーズを忘れる"
+
+#: src/tui_draw.c:31
+msgid "? / H           this help (q to close)"
+msgstr "? / H           このヘルプ（q で閉じる）"
+
+#: src/tui_draw.c:32
+msgid "q / Esc         quit"
+msgstr "q / Esc         終了"
+
+#: src/tui_draw.c:33
+msgid "Press any key..."
+msgstr "キーを押してください…"
+
+#: src/tui_draw.c:80
+msgid "Users"
+msgstr "ユーザー"
+
+#: src/tui_draw.c:84 src/tui_draw.c:86
+msgid "Salts"
+msgstr "ソルト"
+
+#: src/tui_draw.c:84
+msgid "show"
+msgstr "表示"
+
+#: src/tui_draw.c:256
+msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
+msgstr "Tab: ペイン  Enter: アクティブ化/コピー  a/Ins: 追加  d/Del: 削除  e: 編集  ?: ヘルプ"
+
+#: src/tui_edit.c:57
+msgid "no profile selected"
+msgstr "プロファイル未選択"
+
+#: src/tui_edit.c:144 src/tui_edit.c:146
+msgid "yes"
+msgstr "はい"
+
+#: src/tui_edit.c:144 src/tui_edit.c:146
+msgid "no"
+msgstr "いいえ"
+
+#: src/tui_edit.c:148 src/tui_edit.c:150 src/tui_edit.c:152 src/tui_edit.c:154
+#: src/tui_edit.c:156
+msgid "on"
+msgstr "オン"
+
+#: src/tui_edit.c:148 src/tui_edit.c:150 src/tui_edit.c:152 src/tui_edit.c:154
+#: src/tui_edit.c:156
+msgid "off"
+msgstr "オフ"
+
+#: src/tui_edit.c:159
+msgid "(changed)"
+msgstr "（変更済み）"
+
+#: src/tui_edit.c:159
+msgid "(unchanged)"
+msgstr "（変更なし）"
+
+#: src/tui_edit.c:173
+msgid "strategy"
+msgstr "戦略"
+
+#: src/tui_edit.c:175
+msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
+msgstr "j/k: 項目  Enter/Space/h/l: 変更  +/-: 長さ  s: 保存  Esc: 取消"
+
+#: src/tui_edit.c:261
+msgid "Length:"
+msgstr "長さ:"
+
+#: src/tui_edit.c:266
+msgid "invalid length"
+msgstr "無効な長さ"
+
+#: src/util.c:82
+msgid "Entries do not match.\n"
+msgstr "入力が一致しません。\n"

@@ -42,14 +42,14 @@ _kdp()
 	_init_completion || return
 
 	local cmds='login logout status users passphrase add remove ls use generate decode help'
-	local global_opts='-c --console -i --interactive -t --tui -g --gui -P --passphrase -Q --master-password --color --color=auto --color=always --color=never -v --verbose -q --quiet -h --help --version'
+	local global_opts='-c --console -i --interactive -t --tui -g --gui -P --passphrase --passphrase-fd -Q --master-password --master-password-fd --color --color=auto --color=always --color=never -v --verbose -q --quiet -h --help --version'
 	local help_opts='-h --help'
 
 	# Skip global options when finding the command word
 	local cmd= i=1 cmdpos=0
 	while [[ $i -lt $cword ]]; do
 		case ${words[i]} in
-		-P|--passphrase|-Q|--master-password)
+		-P|--passphrase|--passphrase-fd|-Q|--master-password|--master-password-fd)
 			i=$((i + 1))
 			;;
 		--)
@@ -68,7 +68,7 @@ _kdp()
 
 	if [[ -z $cmd ]]; then
 		case $prev in
-		-P|--passphrase|-Q|--master-password) return ;;
+		-P|--passphrase|--passphrase-fd|-Q|--master-password|--master-password-fd) return ;;
 		esac
 		if [[ $cur == -* ]]; then
 			COMPREPLY=($(compgen -W "$global_opts" -- "$cur"))
@@ -78,32 +78,20 @@ _kdp()
 		return
 	fi
 
-	# Resolve unique command prefixes
-	local c match= n=0
-	for c in $cmds; do
-		if [[ $c == "$cmd" ]]; then
-			match=$c n=1
-			break
-		fi
-		if [[ $c == "$cmd"* ]]; then
-			match=$c n=$((n + 1))
-		fi
-	done
-	[[ $n -eq 1 ]] || return
-	cmd=$match
+	[[ " $cmds " == *" $cmd "* ]] || return
 
 	local user= opts=
 	case $prev in
-	-P|--passphrase|-Q|--master-password|-r|--hint) return ;;
+	-P|--passphrase|--passphrase-fd|-N|--new-passphrase|--new-passphrase-fd|-Q|--master-password|--master-password-fd|-r|--hint) return ;;
 	esac
 
 	case $cmd in
 	login)
-		opts='-P --passphrase -r --hint -e --expire -w --timeout'
+		opts='-P --passphrase --passphrase-fd -r --hint -e --expire -w --timeout'
 		case $prev in
 		-e|--expire) return ;;
 		-w|--timeout)
-			COMPREPLY=($(compgen -W '5m 15m 30m 1h 2h 8h 1d' -- "$cur"))
+			COMPREPLY=($(compgen -W '0 5m 15m 30m 1h 2h 8h 1d' -- "$cur"))
 			return
 			;;
 		esac
@@ -113,10 +101,10 @@ _kdp()
 		fi
 		;;
 	passphrase)
-		opts='-P --passphrase -r --hint'
+		opts='-N --new-passphrase --new-passphrase-fd -r --hint'
 		;;
 	add)
-		opts='-c --charset -t --type -l --length -y --year --no-year -m --month --no-month -0 --none -A --alnum -a --alpha -u --uppercase -n --number -p --punct -P --passphrase -Q --master-password -r --hint'
+		opts='-c --charset -t --type -l --length -y --year --no-year -m --month --no-month -0 --none -A --alnum -a --alpha -u --uppercase -n --number -p --punct -P --passphrase --passphrase-fd -Q --master-password --master-password-fd --legacy -r --hint'
 		case $prev in
 		-c|--charset)
 			COMPREPLY=($(compgen -W 'base32 bip39 base58 base62 base85 owasp95 32 39 58 62 85 95' -- "$cur"))
@@ -134,17 +122,18 @@ _kdp()
 		fi
 		;;
 	remove|use)
-		opts='-P --passphrase'
+		opts='-P --passphrase --passphrase-fd'
+		[[ $cmd == remove ]] && opts+=' -f --force'
 		if [[ $cur != -* ]]; then
 			_kdp_reply "$(_kdp_profiles)"
 			return
 		fi
 		;;
 	ls)
-		opts='-P --passphrase'
+		opts='-P --passphrase --passphrase-fd'
 		;;
 	generate)
-		opts='-c --console -b --copy -s --selection -n --lookback -u --user -P --passphrase -p --profile -Q --master-password'
+		opts='-c --console -b --copy -s --selection -n --lookback -u --user -P --passphrase --passphrase-fd -p --profile -Q --master-password --master-password-fd'
 		for ((i = cmdpos + 1; i < cword - 1; i++)); do
 			case ${words[i]} in
 			-u|--user) user=${words[i + 1]} ;;

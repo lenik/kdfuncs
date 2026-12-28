@@ -65,7 +65,7 @@ int generate_password_buf(const kdp_session *sess, const vault *v, const char *s
     int year = tm_now.tm_year + 1900;
     int month = tm_now.tm_mon + 1;
 
-    int rc = kdf_generate_password(p->type, master, salt, p->include_year, p->include_month, year,
+    int rc = kdf_generate_password_v(p->kdf_version, p->type, master, salt, p->include_year, p->include_month, year,
                                    month, p->charset, p->length, p->strategy, out, out_cap);
     OPENSSL_cleanse(master, sizeof master);
     return rc;
@@ -127,7 +127,7 @@ int generate_lookback_text(const kdp_session *sess, const vault *v, const char *
         }
 
         char pw[4096];
-        if (kdf_generate_password(p->type, master, salt, p->include_year, p->include_month, year,
+        if (kdf_generate_password_v(p->kdf_version, p->type, master, salt, p->include_year, p->include_month, year,
                                   month, p->charset, p->length, p->strategy, pw, sizeof pw) != 0) {
             OPENSSL_cleanse(master, sizeof master);
             return -1;
@@ -210,7 +210,9 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
     blob[0] = '\0';
     size_t blob_len = 0;
     char last_pw[4096];
+    char first_pw[4096];
     last_pw[0] = '\0';
+    first_pw[0] = '\0';
 
     for (int i = 0; i < o.lookback; i++) {
         int year = cur_year;
@@ -234,7 +236,7 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         }
 
         char pw[4096];
-        if (kdf_generate_password(p->type, master, salt, p->include_year, p->include_month, year,
+        if (kdf_generate_password_v(p->kdf_version, p->type, master, salt, p->include_year, p->include_month, year,
                                   month, p->charset, p->length, p->strategy, pw, sizeof pw) != 0) {
             fprintf(stderr, _("kdp: failed to generate password\n"));
             OPENSSL_cleanse(master, sizeof master);
@@ -242,6 +244,9 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
             return 1;
         }
         snprintf(last_pw, sizeof last_pw, "%s", pw);
+        if (i == 0) {
+            snprintf(first_pw, sizeof first_pw, "%s", pw);
+        }
 
         char line[4200];
         int ln;
@@ -269,18 +274,8 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
 
     OPENSSL_cleanse(master, sizeof master);
 
-    char *copy_text = blob;
-    char single_buf[4096];
-    if (o.lookback == 1 && !p->include_year && !p->include_month && blob_len > 0 &&
-        blob[blob_len - 1] == '\n') {
-        size_t n = blob_len - 1;
-        if (n >= sizeof single_buf) {
-            n = sizeof single_buf - 1;
-        }
-        memcpy(single_buf, blob, n);
-        single_buf[n] = '\0';
-        copy_text = single_buf;
-    }
+    /* Clipboard gets the most recent password without its date label. */
+    char *copy_text = first_pw;
 
     if (!o.no_store && !o.master) {
         (void)session_save_password(sess->user, v->active_profile, salt, blob);
@@ -296,6 +291,7 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         if (copy_to_clipboard(copy_text, 0) != 0) {
             fprintf(stderr, _("kdp: failed to copy to clipboard\n"));
             OPENSSL_cleanse(last_pw, sizeof last_pw);
+            OPENSSL_cleanse(first_pw, sizeof first_pw);
             free(blob);
             return 1;
         }
@@ -304,12 +300,15 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         if (copy_to_clipboard(copy_text, 1) != 0) {
             fprintf(stderr, _("kdp: failed to copy to primary selection\n"));
             OPENSSL_cleanse(last_pw, sizeof last_pw);
+            OPENSSL_cleanse(first_pw, sizeof first_pw);
             free(blob);
             return 1;
         }
     }
 
     OPENSSL_cleanse(last_pw, sizeof last_pw);
+    OPENSSL_cleanse(first_pw, sizeof first_pw);
+    OPENSSL_cleanse(blob, blob_len);
     free(blob);
     return 0;
 }
@@ -343,4 +342,21 @@ int generate_salts(const kdp_session *sess, const vault *v, char *const *salts, 
         }
     }
     return 0;
+}
+
+void generate_clipboard_text(const vault *v, const char *blob, char *out, size_t out_cap) {
+    const vault_profile *p = vault_get_profile_const(v, v->active_profile);
+    const char *start = blob;
+    if (p && (p->include_year || p->include_month)) {
+        const char *sep = strstr(blob, "  ");
+        if (sep) {
+            start = sep + 2;
+        }
+    }
+    size_t n = strcspn(start, "\n");
+    if (n >= out_cap) {
+        n = out_cap - 1;
+    }
+    memcpy(out, start, n);
+    out[n] = '\0';
 }

@@ -49,7 +49,7 @@ static void fill_session(kdp_session *sess, const char *user, const char *passph
     memset(sess, 0, sizeof *sess);
     snprintf(sess->user, sizeof sess->user, "%s", user);
     snprintf(sess->passphrase, sizeof sess->passphrase, "%s", passphrase);
-    sess->expire = 0;
+    sess->expire = session_default_expire();
 }
 
 int auth_find(const char *user, kdp_session *sess) {
@@ -146,6 +146,9 @@ int auth_prompt_passphrase(const vault *v, char *buf, size_t buflen) {
         fprintf(stderr, _("Hint: %s\n"), v->hint);
     }
     snprintf(prompt, sizeof prompt, _("Passphrase for %s:"), v->user);
+    if (!v->has_passphrase) {
+        return read_new_secret(prompt, buf, buflen);
+    }
     return read_secret(prompt, buf, buflen);
 }
 

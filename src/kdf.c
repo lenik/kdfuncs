@@ -34,15 +34,16 @@ const char *kdf_type_name(kdf_type t) {
     return t == KDF_ARGON2 ? "argon2" : "pbkdf2";
 }
 
-int kdf_derive_dk(kdf_type type, const unsigned char *password, size_t password_len,
-                  const unsigned char *salt, size_t salt_len, unsigned char out[KDF_DK_LEN]) {
+static int derive_dk(kdf_type type, const unsigned char *password, size_t password_len,
+                     const unsigned char *salt, size_t salt_len, unsigned char *out,
+                     size_t dk_len) {
     if (!password || !salt || !out) {
         return -1;
     }
 
     if (type == KDF_PBKDF2) {
         if (PKCS5_PBKDF2_HMAC((const char *)password, (int)password_len, salt, (int)salt_len,
-                              KDF_PBKDF2_ITERATIONS, EVP_sha256(), KDF_DK_LEN, out) != 1) {
+                              KDF_PBKDF2_ITERATIONS, EVP_sha256(), (int)dk_len, out) != 1) {
             return -1;
         }
         return 0;
@@ -64,18 +65,24 @@ int kdf_derive_dk(kdf_type type, const unsigned char *password, size_t password_
     int rc = argon2_hash(3,           /* time_cost */
                          65536,       /* memory_cost KiB */
                          4,           /* parallelism */
-                         password, password_len, asalt, asalt_len, out, KDF_DK_LEN, NULL, 0,
+                         password, password_len, asalt, asalt_len, out, dk_len, NULL, 0,
                          Argon2_id, ARGON2_VERSION_NUMBER);
     return rc == ARGON2_OK ? 0 : -1;
 }
 
-int kdf_hkdf_expand(const unsigned char dk[KDF_DK_LEN], unsigned char *okm, size_t okm_len) {
+int kdf_derive_dk(kdf_type type, const unsigned char *password, size_t password_len,
+                  const unsigned char *salt, size_t salt_len, unsigned char out[KDF_DK_LEN]) {
+    return derive_dk(type, password, password_len, salt, salt_len, out, KDF_DK_LEN);
+}
+
+static int hkdf_expand(const unsigned char *dk, size_t dk_len, const char *info_s,
+                       unsigned char *okm, size_t okm_len) {
     if (!dk || !okm || okm_len == 0) {
         return -1;
     }
 
-    const unsigned char *info = (const unsigned char *)KDF_HKDF_INFO;
-    size_t info_len = strlen(KDF_HKDF_INFO);
+    const unsigned char *info = (const unsigned char *)info_s;
+    size_t info_len = strlen(info_s);
     const size_t hash_len = 32;
     size_t n = (okm_len + hash_len - 1) / hash_len;
     if (n > 255) {
@@ -98,7 +105,7 @@ int kdf_hkdf_expand(const unsigned char dk[KDF_DK_LEN], unsigned char *okm, size
         msg[msg_len++] = (unsigned char)i;
 
         unsigned int outl = 0;
-        if (HMAC(EVP_sha256(), dk, KDF_DK_LEN, msg, msg_len, t, &outl) == NULL) {
+        if (HMAC(EVP_sha256(), dk, (int)dk_len, msg, msg_len, t, &outl) == NULL) {
             return -1;
         }
         t_len = outl;
@@ -111,6 +118,10 @@ int kdf_hkdf_expand(const unsigned char dk[KDF_DK_LEN], unsigned char *okm, size
         offset += copy;
     }
     return 0;
+}
+
+int kdf_hkdf_expand(const unsigned char dk[KDF_DK_LEN], unsigned char *okm, size_t okm_len) {
+    return hkdf_expand(dk, KDF_DK_LEN, KDF_HKDF_INFO, okm, okm_len);
 }
 
 int kdf_build_salt(char *buf, size_t buflen, const char *salt, int include_year, int include_month,
@@ -162,6 +173,20 @@ int kdf_generate_password(kdf_type type, const char *master_password, const char
                           int include_year, int include_month, int year, int month,
                           charset_id charset, unsigned length, int strategy_flags, char *out,
                           size_t out_cap) {
+    return kdf_generate_password_v(KDF_VERSION_LEGACY, type, master_password, salt, include_year,
+                                   include_month, year, month, charset, length, strategy_flags,
+                                   out, out_cap);
+}
+
+int kdf_generate_password_v(int version, kdf_type type, const char *master_password,
+                            const char *salt, int include_year, int include_month, int year,
+                            int month, charset_id charset, unsigned length, int strategy_flags,
+                            char *out, size_t out_cap) {
+    if (version != 1 && version != 2) {
+        return -1;
+    }
+    size_t dk_len = version == 1 ? KDF_DK_LEN : KDF_DK_LEN_V2;
+    const char *info = version == 1 ? KDF_HKDF_INFO : KDF_HKDF_INFO_V2;
     if (!master_password || !salt || !out || length == 0) {
         return -1;
     }
@@ -173,7 +198,7 @@ int kdf_generate_password(kdf_type type, const char *master_password, const char
     }
 
     char saltbuf[4096];
-    unsigned char dk[KDF_DK_LEN];
+    unsigned char dk[KDF_DK_LEN_V2];
 
     for (unsigned seq = 0;; seq++) {
         if (kdf_build_salt(saltbuf, sizeof saltbuf, salt, include_year, include_month, year, month,
@@ -182,12 +207,12 @@ int kdf_generate_password(kdf_type type, const char *master_password, const char
             return -1;
         }
 
-        if (kdf_derive_dk(type, (const unsigned char *)master_password, strlen(master_password),
-                          (const unsigned char *)saltbuf, strlen(saltbuf), dk) != 0) {
+        if (derive_dk(type, (const unsigned char *)master_password, strlen(master_password),
+                      (const unsigned char *)saltbuf, strlen(saltbuf), dk, dk_len) != 0) {
             free(okm);
             return -1;
         }
-        if (kdf_hkdf_expand(dk, okm, okm_need) != 0) {
+        if (hkdf_expand(dk, dk_len, info, okm, okm_need) != 0) {
             free(okm);
             return -1;
         }

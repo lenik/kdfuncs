@@ -81,22 +81,32 @@ inc = include_directories('src', '.')
 
 kdp_sources = [
     'src/kdp.c',
+    'src/cli_help.c',
+    'src/cli_session.c',
+    'src/cli_profile.c',
+    'src/cli_generate.c',
+    'src/cli_shell.c',
     'src/util.c',
     'src/session.c',
+    'src/session_cache.c',
     'src/vault.c',
+    'src/vault_store.c',
     'src/kdf.c',
     'src/charset.c',
     'src/strategy.c',
     'src/bip39_words.c',
     'src/generate.c',
     'src/tui.c',
+    'src/tui_actions.c',
+    'src/tui_edit.c',
+    'src/tui_draw.c',
     'src/auth.c',
 ]
 
 kdp_deps = [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep]
 
 if build_gui
-    kdp_sources += ['src/gui.cpp']
+    kdp_sources += ['src/gui.cpp', 'src/gui_actions.cpp', 'src/gui_edit.cpp']
     kdp_deps += [wx_dep]
 else
     kdp_sources += ['src/gui_stub.c']

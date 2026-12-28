@@ -12,6 +12,7 @@
 #define VAULT_HINT_MAX 256
 #define VAULT_DEFAULT_PROFILE "default"
 #define VAULT_DEFAULT_LENGTH 12
+#define VAULT_FORMAT_VERSION 2
 
 typedef struct {
     char name[VAULT_PROFILE_NAME_MAX];
@@ -21,6 +22,7 @@ typedef struct {
     unsigned length;
     int include_year;  /* append @YYYY to salt */
     int include_month; /* append @MM, or @YYYYMM if include_year too */
+    int kdf_version;   /* derivation version */
     char hint[VAULT_HINT_MAX]; /* optional master-password reminder (plaintext) */
     unsigned char nonce[12];
     unsigned char tag[16];
@@ -49,6 +51,7 @@ typedef struct {
     unsigned length;
     int include_year;
     int include_month;
+    int kdf_version;
 } profile_settings;
 
 void profile_settings_defaults(profile_settings *s);
