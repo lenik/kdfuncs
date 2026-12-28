@@ -4,6 +4,8 @@ Key derivation utilities. Ships **`kdp`**, a key-derived password manager:
 site passwords from a master key via PBKDF2 or Argon2id, HKDF-Expand, and a
 charset (**base85** by default, or BIP-39 words).
 
+![kdp graphical interface](docs/images/gui.png)
+
 ## Concepts
 
 - **PASSPHRASE** — unlocks the vault (`login` creates/validates; `passphrase` changes it after login).
@@ -133,6 +135,8 @@ Environment variables:
 
 ### TUI
 
+![kdp terminal interface](docs/images/tui.png)
+
 Left pane: user tree with profile children, plus `*new user*` at the end.  
 `Enter` activates a user/profile (no passphrase prompt) and loads that user's salts on the right.  
 Right pane: per-user salts (`a`/`Insert` add, `d`/`Delete` remove, `Enter` copy).  
@@ -153,6 +157,10 @@ Double-click a salt to copy its password. The toolbar toggles password display, 
 The palette button picks a color theme from the installed `vibe-themes-gtk` package, grouped as Persona, Vibe, Festival, and Country. The default is Light Tomboy, which is built in.
 The language button switches the interface language. `F1` lists the keyboard shortcuts.
 GUI preferences are stored in `~/.config/kdp/.gui`.
+
+![Editing a profile in the GUI](docs/images/gui-profile.png)
+
+![GUI list view with the Dark Tomboy theme](docs/images/gui-dark.png)
 
 ### Change unlock passphrase
 

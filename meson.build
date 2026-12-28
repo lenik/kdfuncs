@@ -177,6 +177,11 @@ install_data(
     install_dir: pkgdocdir,
 )
 
+install_subdir(
+    'docs/images',
+    install_dir: pkgdocdir / 'docs',
+)
+
 man_puffs = [
     'kdp',
 ]

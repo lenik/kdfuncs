@@ -1272,7 +1272,7 @@ msgstr "盐"
 
 #: src/tui_draw.c:84
 msgid "show"
-msgstr "显"
+msgstr "显示"
 
 #: src/tui_draw.c:124
 msgid "*new user*"

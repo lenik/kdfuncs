@@ -3,6 +3,8 @@
 密钥派生工具集。提供 **`kdp`**：用主密钥经 PBKDF2 或 Argon2id、HKDF-Expand
 与字符集（默认 **base85**，或 BIP-39 词）派生站点密码。
 
+![kdp 图形界面](docs/images/gui-zh_CN.png)
+
 ## 概念
 
 - **PASSPHRASE（保护口令）** — 解锁保险库（`login` 创建或校验；登录后用 `passphrase` 修改）。
@@ -106,6 +108,8 @@ KDP_PASSPHRASE=unlock kdp ls
 
 ### TUI
 
+![kdp 终端界面](docs/images/tui-zh_CN.png)
+
 左栏：用户树（配置档为子节点），末尾为 `*新用户*` / `*new user*`。  
 `Enter` 激活用户/配置档（不提示口令），并加载该用户的盐列表到右栏。  
 右栏：按用户保存的盐列表（`a`/`Insert` 添加，`d`/`Delete` 删除，`Enter` 复制）。  
@@ -126,6 +130,10 @@ KDP_PASSPHRASE=unlock kdp ls
 调色板按钮可从已安装的 `vibe-themes-gtk` 软件包中选择配色主题，分为 Persona、Vibe、Festival 和 Country 四组。默认主题为内置的 Light Tomboy。
 语言按钮可切换界面语言。`F1` 列出键盘快捷键。
 GUI 偏好保存在 `~/.config/kdp/.gui`。
+
+![在 GUI 中编辑配置档](docs/images/gui-profile-zh_CN.png)
+
+![使用深色 Tomboy 主题的 GUI 列表视图](docs/images/gui-dark-zh_CN.png)
 
 ### 修改解锁口令
 
