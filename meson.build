@@ -61,16 +61,18 @@ if not ncurses_dep.found()
     ncurses_dep = dependency('ncurses', required: true)
 endif
 
-wx_dep = dependency(
-    'wxwidgets',
-    version: '>=3.2',
-    modules: ['std'],
-    required: get_option('gui'),
-)
-build_gui = wx_dep.found()
-if build_gui
-    if not add_languages('cpp', native: false, required: false)
-        build_gui = false
+build_gui = false
+if not get_option('gui').disabled()
+    # Meson needs C++ enabled before it can look up wxWidgets.
+    if add_languages('cpp', native: false, required: get_option('gui'))
+        wx_dep = dependency(
+            'wxwidgets',
+            version: '>=3.2',
+            modules: ['std'],
+            required: get_option('gui'),
+        )
+        build_gui = wx_dep.found()
+    else
         warning('C++ compiler not found; building without wxWidgets GUI')
     endif
 endif
@@ -120,6 +122,7 @@ if build_gui
             'src/gui_actions.cpp',
             'src/gui_edit.cpp',
             'src/gui_locale.cpp',
+            'src/gui_menu.cpp',
             'src/gui_theme.cpp',
             'src/gui_widgets.cpp',
         ],

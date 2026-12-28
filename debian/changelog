@@ -18,6 +18,8 @@ kdfuncs (0.5.0) unstable; urgency=medium
     Tomboy
   * Add a language switcher to the GUI
   * Notice a shorter session expiry promptly in the background watcher
+  * Enable C++ before looking for wxWidgets so packaged builds include
+    the GUI
 
  -- Lenik <kdfuncs@bodz.net>  Mon, 28 Dec 2026 18:53:34 +0800
 

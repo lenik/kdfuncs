@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 19:16+0800\n"
+"POT-Creation-Date: 2026-12-28 19:21+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -585,13 +585,13 @@ msgstr "Neuer Benutzer"
 msgid "PROFILES"
 msgstr "PROFILE"
 
-#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_actions.cpp:533
-#: src/gui_edit.cpp:361 src/gui_edit.cpp:472
+#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_edit.cpp:361
+#: src/gui_edit.cpp:472 src/gui_menu.cpp:29
 msgid "New profile"
 msgstr "Neues Profil"
 
-#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_actions.cpp:544
-#: src/gui_edit.cpp:416 src/gui_edit.cpp:473 src/tui_edit.c:120
+#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_edit.cpp:416
+#: src/gui_edit.cpp:473 src/gui_menu.cpp:40 src/tui_edit.c:120
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
 
@@ -663,19 +663,19 @@ msgstr "Salt-Wert"
 msgid "(generate failed)"
 msgstr "(Erzeugen fehlgeschlagen)"
 
-#: src/gui.cpp:458 src/gui.cpp:459 src/gui_actions.cpp:553 src/gui_edit.cpp:476
+#: src/gui.cpp:458 src/gui.cpp:459 src/gui_edit.cpp:476 src/gui_menu.cpp:49
 msgid "Copy password"
 msgstr "Passwort kopieren"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Hide passwords"
 msgstr "Passwörter ausblenden"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Show passwords"
 msgstr "Passwörter anzeigen"
 
-#: src/gui.cpp:467 src/gui.cpp:468 src/gui_actions.cpp:559 src/gui_edit.cpp:481
+#: src/gui.cpp:467 src/gui.cpp:468 src/gui_edit.cpp:481 src/gui_menu.cpp:55
 msgid "Remove salt"
 msgstr "Salt entfernen"
 
@@ -721,7 +721,7 @@ msgstr "Tresor laden fehlgeschlagen"
 msgid "generate failed"
 msgstr "Erzeugen fehlgeschlagen"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:526
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_menu.cpp:22
 msgid "Unlock"
 msgstr "Entsperren"
 
@@ -751,7 +751,7 @@ msgstr "ungültige Passphrase"
 msgid "failed to save session"
 msgstr "Sitzung speichern fehlgeschlagen"
 
-#: src/gui_actions.cpp:304 src/gui_actions.cpp:529 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_menu.cpp:25 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "aktiv: %s"
@@ -851,34 +851,6 @@ msgstr "neu geladen"
 #: src/gui_actions.cpp:512 src/tui.c:181
 msgid "logged out"
 msgstr "abgemeldet"
-
-#: src/gui_actions.cpp:532
-msgid "Edit hint"
-msgstr "Hinweis bearbeiten"
-
-#: src/gui_actions.cpp:538
-msgid "Remove user"
-msgstr "Benutzer entfernen"
-
-#: src/gui_actions.cpp:546
-msgid "Remove profile"
-msgstr "Profil entfernen"
-
-#: src/gui_actions.cpp:602
-msgid "Dark"
-msgstr "Dunkel"
-
-#: src/gui_actions.cpp:602
-msgid "Light"
-msgstr "Hell"
-
-#: src/gui_actions.cpp:614
-msgid "Install vibe-themes-gtk for more themes"
-msgstr "Für weitere Designs vibe-themes-gtk installieren"
-
-#: src/gui_actions.cpp:629
-msgid "System default"
-msgstr "Systemstandard"
 
 #: src/gui_edit.cpp:41
 msgid "Close"
@@ -1088,29 +1060,57 @@ msgstr "kdp: GUI-Modul konnte nicht geladen werden: %s\n"
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr "kdp: GUI-Unterstützung wurde nicht gebaut (wxWidgets nötig)\n"
 
-#: src/gui_theme.cpp:393
+#: src/gui_menu.cpp:28
+msgid "Edit hint"
+msgstr "Hinweis bearbeiten"
+
+#: src/gui_menu.cpp:34
+msgid "Remove user"
+msgstr "Benutzer entfernen"
+
+#: src/gui_menu.cpp:42
+msgid "Remove profile"
+msgstr "Profil entfernen"
+
+#: src/gui_menu.cpp:98
+msgid "Dark"
+msgstr "Dunkel"
+
+#: src/gui_menu.cpp:98
+msgid "Light"
+msgstr "Hell"
+
+#: src/gui_menu.cpp:110
+msgid "Install vibe-themes-gtk for more themes"
+msgstr "Für weitere Designs vibe-themes-gtk installieren"
+
+#: src/gui_menu.cpp:125
+msgid "System default"
+msgstr "Systemstandard"
+
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Dark %s"
 msgstr "%s (dunkel)"
 
-#: src/gui_theme.cpp:393
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Light %s"
 msgstr "%s (hell)"
 
-#: src/gui_theme.cpp:398
+#: src/gui_theme.cpp:211
 msgid "Persona"
 msgstr "Persönlichkeiten"
 
-#: src/gui_theme.cpp:399
+#: src/gui_theme.cpp:212
 msgid "Vibe"
 msgstr "Stimmung"
 
-#: src/gui_theme.cpp:400
+#: src/gui_theme.cpp:213
 msgid "Festival"
 msgstr "Jahreszeiten"
 
-#: src/gui_theme.cpp:401
+#: src/gui_theme.cpp:214
 msgid "Country"
 msgstr "Länder"
 

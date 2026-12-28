@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 19:16+0800\n"
+"POT-Creation-Date: 2026-12-28 19:21+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -585,13 +585,13 @@ msgstr "新用户"
 msgid "PROFILES"
 msgstr "配置档"
 
-#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_actions.cpp:533
-#: src/gui_edit.cpp:361 src/gui_edit.cpp:472
+#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_edit.cpp:361
+#: src/gui_edit.cpp:472 src/gui_menu.cpp:29
 msgid "New profile"
 msgstr "新配置档"
 
-#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_actions.cpp:544
-#: src/gui_edit.cpp:416 src/gui_edit.cpp:473 src/tui_edit.c:120
+#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_edit.cpp:416
+#: src/gui_edit.cpp:473 src/gui_menu.cpp:40 src/tui_edit.c:120
 msgid "Edit profile"
 msgstr "编辑配置档"
 
@@ -663,19 +663,19 @@ msgstr "盐"
 msgid "(generate failed)"
 msgstr "（生成失败）"
 
-#: src/gui.cpp:458 src/gui.cpp:459 src/gui_actions.cpp:553 src/gui_edit.cpp:476
+#: src/gui.cpp:458 src/gui.cpp:459 src/gui_edit.cpp:476 src/gui_menu.cpp:49
 msgid "Copy password"
 msgstr "复制密码"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Hide passwords"
 msgstr "隐藏密码"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Show passwords"
 msgstr "显示密码"
 
-#: src/gui.cpp:467 src/gui.cpp:468 src/gui_actions.cpp:559 src/gui_edit.cpp:481
+#: src/gui.cpp:467 src/gui.cpp:468 src/gui_edit.cpp:481 src/gui_menu.cpp:55
 msgid "Remove salt"
 msgstr "删除盐"
 
@@ -721,7 +721,7 @@ msgstr "无法加载保险库"
 msgid "generate failed"
 msgstr "生成失败"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:526
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_menu.cpp:22
 msgid "Unlock"
 msgstr "解锁"
 
@@ -751,7 +751,7 @@ msgstr "保护口令无效"
 msgid "failed to save session"
 msgstr "无法保存会话"
 
-#: src/gui_actions.cpp:304 src/gui_actions.cpp:529 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_menu.cpp:25 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "活动：%s"
@@ -851,34 +851,6 @@ msgstr "已重新加载"
 #: src/gui_actions.cpp:512 src/tui.c:181
 msgid "logged out"
 msgstr "已注销"
-
-#: src/gui_actions.cpp:532
-msgid "Edit hint"
-msgstr "编辑提示"
-
-#: src/gui_actions.cpp:538
-msgid "Remove user"
-msgstr "删除用户"
-
-#: src/gui_actions.cpp:546
-msgid "Remove profile"
-msgstr "删除配置档"
-
-#: src/gui_actions.cpp:602
-msgid "Dark"
-msgstr "深色"
-
-#: src/gui_actions.cpp:602
-msgid "Light"
-msgstr "浅色"
-
-#: src/gui_actions.cpp:614
-msgid "Install vibe-themes-gtk for more themes"
-msgstr "安装 vibe-themes-gtk 以获取更多主题"
-
-#: src/gui_actions.cpp:629
-msgid "System default"
-msgstr "跟随系统"
 
 #: src/gui_edit.cpp:41
 msgid "Close"
@@ -1088,29 +1060,57 @@ msgstr "kdp: 无法加载 GUI 模块：%s\n"
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr "kdp: 构建时未启用 GUI 支持（需要 wxWidgets）\n"
 
-#: src/gui_theme.cpp:393
+#: src/gui_menu.cpp:28
+msgid "Edit hint"
+msgstr "编辑提示"
+
+#: src/gui_menu.cpp:34
+msgid "Remove user"
+msgstr "删除用户"
+
+#: src/gui_menu.cpp:42
+msgid "Remove profile"
+msgstr "删除配置档"
+
+#: src/gui_menu.cpp:98
+msgid "Dark"
+msgstr "深色"
+
+#: src/gui_menu.cpp:98
+msgid "Light"
+msgstr "浅色"
+
+#: src/gui_menu.cpp:110
+msgid "Install vibe-themes-gtk for more themes"
+msgstr "安装 vibe-themes-gtk 以获取更多主题"
+
+#: src/gui_menu.cpp:125
+msgid "System default"
+msgstr "跟随系统"
+
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Dark %s"
 msgstr "深色 %s"
 
-#: src/gui_theme.cpp:393
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Light %s"
 msgstr "浅色 %s"
 
-#: src/gui_theme.cpp:398
+#: src/gui_theme.cpp:211
 msgid "Persona"
 msgstr "人格"
 
-#: src/gui_theme.cpp:399
+#: src/gui_theme.cpp:212
 msgid "Vibe"
 msgstr "氛围"
 
-#: src/gui_theme.cpp:400
+#: src/gui_theme.cpp:213
 msgid "Festival"
 msgstr "节令"
 
-#: src/gui_theme.cpp:401
+#: src/gui_theme.cpp:214
 msgid "Country"
 msgstr "国度"
 

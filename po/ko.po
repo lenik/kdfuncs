@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 19:16+0800\n"
+"POT-Creation-Date: 2026-12-28 19:21+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -585,13 +585,13 @@ msgstr "새 사용자"
 msgid "PROFILES"
 msgstr "프로필"
 
-#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_actions.cpp:533
-#: src/gui_edit.cpp:361 src/gui_edit.cpp:472
+#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_edit.cpp:361
+#: src/gui_edit.cpp:472 src/gui_menu.cpp:29
 msgid "New profile"
 msgstr "새 프로필"
 
-#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_actions.cpp:544
-#: src/gui_edit.cpp:416 src/gui_edit.cpp:473 src/tui_edit.c:120
+#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_edit.cpp:416
+#: src/gui_edit.cpp:473 src/gui_menu.cpp:40 src/tui_edit.c:120
 msgid "Edit profile"
 msgstr "프로필 편집"
 
@@ -663,19 +663,19 @@ msgstr "솔트"
 msgid "(generate failed)"
 msgstr "(생성 실패)"
 
-#: src/gui.cpp:458 src/gui.cpp:459 src/gui_actions.cpp:553 src/gui_edit.cpp:476
+#: src/gui.cpp:458 src/gui.cpp:459 src/gui_edit.cpp:476 src/gui_menu.cpp:49
 msgid "Copy password"
 msgstr "비밀번호 복사"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Hide passwords"
 msgstr "비밀번호 숨기기"
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Show passwords"
 msgstr "비밀번호 표시"
 
-#: src/gui.cpp:467 src/gui.cpp:468 src/gui_actions.cpp:559 src/gui_edit.cpp:481
+#: src/gui.cpp:467 src/gui.cpp:468 src/gui_edit.cpp:481 src/gui_menu.cpp:55
 msgid "Remove salt"
 msgstr "솔트 제거"
 
@@ -721,7 +721,7 @@ msgstr "볼트를 불러오지 못함"
 msgid "generate failed"
 msgstr "생성 실패"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:526
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_menu.cpp:22
 msgid "Unlock"
 msgstr "잠금 해제"
 
@@ -751,7 +751,7 @@ msgstr "잘못된 패스프레이즈"
 msgid "failed to save session"
 msgstr "세션을 저장하지 못함"
 
-#: src/gui_actions.cpp:304 src/gui_actions.cpp:529 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_menu.cpp:25 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "활성: %s"
@@ -851,34 +851,6 @@ msgstr "다시 로드됨"
 #: src/gui_actions.cpp:512 src/tui.c:181
 msgid "logged out"
 msgstr "로그아웃됨"
-
-#: src/gui_actions.cpp:532
-msgid "Edit hint"
-msgstr "힌트 편집"
-
-#: src/gui_actions.cpp:538
-msgid "Remove user"
-msgstr "사용자 제거"
-
-#: src/gui_actions.cpp:546
-msgid "Remove profile"
-msgstr "프로필 제거"
-
-#: src/gui_actions.cpp:602
-msgid "Dark"
-msgstr "어두움"
-
-#: src/gui_actions.cpp:602
-msgid "Light"
-msgstr "밝음"
-
-#: src/gui_actions.cpp:614
-msgid "Install vibe-themes-gtk for more themes"
-msgstr "테마를 더 사용하려면 vibe-themes-gtk를 설치하세요"
-
-#: src/gui_actions.cpp:629
-msgid "System default"
-msgstr "시스템 기본값"
 
 #: src/gui_edit.cpp:41
 msgid "Close"
@@ -1088,29 +1060,57 @@ msgstr "kdp: GUI 모듈을 불러올 수 없음: %s\n"
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr "kdp: 빌드 시 GUI가 활성화되지 않음(wxWidgets 필요)\n"
 
-#: src/gui_theme.cpp:393
+#: src/gui_menu.cpp:28
+msgid "Edit hint"
+msgstr "힌트 편집"
+
+#: src/gui_menu.cpp:34
+msgid "Remove user"
+msgstr "사용자 제거"
+
+#: src/gui_menu.cpp:42
+msgid "Remove profile"
+msgstr "프로필 제거"
+
+#: src/gui_menu.cpp:98
+msgid "Dark"
+msgstr "어두움"
+
+#: src/gui_menu.cpp:98
+msgid "Light"
+msgstr "밝음"
+
+#: src/gui_menu.cpp:110
+msgid "Install vibe-themes-gtk for more themes"
+msgstr "테마를 더 사용하려면 vibe-themes-gtk를 설치하세요"
+
+#: src/gui_menu.cpp:125
+msgid "System default"
+msgstr "시스템 기본값"
+
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Dark %s"
 msgstr "어두운 %s"
 
-#: src/gui_theme.cpp:393
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Light %s"
 msgstr "밝은 %s"
 
-#: src/gui_theme.cpp:398
+#: src/gui_theme.cpp:211
 msgid "Persona"
 msgstr "페르소나"
 
-#: src/gui_theme.cpp:399
+#: src/gui_theme.cpp:212
 msgid "Vibe"
 msgstr "분위기"
 
-#: src/gui_theme.cpp:400
+#: src/gui_theme.cpp:213
 msgid "Festival"
 msgstr "계절"
 
-#: src/gui_theme.cpp:401
+#: src/gui_theme.cpp:214
 msgid "Country"
 msgstr "국가"
 

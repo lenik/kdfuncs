@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 19:16+0800\n"
+"POT-Creation-Date: 2026-12-28 19:21+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -577,13 +577,13 @@ msgstr ""
 msgid "PROFILES"
 msgstr ""
 
-#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_actions.cpp:533
-#: src/gui_edit.cpp:361 src/gui_edit.cpp:472
+#: src/gui.cpp:220 src/gui.cpp:407 src/gui.cpp:408 src/gui_edit.cpp:361
+#: src/gui_edit.cpp:472 src/gui_menu.cpp:29
 msgid "New profile"
 msgstr ""
 
-#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_actions.cpp:544
-#: src/gui_edit.cpp:416 src/gui_edit.cpp:473 src/tui_edit.c:120
+#: src/gui.cpp:257 src/gui.cpp:397 src/gui.cpp:399 src/gui_edit.cpp:416
+#: src/gui_edit.cpp:473 src/gui_menu.cpp:40 src/tui_edit.c:120
 msgid "Edit profile"
 msgstr ""
 
@@ -655,19 +655,19 @@ msgstr ""
 msgid "(generate failed)"
 msgstr ""
 
-#: src/gui.cpp:458 src/gui.cpp:459 src/gui_actions.cpp:553 src/gui_edit.cpp:476
+#: src/gui.cpp:458 src/gui.cpp:459 src/gui_edit.cpp:476 src/gui_menu.cpp:49
 msgid "Copy password"
 msgstr ""
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Hide passwords"
 msgstr ""
 
-#: src/gui.cpp:465 src/gui_actions.cpp:556
+#: src/gui.cpp:465 src/gui_menu.cpp:52
 msgid "Show passwords"
 msgstr ""
 
-#: src/gui.cpp:467 src/gui.cpp:468 src/gui_actions.cpp:559 src/gui_edit.cpp:481
+#: src/gui.cpp:467 src/gui.cpp:468 src/gui_edit.cpp:481 src/gui_menu.cpp:55
 msgid "Remove salt"
 msgstr ""
 
@@ -713,7 +713,7 @@ msgstr ""
 msgid "generate failed"
 msgstr ""
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:526
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_menu.cpp:22
 msgid "Unlock"
 msgstr ""
 
@@ -743,7 +743,7 @@ msgstr ""
 msgid "failed to save session"
 msgstr ""
 
-#: src/gui_actions.cpp:304 src/gui_actions.cpp:529 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_menu.cpp:25 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr ""
@@ -842,34 +842,6 @@ msgstr ""
 
 #: src/gui_actions.cpp:512 src/tui.c:181
 msgid "logged out"
-msgstr ""
-
-#: src/gui_actions.cpp:532
-msgid "Edit hint"
-msgstr ""
-
-#: src/gui_actions.cpp:538
-msgid "Remove user"
-msgstr ""
-
-#: src/gui_actions.cpp:546
-msgid "Remove profile"
-msgstr ""
-
-#: src/gui_actions.cpp:602
-msgid "Dark"
-msgstr ""
-
-#: src/gui_actions.cpp:602
-msgid "Light"
-msgstr ""
-
-#: src/gui_actions.cpp:614
-msgid "Install vibe-themes-gtk for more themes"
-msgstr ""
-
-#: src/gui_actions.cpp:629
-msgid "System default"
 msgstr ""
 
 #: src/gui_edit.cpp:41
@@ -1080,29 +1052,57 @@ msgstr ""
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr ""
 
-#: src/gui_theme.cpp:393
+#: src/gui_menu.cpp:28
+msgid "Edit hint"
+msgstr ""
+
+#: src/gui_menu.cpp:34
+msgid "Remove user"
+msgstr ""
+
+#: src/gui_menu.cpp:42
+msgid "Remove profile"
+msgstr ""
+
+#: src/gui_menu.cpp:98
+msgid "Dark"
+msgstr ""
+
+#: src/gui_menu.cpp:98
+msgid "Light"
+msgstr ""
+
+#: src/gui_menu.cpp:110
+msgid "Install vibe-themes-gtk for more themes"
+msgstr ""
+
+#: src/gui_menu.cpp:125
+msgid "System default"
+msgstr ""
+
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Dark %s"
 msgstr ""
 
-#: src/gui_theme.cpp:393
+#: src/gui_theme.cpp:206
 #, c-format
 msgid "Light %s"
 msgstr ""
 
-#: src/gui_theme.cpp:398
+#: src/gui_theme.cpp:211
 msgid "Persona"
 msgstr ""
 
-#: src/gui_theme.cpp:399
+#: src/gui_theme.cpp:212
 msgid "Vibe"
 msgstr ""
 
-#: src/gui_theme.cpp:400
+#: src/gui_theme.cpp:213
 msgid "Festival"
 msgstr ""
 
-#: src/gui_theme.cpp:401
+#: src/gui_theme.cpp:214
 msgid "Country"
 msgstr ""
 
