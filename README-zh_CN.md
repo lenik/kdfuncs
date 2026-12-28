@@ -117,6 +117,15 @@ KDP_PASSPHRASE=unlock kdp ls
 `--color=auto`（默认）在终端支持时启用 CSI 高亮。  
 `Tab` 切换栏；`?` 帮助；`q` 退出。
 
+### GUI
+
+`kdp -g` 打开图形界面（需要 wxWidgets 3.2 或更高版本）。
+侧栏列出用户以及所选用户的配置档；右键单击条目可编辑或删除。
+在搜索框中输入可筛选盐，或输入新的盐并按 `Enter` 添加。
+双击盐即可复制其密码。工具栏可切换密码显示、回溯、缩放以及网格或列表视图。
+通过调色板按钮选择主题。`F1` 列出键盘快捷键。
+GUI 偏好保存在 `~/.config/kdp/.gui`。
+
 ### 修改解锁口令
 
 ```bash
@@ -202,3 +211,5 @@ meson setup /build && ninja -C /build && meson test -C /build
 ## 许可证
 
 Copyright (C) 2026 Lenik <kdfuncs@bodz.net> — **AGPL-3.0-or-later**。
+
+GUI 图标来自 [Tabler Icons](https://github.com/tabler/tabler-icons)，Copyright (c) 2020-2026 Paweł Kuna，MIT 许可证。

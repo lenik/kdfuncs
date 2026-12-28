@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:53+0800\n"
+"POT-Creation-Date: 2026-12-28 19:01+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Hint: %s\n"
 msgstr "提示：%s\n"
 
-#: src/auth.c:148 src/gui.cpp:263
+#: src/auth.c:148 src/gui_actions.cpp:239 src/gui_actions.cpp:272
 #, c-format
 msgid "Passphrase for %s:"
 msgstr "保护口令（%s）:"
@@ -304,8 +304,8 @@ msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "TUI 模式（无 SALT/COMMAND 时默认）\n"
 
 #: src/cli_help.c:234
-msgid "wxWidgets GUI (same behavior as TUI)\n"
-msgstr "wxWidgets GUI（与 TUI 行为相同）\n"
+msgid "wxWidgets GUI\n"
+msgstr "wxWidgets 图形界面\n"
 
 #: src/cli_help.c:236
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
@@ -369,9 +369,8 @@ msgstr "kdp: 无法加载 %s 的保险库\n"
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: 无法保存保险库\n"
 
-#: src/cli_help.c:344 src/gui_actions.cpp:12 src/gui_edit.cpp:27
-#: src/tui_actions.c:283 src/tui_actions.c:367 src/tui_edit.c:67
-#: src/tui_edit.c:299
+#: src/cli_help.c:344 src/tui_actions.c:283 src/tui_actions.c:367
+#: src/tui_edit.c:67 src/tui_edit.c:299
 msgid "Hint (optional):"
 msgstr "提示（可选）："
 
@@ -391,6 +390,7 @@ msgid "kdp: invalid length\n"
 msgstr "kdp: 无效长度\n"
 
 #: src/cli_profile.c:130
+#, c-format
 msgid "kdp: invalid derivation version: %s\n"
 msgstr "kdp: 无效的派生版本：%s\n"
 
@@ -404,8 +404,7 @@ msgstr "kdp: 需要 USER\n"
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/cli_profile.c:218 src/gui_actions.cpp:106 src/tui_actions.c:340
-#: src/tui_edit.c:293
+#: src/cli_profile.c:218 src/tui_actions.c:340 src/tui_edit.c:293
 msgid "Master key password:"
 msgstr "主密钥密码:"
 
@@ -549,351 +548,506 @@ msgstr "kdp: 无法复制到剪贴板\n"
 msgid "kdp: failed to copy to primary selection\n"
 msgstr "kdp: 无法复制到主键选择区\n"
 
-#: src/gui.cpp:50
-msgid "&New user"
-msgstr "新用户(&N)"
+#: src/gui.cpp:160
+msgid "Theme"
+msgstr "主题"
 
-#: src/gui.cpp:51
-msgid "&Log out"
-msgstr "注销(&L)"
+#: src/gui.cpp:162 src/gui_edit.cpp:464
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
 
-#: src/gui.cpp:52
-msgid "&Reload"
-msgstr "重新加载(&R)"
+#: src/gui.cpp:164
+msgid "About"
+msgstr "关于"
 
-#: src/gui.cpp:54
-msgid "&Quit"
-msgstr "退出(&Q)"
+#: src/gui.cpp:166 src/gui_edit.cpp:479
+msgid "Log out"
+msgstr "注销"
 
-#: src/gui.cpp:55
-msgid "&File"
-msgstr "文件(&F)"
+#: src/gui.cpp:168 src/gui_edit.cpp:480
+msgid "Exit"
+msgstr "退出"
 
-#: src/gui.cpp:58
-msgid "&Add"
-msgstr "添加(&A)"
+#: src/gui.cpp:202
+msgid "USERS"
+msgstr "用户"
 
-#: src/gui.cpp:59
-msgid "Add &salt"
-msgstr "添加盐(&S)"
+#: src/gui.cpp:202 src/gui.cpp:397 src/gui.cpp:398 src/gui_edit.cpp:131
+#: src/gui_edit.cpp:467
+msgid "New user"
+msgstr "新用户"
 
-#: src/gui.cpp:60
-msgid "&Remove"
-msgstr "删除(&R)"
+#: src/gui.cpp:215
+msgid "PROFILES"
+msgstr "配置档"
 
-#: src/gui.cpp:61
-msgid "&Edit profile"
-msgstr "编辑配置档(&E)"
+#: src/gui.cpp:215 src/gui.cpp:402 src/gui.cpp:403 src/gui_actions.cpp:534
+#: src/gui_edit.cpp:357 src/gui_edit.cpp:468
+msgid "New profile"
+msgstr "新配置档"
 
-#: src/gui.cpp:63
-msgid "&Generate"
-msgstr "生成(&G)"
+#: src/gui.cpp:252 src/gui.cpp:392 src/gui.cpp:394 src/gui_actions.cpp:545
+#: src/gui_edit.cpp:412 src/gui_edit.cpp:469 src/tui_edit.c:120
+msgid "Edit profile"
+msgstr "编辑配置档"
 
-#: src/gui.cpp:64
-msgid "Toggle &password display"
-msgstr "切换密码显示(&P)"
+#: src/gui.cpp:253 src/gui.cpp:459 src/gui_edit.cpp:473
+msgid "Show or hide passwords"
+msgstr "显示或隐藏密码"
 
-#: src/gui.cpp:65
-msgid "&Lookback..."
-msgstr "回溯(&L)..."
+#: src/gui.cpp:254 src/gui_edit.cpp:447 src/gui_edit.cpp:474
+msgid "Lookback"
+msgstr "回溯"
 
-#: src/gui.cpp:66
-msgid "&Edit"
-msgstr "编辑(&E)"
+#: src/gui.cpp:255
+msgid "Zoom out"
+msgstr "缩小"
 
-#: src/gui.cpp:75
+#: src/gui.cpp:256
+msgid "Zoom in"
+msgstr "放大"
+
+#: src/gui.cpp:257
+msgid "Grid view"
+msgstr "网格视图"
+
+#: src/gui.cpp:262
+msgid "List view"
+msgstr "列表视图"
+
+#: src/gui.cpp:267 src/gui_edit.cpp:478
+msgid "Reload"
+msgstr "重新加载"
+
+#: src/gui.cpp:275
+msgid "Search or type a new salt and press Enter"
+msgstr "搜索，或输入新的盐并按 Enter"
+
+#: src/gui.cpp:281
+msgid "Add salt"
+msgstr "添加盐"
+
+#: src/gui.cpp:282
+msgid "Add"
+msgstr "添加"
+
+#: src/gui.cpp:315
+msgid "Double-click a salt to copy its password"
+msgstr "双击盐以复制其密码"
+
+#: src/gui.cpp:341
+msgid "No profile selected"
+msgstr "未选择配置档"
+
+#: src/gui.cpp:343
+msgid "Welcome to kdp"
+msgstr "欢迎使用 kdp"
+
+#: src/gui.cpp:344
+msgid "Create a user to get started"
+msgstr "创建一个用户以开始使用"
+
+#: src/gui.cpp:377
+msgid "Profile"
+msgstr "配置档"
+
+#: src/gui.cpp:418
 msgid "Salt"
 msgstr "盐"
 
-#: src/gui.cpp:76
-msgid "Password"
-msgstr "密码"
-
-#: src/gui.cpp:102
-msgid "Enter activates user/profile; Insert adds; Delete removes"
-msgstr "Enter 激活用户/配置档；Insert 添加；Delete 删除"
-
-#: src/gui.cpp:188 src/tui_draw.c:124
-msgid "*new user*"
-msgstr "*新用户*"
-
-#: src/gui.cpp:225 src/tui_draw.c:224
+#: src/gui.cpp:444 src/gui_widgets.cpp:321 src/tui_draw.c:224
 msgid "(generate failed)"
 msgstr "（生成失败）"
 
-#: src/gui.cpp:260 src/gui.cpp:350 src/gui_actions.cpp:62
-#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:186
-#: src/gui_actions.cpp:270 src/gui_edit.cpp:24 src/gui_edit.cpp:52
-#: src/gui_edit.cpp:165 src/tui_actions.c:180 src/tui_actions.c:268
+#: src/gui.cpp:453 src/gui.cpp:454 src/gui_actions.cpp:554 src/gui_edit.cpp:472
+msgid "Copy password"
+msgstr "复制密码"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Hide passwords"
+msgstr "隐藏密码"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Show passwords"
+msgstr "显示密码"
+
+#: src/gui.cpp:462 src/gui.cpp:463 src/gui_actions.cpp:560 src/gui_edit.cpp:477
+msgid "Remove salt"
+msgstr "删除盐"
+
+#: src/gui_actions.cpp:169
+msgid "No users yet"
+msgstr "暂无用户"
+
+#: src/gui_actions.cpp:169
+msgid "Press Ctrl+N to create your first user"
+msgstr "按 Ctrl+N 创建第一个用户"
+
+#: src/gui_actions.cpp:171
+msgid "No matching salt"
+msgstr "没有匹配的盐"
+
+#: src/gui_actions.cpp:171
+msgid "Press Enter to add this salt"
+msgstr "按 Enter 添加此盐"
+
+#: src/gui_actions.cpp:173
+msgid "No salts yet"
+msgstr "暂无盐"
+
+#: src/gui_actions.cpp:174
+msgid "Type a site or service name above and press Enter"
+msgstr "在上方输入网站或服务名称并按 Enter"
+
+#: src/gui_actions.cpp:177
+msgid "%d salts"
+msgstr "%d 个盐"
+
+#: src/gui_actions.cpp:205 src/gui_actions.cpp:236 src/gui_actions.cpp:310
+#: src/gui_actions.cpp:335 src/gui_actions.cpp:378 src/gui_edit.cpp:155
+#: src/gui_edit.cpp:196 src/gui_edit.cpp:363 src/gui_edit.cpp:398
+#: src/gui_edit.cpp:418 src/tui_actions.c:180 src/tui_actions.c:268
 #: src/tui_actions.c:347 src/tui_actions.c:414 src/tui_actions.c:439
 #: src/tui_actions.c:542 src/tui_edit.c:73 src/tui_edit.c:95 src/tui_edit.c:200
 msgid "failed to load vault"
 msgstr "无法加载保险库"
 
-#: src/gui.cpp:266 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
-msgid "hint"
-msgstr "提示"
+#: src/gui_actions.cpp:218 src/tui_actions.c:551
+msgid "generate failed"
+msgstr "生成失败"
 
-#: src/gui.cpp:272 src/gui_actions.cpp:22 src/gui_actions.cpp:27
-#: src/gui_actions.cpp:43 src/gui_actions.cpp:52 src/gui_actions.cpp:101
-#: src/gui_actions.cpp:226 src/tui_actions.c:220 src/tui_actions.c:235
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:527
+msgid "Unlock"
+msgstr "解锁"
+
+#: src/gui_actions.cpp:244 src/gui_edit.cpp:123 src/gui_edit.cpp:141
+#: src/gui_edit.cpp:296 src/tui_actions.c:220 src/tui_actions.c:235
 #: src/tui_actions.c:248 src/tui_edit.c:68
 msgid "cancelled"
 msgstr "已取消"
 
-#: src/gui.cpp:277 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
+#: src/gui_actions.cpp:249 src/util.c:80
 msgid "Confirm:"
 msgstr "确认："
 
-#: src/gui.cpp:280 src/gui_actions.cpp:31 src/gui_edit.cpp:150
+#: src/gui_actions.cpp:254 src/gui_edit.cpp:150 src/gui_edit.cpp:328
 msgid "entries do not match"
 msgstr "两次输入不一致"
 
-#: src/gui.cpp:287 src/tui_actions.c:130
-msgid "invalid passphrase"
-msgstr "保护口令无效"
-
-#: src/gui.cpp:293
+#: src/gui_actions.cpp:260
 msgid "failed to create vault passphrase"
 msgstr "无法创建保险库口令"
 
-#: src/gui.cpp:303 src/tui_actions.c:299
+#: src/gui_actions.cpp:270 src/gui_actions.cpp:271 src/tui_actions.c:130
+msgid "invalid passphrase"
+msgstr "保护口令无效"
+
+#: src/gui_actions.cpp:281 src/tui_actions.c:299
 msgid "failed to save session"
 msgstr "无法保存会话"
 
-#: src/gui.cpp:337 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_actions.cpp:530 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "活动：%s"
 
-#: src/gui.cpp:339 src/gui.cpp:368 src/tui_actions.c:166 src/tui_actions.c:199
-#, c-format
-msgid "active: %s - %s"
-msgstr "当前：%s - %s"
-
-#: src/gui.cpp:355 src/gui_edit.cpp:58 src/tui_actions.c:185
+#: src/gui_actions.cpp:315 src/gui_edit.cpp:404 src/tui_actions.c:185
 #: src/tui_actions.c:419 src/tui_edit.c:101
 msgid "profile not found"
 msgstr "找不到配置档"
 
-#: src/gui.cpp:361 src/gui_actions.cpp:131 src/gui_actions.cpp:172
-#: src/gui_edit.cpp:32 src/gui_edit.cpp:179 src/tui_actions.c:191
+#: src/gui_actions.cpp:322 src/gui_actions.cpp:385 src/gui_edit.cpp:207
+#: src/gui_edit.cpp:378 src/gui_edit.cpp:433 src/tui_actions.c:191
 #: src/tui_actions.c:372 src/tui_actions.c:424 src/tui_edit.c:80
 #: src/tui_edit.c:212
 msgid "failed to save vault"
 msgstr "无法保存保险库"
 
-#: src/gui.cpp:429 src/tui.c:116
-msgid "reloaded"
-msgstr "已重新加载"
-
-#: src/gui.cpp:435 src/tui.c:195
-msgid "password display on"
-msgstr "密码显示已开启"
-
-#: src/gui.cpp:436 src/tui.c:195
-msgid "password display off"
-msgstr "密码显示已关闭"
-
-#: src/gui.cpp:448
-msgid "Number of results for year/month profiles"
-msgstr "年/月配置档的结果数量"
-
-#: src/gui.cpp:449
-msgid "Lookback"
-msgstr "回溯"
-
-#: src/gui.cpp:455 src/tui.c:206
+#: src/gui_actions.cpp:329 src/tui_actions.c:166 src/tui_actions.c:199
 #, c-format
-msgid "lookback N=%d"
-msgstr "回溯 N=%d"
+msgid "active: %s - %s"
+msgstr "当前：%s - %s"
 
-#: src/gui.cpp:463 src/tui.c:181
-msgid "logged out"
-msgstr "已注销"
-
-#: src/gui_actions.cpp:40 src/tui_actions.c:230
-#, c-format
-msgid "Remove %s?"
-msgstr "删除 %s？"
-
-#: src/gui_actions.cpp:50 src/tui_actions.c:256
-msgid "New user:"
-msgstr "新用户："
-
-#: src/gui_actions.cpp:57 src/tui_actions.c:261
-msgid "invalid user name"
-msgstr "无效的用户名"
-
-#: src/gui_actions.cpp:67 src/tui_actions.c:273
-msgid "user already exists"
-msgstr "用户已存在"
-
-#: src/gui_actions.cpp:71 src/tui_actions.c:278
-msgid "Passphrase:"
-msgstr "保护口令:"
-
-#: src/gui_actions.cpp:78 src/tui_actions.c:287
-msgid "failed to create user"
-msgstr "无法创建用户"
-
-#: src/gui_actions.cpp:91 src/tui_actions.c:313
-msgid "user created"
-msgstr "已创建用户"
-
-#: src/gui_actions.cpp:99 src/tui_actions.c:335
-msgid "Profile name:"
-msgstr "配置档名称："
-
-#: src/gui_actions.cpp:117 src/tui_actions.c:353
-msgid "profile already exists"
-msgstr "配置档已存在"
-
-#: src/gui_actions.cpp:124 src/tui_actions.c:362
-msgid "failed to add profile"
-msgstr "无法添加配置档"
-
-#: src/gui_actions.cpp:139 src/tui_actions.c:388
-msgid "profile added"
-msgstr "已添加配置档"
-
-#: src/gui_actions.cpp:149 src/tui_actions.c:394
-msgid "nothing to remove"
-msgstr "没有可删除的项"
-
-#: src/gui_actions.cpp:153 src/tui_actions.c:399
-msgid "cannot remove"
-msgstr "无法删除"
-
-#: src/gui_actions.cpp:181 src/tui_actions.c:432
-msgid "profile removed"
-msgstr "已删除配置档"
-
-#: src/gui_actions.cpp:191 src/tui_actions.c:444
+#: src/gui_actions.cpp:342 src/tui_actions.c:444
 msgid "remove profiles first"
 msgstr "请先删除配置档"
 
-#: src/gui_actions.cpp:200 src/tui_actions.c:454
+#: src/gui_actions.cpp:353 src/tui_actions.c:454
 msgid "failed to remove user"
 msgstr "无法删除用户"
 
-#: src/gui_actions.cpp:216 src/tui_actions.c:470
+#: src/gui_actions.cpp:364 src/tui_actions.c:470
 msgid "user removed"
 msgstr "已删除用户"
 
-#: src/gui_actions.cpp:221 src/tui_actions.c:319 src/tui_actions.c:476
+#: src/gui_actions.cpp:389 src/tui_actions.c:432
+msgid "profile removed"
+msgstr "已删除配置档"
+
+#: src/gui_actions.cpp:394 src/gui_edit.cpp:346 src/tui_actions.c:319
+#: src/tui_actions.c:476
 msgid "select a user first"
 msgstr "请先选择用户"
 
-#: src/gui_actions.cpp:224 src/tui_actions.c:480
-msgid "Salt:"
-msgstr "盐:"
+#: src/gui_actions.cpp:405
+msgid "invalid salt"
+msgstr "无效的盐"
 
-#: src/gui_actions.cpp:236 src/tui_actions.c:499
+#: src/gui_actions.cpp:411
+msgid "too many salts"
+msgstr "盐的数量过多"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:490
+msgid "salt already listed"
+msgstr "盐已在列表中"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:499
 msgid "salt added"
 msgstr "已添加盐"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:257 src/tui_actions.c:505
+#: src/gui_actions.cpp:426 src/gui_actions.cpp:446 src/tui_actions.c:505
 #: src/tui_actions.c:527
 msgid "no salt selected"
 msgstr "未选择盐"
 
-#: src/gui_actions.cpp:246 src/tui_actions.c:509
+#: src/gui_actions.cpp:431 src/tui_actions.c:509
 msgid "failed to remove salt"
 msgstr "无法删除盐"
 
-#: src/gui_actions.cpp:251 src/tui_actions.c:521
+#: src/gui_actions.cpp:441 src/tui_actions.c:521
 msgid "salt removed"
 msgstr "已删除盐"
 
-#: src/gui_actions.cpp:261 src/tui_actions.c:531
+#: src/gui_actions.cpp:450 src/tui_actions.c:531
 msgid "select a profile first"
 msgstr "请先选择配置档"
 
-#: src/gui_actions.cpp:278 src/tui_actions.c:551
-msgid "generate failed"
-msgstr "生成失败"
+#: src/gui_actions.cpp:463 src/gui_actions.cpp:465
+#, c-format
+msgid "Copied password for %s"
+msgstr "已复制 %s 的密码"
 
-#: src/gui_actions.cpp:292 src/gui_actions.cpp:294 src/tui_actions.c:569
-msgid "copied to clipboard"
-msgstr "已复制到剪贴板"
-
-#: src/gui_actions.cpp:296 src/tui_actions.c:564
+#: src/gui_actions.cpp:467 src/tui_actions.c:564
 msgid "clipboard copy failed"
 msgstr "复制到剪贴板失败"
 
-#: src/gui_edit.cpp:31 src/tui_edit.c:80
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display on"
+msgstr "密码显示已开启"
+
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display off"
+msgstr "密码显示已关闭"
+
+#: src/gui_actions.cpp:503 src/tui.c:116
+msgid "reloaded"
+msgstr "已重新加载"
+
+#: src/gui_actions.cpp:512 src/tui.c:181
+msgid "logged out"
+msgstr "已注销"
+
+#: src/gui_actions.cpp:533
+msgid "Edit hint"
+msgstr "编辑提示"
+
+#: src/gui_actions.cpp:539
+msgid "Remove user"
+msgstr "删除用户"
+
+#: src/gui_actions.cpp:547
+msgid "Remove profile"
+msgstr "删除配置档"
+
+#: src/gui_edit.cpp:95
+msgid "Hint"
+msgstr "提示"
+
+#: src/gui_edit.cpp:97 src/gui_edit.cpp:452
+msgid "OK"
+msgstr "确定"
+
+#: src/gui_edit.cpp:109 src/tui_actions.c:230
+#, c-format
+msgid "Remove %s?"
+msgstr "删除 %s？"
+
+#: src/gui_edit.cpp:111 src/gui_edit.cpp:116
+msgid "Remove"
+msgstr "删除"
+
+#: src/gui_edit.cpp:133
+msgid "User name"
+msgstr "用户名"
+
+#: src/gui_edit.cpp:134
+msgid "Passphrase"
+msgstr "保护口令"
+
+#: src/gui_edit.cpp:135 src/gui_edit.cpp:278
+msgid "Confirm"
+msgstr "确认"
+
+#: src/gui_edit.cpp:136 src/gui_edit.cpp:201 src/gui_edit.cpp:288
+msgid "Hint (optional)"
+msgstr "提示（可选）"
+
+#: src/gui_edit.cpp:137 src/gui_edit.cpp:289
+msgid "Create"
+msgstr "创建"
+
+#: src/gui_edit.cpp:146 src/tui_actions.c:261
+msgid "invalid user name"
+msgstr "无效的用户名"
+
+#: src/gui_edit.cpp:160 src/tui_actions.c:273
+msgid "user already exists"
+msgstr "用户已存在"
+
+#: src/gui_edit.cpp:169 src/tui_actions.c:287
+msgid "failed to create user"
+msgstr "无法创建用户"
+
+#: src/gui_edit.cpp:184 src/tui_actions.c:313
+msgid "user created"
+msgstr "已创建用户"
+
+#: src/gui_edit.cpp:202 src/gui_edit.cpp:289
+msgid "Save"
+msgstr "保存"
+
+#: src/gui_edit.cpp:207 src/tui_edit.c:80
 msgid "user saved"
 msgstr "用户已保存"
 
-#: src/gui_edit.cpp:34 src/gui_edit.cpp:135 src/tui_edit.c:188
+#: src/gui_edit.cpp:209 src/gui_edit.cpp:296 src/tui_edit.c:188
 msgid "edit cancelled"
 msgstr "已取消编辑"
 
-#: src/gui_edit.cpp:43 src/tui_edit.c:84
-msgid "select a profile to edit"
-msgstr "请选择要编辑的配置档"
+#: src/gui_edit.cpp:227
+msgid "Profile name"
+msgstr "配置档名称"
 
-#: src/gui_edit.cpp:67 src/gui_edit.cpp:151 src/gui_edit.cpp:159
-#: src/tui_edit.c:120
-msgid "Edit profile"
-msgstr "编辑配置档"
-
-#: src/gui_edit.cpp:84 src/tui_edit.c:127
-msgid "charset"
+#: src/gui_edit.cpp:236
+msgid "Charset"
 msgstr "字符集"
 
-#: src/gui_edit.cpp:89 src/tui_edit.c:128
-msgid "type"
-msgstr "类型"
+#: src/gui_edit.cpp:241
+msgid "KDF"
+msgstr "密钥派生函数"
 
-#: src/gui_edit.cpp:92 src/tui_edit.c:129
-msgid "length"
+#: src/gui_edit.cpp:244
+msgid "Length"
 msgstr "长度"
 
-#: src/gui_edit.cpp:101 src/tui_edit.c:130
-msgid "year (@YYYY)"
+#: src/gui_edit.cpp:252
+msgid "Year (@YYYY)"
 msgstr "年 (@YYYY)"
 
-#: src/gui_edit.cpp:102 src/tui_edit.c:131
-msgid "month (@MM)"
+#: src/gui_edit.cpp:253
+msgid "Month (@MM)"
 msgstr "月 (@MM)"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:132
-msgid "strategy -A/--alnum"
-msgstr "策略 -A/--alnum"
+#: src/gui_edit.cpp:256
+msgid "Date tag"
+msgstr "日期标记"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:133
-msgid "strategy -a/--alpha"
-msgstr "策略 -a/--alpha"
+#: src/gui_edit.cpp:260
+msgid "Uppercase and digit"
+msgstr "大写字母和数字"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:134
-msgid "strategy -u/--uppercase"
-msgstr "策略 -u/--uppercase"
+#: src/gui_edit.cpp:260
+msgid "Letter"
+msgstr "字母"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:135
-msgid "strategy -n/--number"
-msgstr "策略 -n/--number"
+#: src/gui_edit.cpp:260
+msgid "Uppercase"
+msgstr "大写字母"
 
-#: src/gui_edit.cpp:106 src/tui_edit.c:136
-msgid "strategy -p/--punct"
-msgstr "策略 -p/--punct"
+#: src/gui_edit.cpp:260
+msgid "Digit"
+msgstr "数字"
 
-#: src/gui_edit.cpp:111
+#: src/gui_edit.cpp:261
+msgid "Punctuation"
+msgstr "标点符号"
+
+#: src/gui_edit.cpp:268
+msgid "Must contain"
+msgstr "必须包含"
+
+#: src/gui_edit.cpp:273
 msgid "Change master password"
 msgstr "更改主密码"
 
-#: src/gui_edit.cpp:115 src/tui_edit.c:137
-msgid "master password"
+#: src/gui_edit.cpp:277
+msgid "Master password"
 msgstr "主密码"
 
-#: src/gui_edit.cpp:172 src/tui_edit.c:206
+#: src/gui_edit.cpp:303
+msgid "invalid profile name"
+msgstr "无效的配置档名称"
+
+#: src/gui_edit.cpp:310 src/tui_actions.c:353
+msgid "profile already exists"
+msgstr "配置档已存在"
+
+#: src/gui_edit.cpp:370 src/tui_actions.c:362
+msgid "failed to add profile"
+msgstr "无法添加配置档"
+
+#: src/gui_edit.cpp:383 src/tui_actions.c:388
+msgid "profile added"
+msgstr "已添加配置档"
+
+#: src/gui_edit.cpp:389 src/tui_edit.c:84
+msgid "select a profile to edit"
+msgstr "请选择要编辑的配置档"
+
+#: src/gui_edit.cpp:426 src/tui_edit.c:206
 msgid "failed to update profile"
 msgstr "无法更新配置档"
 
-#: src/gui_edit.cpp:184 src/tui_edit.c:218
+#: src/gui_edit.cpp:437 src/tui_edit.c:218
 msgid "profile saved"
 msgstr "配置档已保存"
+
+#: src/gui_edit.cpp:443
+msgid "Lookback needs a profile with a year or month tag"
+msgstr "回溯需要带有年或月标记的配置档"
+
+#: src/gui_edit.cpp:448
+msgid "Number of results for year/month profiles"
+msgstr "年/月配置档的结果数量"
+
+#: src/gui_edit.cpp:459 src/tui.c:206
+#, c-format
+msgid "lookback N=%d"
+msgstr "回溯 N=%d"
+
+#: src/gui_edit.cpp:470
+msgid "Search or add a salt"
+msgstr "搜索或添加盐"
+
+#: src/gui_edit.cpp:471
+msgid "Add salt / copy password"
+msgstr "添加盐 / 复制密码"
+
+#: src/gui_edit.cpp:475
+msgid "Toggle grid and list"
+msgstr "切换网格和列表"
+
+#: src/gui_edit.cpp:476
+msgid "Zoom"
+msgstr "缩放"
+
+#: src/gui_edit.cpp:497
+msgid "Key-derived password manager"
+msgstr "密钥派生密码管理器"
+
+#: src/gui_edit.cpp:501
+msgid "Icons: Tabler Icons (MIT)"
+msgstr "图标：Tabler Icons（MIT）"
 
 #: src/gui_load.c:40 src/gui_load.c:45
 #, c-format
@@ -953,13 +1107,37 @@ msgstr "已登录"
 msgid "no selection"
 msgstr "未选择"
 
+#: src/tui_actions.c:256
+msgid "New user:"
+msgstr "新用户："
+
+#: src/tui_actions.c:278
+msgid "Passphrase:"
+msgstr "保护口令:"
+
+#: src/tui_actions.c:335
+msgid "Profile name:"
+msgstr "配置档名称："
+
+#: src/tui_actions.c:394
+msgid "nothing to remove"
+msgstr "没有可删除的项"
+
+#: src/tui_actions.c:399
+msgid "cannot remove"
+msgstr "无法删除"
+
+#: src/tui_actions.c:480
+msgid "Salt:"
+msgstr "盐:"
+
 #: src/tui_actions.c:484
 msgid "salt list full"
 msgstr "盐列表已满"
 
-#: src/tui_actions.c:490
-msgid "salt already listed"
-msgstr "盐已在列表中"
+#: src/tui_actions.c:569
+msgid "copied to clipboard"
+msgstr "已复制到剪贴板"
 
 #: src/tui_draw.c:15
 msgid "kdp TUI help"
@@ -1041,6 +1219,14 @@ msgstr "盐"
 msgid "show"
 msgstr "显"
 
+#: src/tui_draw.c:124
+msgid "*new user*"
+msgstr "*新用户*"
+
+#: src/tui_draw.c:252 src/tui_edit.c:138
+msgid "hint"
+msgstr "提示"
+
 #: src/tui_draw.c:256
 msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
 msgstr "Tab: 切换栏  Enter: 激活/复制  a/Ins: 添加  d/Del: 删除  e: 编辑  ?: 帮助"
@@ -1048,6 +1234,50 @@ msgstr "Tab: 切换栏  Enter: 激活/复制  a/Ins: 添加  d/Del: 删除  e: �
 #: src/tui_edit.c:57
 msgid "no profile selected"
 msgstr "未选择配置档"
+
+#: src/tui_edit.c:127
+msgid "charset"
+msgstr "字符集"
+
+#: src/tui_edit.c:128
+msgid "type"
+msgstr "类型"
+
+#: src/tui_edit.c:129
+msgid "length"
+msgstr "长度"
+
+#: src/tui_edit.c:130
+msgid "year (@YYYY)"
+msgstr "年 (@YYYY)"
+
+#: src/tui_edit.c:131
+msgid "month (@MM)"
+msgstr "月 (@MM)"
+
+#: src/tui_edit.c:132
+msgid "strategy -A/--alnum"
+msgstr "策略 -A/--alnum"
+
+#: src/tui_edit.c:133
+msgid "strategy -a/--alpha"
+msgstr "策略 -a/--alpha"
+
+#: src/tui_edit.c:134
+msgid "strategy -u/--uppercase"
+msgstr "策略 -u/--uppercase"
+
+#: src/tui_edit.c:135
+msgid "strategy -n/--number"
+msgstr "策略 -n/--number"
+
+#: src/tui_edit.c:136
+msgid "strategy -p/--punct"
+msgstr "策略 -p/--punct"
+
+#: src/tui_edit.c:137
+msgid "master password"
+msgstr "主密码"
 
 #: src/tui_edit.c:144 src/tui_edit.c:146
 msgid "yes"

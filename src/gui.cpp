@@ -3,29 +3,10 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * wxWidgets GUI mirroring the kdp TUI.
+ * wxWidgets GUI for kdp.
  */
 
 #include "gui_priv.h"
-
-wxBEGIN_EVENT_TABLE(KdpFrame, wxFrame)
-    EVT_CLOSE(KdpFrame::OnClose)
-    EVT_TREE_ITEM_ACTIVATED(ID_TREE, KdpFrame::OnTreeActivate)
-    EVT_TREE_SEL_CHANGED(ID_TREE, KdpFrame::OnTreeSelect)
-    EVT_LIST_ITEM_ACTIVATED(ID_SALTS, KdpFrame::OnSaltActivate)
-    EVT_MENU(ID_ADD, KdpFrame::OnAdd)
-    EVT_MENU(ID_REMOVE, KdpFrame::OnRemove)
-    EVT_MENU(ID_GENERATE, KdpFrame::OnGenerate)
-    EVT_MENU(ID_EDIT, KdpFrame::OnEdit)
-    EVT_MENU(ID_RELOAD, KdpFrame::OnReload)
-    EVT_MENU(ID_TOGGLE_SHOW, KdpFrame::OnToggleShow)
-    EVT_MENU(ID_NEW_USER, KdpFrame::OnNewUser)
-    EVT_MENU(ID_ADD_SALT, KdpFrame::OnAddSalt)
-    EVT_MENU(ID_LOOKBACK, KdpFrame::OnLookback)
-    EVT_MENU(ID_LOGOUT, KdpFrame::OnLogout)
-    EVT_CHILD_FOCUS(KdpFrame::OnFocus)
-    EVT_MENU(wxID_EXIT, KdpFrame::OnQuit)
-wxEND_EVENT_TABLE()
 
 class KdpApp : public wxApp {
   public:
@@ -38,450 +19,515 @@ bool KdpApp::OnInit() {
     if (!wxApp::OnInit()) {
         return false;
     }
+    wxInitAllImageHandlers();
+    SetTheme(PrefGet("theme", wxSystemSettings::GetAppearance().IsDark() ? "dark" : "light"));
     auto *frame = new KdpFrame();
     frame->Show(true);
     return true;
 }
 
+static wxPanel *Panel(wxWindow *parent, const wxColour &bg) {
+    auto *p = new wxPanel(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                          wxTAB_TRAVERSAL | wxBORDER_NONE);
+    p->SetBackgroundColour(bg);
+    p->SetForegroundColour(T().ink);
+    return p;
+}
+
+static wxStaticText *Label(wxWindow *parent, const wxString &text, const wxColour &fg,
+                           double scale = 1.0, bool bold = false) {
+    auto *l = new wxStaticText(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                               wxST_ELLIPSIZE_END);
+    l->SetLabelText(text);
+    wxFont f = l->GetFont();
+    f.SetFractionalPointSize(f.GetFractionalPointSize() * scale);
+    if (bold) {
+        f.MakeBold();
+    }
+    l->SetFont(f);
+    l->SetForegroundColour(fg);
+    return l;
+}
+
+static wxWindow *Rule(wxWindow *parent, bool vertical = false) {
+    auto *w = new wxWindow(parent, wxID_ANY, wxDefaultPosition,
+                           vertical ? wxSize(1, -1) : wxSize(-1, 1));
+    w->SetBackgroundColour(T().border);
+    w->SetMinSize(vertical ? wxSize(1, -1) : wxSize(-1, 1));
+    return w;
+}
+
 KdpFrame::KdpFrame()
-    : wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("kdp"), wxDefaultPosition, wxSize(900, 560)) {
-    auto *menubar = new wxMenuBar();
-    auto *file = new wxMenu();
-    file->Append(ID_NEW_USER, wxString::FromUTF8(_("&New user")) + "\tCtrl-N");
-    file->Append(ID_LOGOUT, wxString::FromUTF8(_("&Log out")) + "\tCtrl-L");
-    file->Append(ID_RELOAD, wxString::FromUTF8(_("&Reload")) + "\tCtrl-R");
-    file->AppendSeparator();
-    file->Append(wxID_EXIT, wxString::FromUTF8(_("&Quit")) + "\tCtrl-Q");
-    menubar->Append(file, wxString::FromUTF8(_("&File")));
+    : wxFrame(nullptr, wxID_ANY, "kdp", wxDefaultPosition, wxSize(1120, 700)) {
+    SetMinSize(wxSize(820, 520));
+    wxIcon icon;
+    icon.CopyFromBitmap(Icon("shield-lock", 64, T().accent));
+    SetIcon(icon);
 
-    auto *edit = new wxMenu();
-    edit->Append(ID_ADD, wxString::FromUTF8(_("&Add")) + "\tInsert");
-    edit->Append(ID_ADD_SALT, wxString::FromUTF8(_("Add &salt")) + "\tCtrl-S");
-    edit->Append(ID_REMOVE, wxString::FromUTF8(_("&Remove")) + "\tDelete");
-    edit->Append(ID_EDIT, wxString::FromUTF8(_("&Edit profile")) + "\tCtrl-E");
-    edit->AppendSeparator();
-    edit->Append(ID_GENERATE, wxString::FromUTF8(_("&Generate")) + "\tCtrl-G");
-    edit->Append(ID_TOGGLE_SHOW, wxString::FromUTF8(_("Toggle &password display")) + "\tCtrl-1");
-    edit->Append(ID_LOOKBACK, wxString::FromUTF8(_("&Lookback...")) + "\tCtrl-B");
-    menubar->Append(edit, wxString::FromUTF8(_("&Edit")));
-    SetMenuBar(menubar);
-
-    auto *split = new wxSplitterWindow(this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                       wxSP_LIVE_UPDATE | wxSP_3D);
-    tree_ = new wxTreeCtrl(split, ID_TREE, wxDefaultPosition, wxDefaultSize,
-                           wxTR_HAS_BUTTONS | wxTR_LINES_AT_ROOT | wxTR_HIDE_ROOT | wxTR_SINGLE);
-    salts_ = new wxListCtrl(split, ID_SALTS, wxDefaultPosition, wxDefaultSize,
-                            wxLC_REPORT | wxLC_SINGLE_SEL);
-    salts_->AppendColumn(wxString::FromUTF8(_("Salt")), wxLIST_FORMAT_LEFT, 360);
-    salts_->AppendColumn(wxString::FromUTF8(_("Password")), wxLIST_FORMAT_LEFT, 280);
-    split->SplitVertically(tree_, salts_, 280);
-
-    /* wxChildFocusEvent is not reliable on every toolkit, so watch the panes directly. */
-    salts_->Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent &e) {
-        salts_focus_ = true;
-        e.Skip();
-    });
-    salts_->Bind(wxEVT_LIST_ITEM_SELECTED, [this](wxListEvent &e) {
-        salts_focus_ = true;
-        e.Skip();
-    });
-    salts_->Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent &e) {
-        salts_focus_ = true;
-        e.Skip();
-    });
-    tree_->Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent &e) {
-        salts_focus_ = false;
-        e.Skip();
-    });
-    tree_->Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent &e) {
-        salts_focus_ = false;
-        e.Skip();
-    });
-
-    status_ = CreateStatusBar(1);
-    SetStatusMsg(wxString::FromUTF8(_("Enter activates user/profile; Insert adds; Delete removes")));
+    list_view_ = PrefGet("view", "grid") == "list";
+    zoom_ = std::max(0, std::min(2, atoi(PrefGet("zoom", "1").c_str())));
 
     kdp_session sess;
     if (session_load(&sess) == 0) {
         active_user_ = sess.user;
-        vault v;
-        if (vault_load(sess.user, &v) == 0) {
-            if (v.active_profile[0]) {
-                active_profile_ = v.active_profile;
-            }
-            vault_free(&v);
-        }
+    }
+    OPENSSL_cleanse(&sess, sizeof sess);
+    LoadUsers();
+    if (!FindUser(active_user_)) {
+        active_user_ = users_.empty() ? "" : users_.front().name;
+    }
+    if (const UserInfo *u = FindUser(active_user_)) {
+        active_profile_ = u->active;
     }
 
-    ReloadTree();
+    Build();
     LoadSalts();
+
+    wxAcceleratorEntry acc[] = {
+        {wxACCEL_CTRL, 'N', ID_NEW_USER},
+        {wxACCEL_CTRL | wxACCEL_SHIFT, 'N', ID_NEW_PROFILE},
+        {wxACCEL_CTRL, 'E', ID_EDIT},
+        {wxACCEL_CTRL, 'G', ID_COPY},
+        {wxACCEL_CTRL, 'H', ID_TOGGLE_SHOW},
+        {wxACCEL_CTRL, 'B', ID_LOOKBACK},
+        {wxACCEL_CTRL, 'T', ID_VIEW},
+        {wxACCEL_CTRL, 'R', ID_RELOAD},
+        {wxACCEL_CTRL, 'L', ID_LOGOUT},
+        {wxACCEL_CTRL, 'F', ID_FIND},
+        {wxACCEL_CTRL, '=', ID_ZOOM_IN},
+        {wxACCEL_CTRL, '+', ID_ZOOM_IN},
+        {wxACCEL_CTRL, '-', ID_ZOOM_OUT},
+        {wxACCEL_CTRL, 'Q', wxID_EXIT},
+        {wxACCEL_NORMAL, WXK_F1, ID_KEYS},
+    };
+    SetAcceleratorTable(wxAcceleratorTable(WXSIZEOF(acc), acc));
+    Bind(wxEVT_MENU, &KdpFrame::OnCommand, this);
+    Bind(wxEVT_CHAR_HOOK, &KdpFrame::OnKey, this);
+    Centre();
 }
 
-void KdpFrame::SetStatusMsg(const wxString &s) {
-    if (status_) {
-        status_->SetStatusText(s);
+KdpFrame::~KdpFrame() { ClearCache(); }
+
+void KdpFrame::Build() {
+    Freeze();
+    if (root_) {
+        root_->Destroy();
     }
+    const Theme &t = T();
+    SetBackgroundColour(t.bg);
+    root_ = Panel(this, t.bg);
+    auto *row = new wxBoxSizer(wxHORIZONTAL);
+
+    wxPanel *side = Panel(root_, t.sidebar);
+    side->SetMinSize(wxSize(240, -1));
+    BuildSidebar(side);
+    row->Add(side, 0, wxEXPAND);
+    row->Add(Rule(root_, true), 0, wxEXPAND);
+    row->Add(BuildMain(root_), 1, wxEXPAND);
+    root_->SetSizer(row);
+
+    auto *outer = new wxBoxSizer(wxVERTICAL);
+    outer->Add(root_, 1, wxEXPAND);
+    SetSizer(outer, true);
+    RebuildSidebar();
+    Layout();
+    Thaw();
+    UpdateToolbar();
+    UpdateDetails();
+    view_->SetFocus();
 }
 
-void KdpFrame::OnClose(wxCloseEvent &e) {
-    Destroy();
-    e.Skip();
+void KdpFrame::BuildSidebar(wxWindow *parent) {
+    const Theme &t = T();
+    auto *col = new wxBoxSizer(wxVERTICAL);
+
+    auto *brand = new wxBoxSizer(wxHORIZONTAL);
+    brand->Add(new wxStaticBitmap(parent, wxID_ANY, Icon("shield-lock", 28, t.accent)), 0,
+               wxALIGN_CENTER_VERTICAL | wxRIGHT, 10);
+    brand->Add(Label(parent, "kdp", t.accent, 1.5, true), 0, wxALIGN_CENTER_VERTICAL);
+    col->Add(brand, 0, wxEXPAND | wxALL, 16);
+    col->Add(Rule(parent), 0, wxEXPAND | wxLEFT | wxRIGHT, 12);
+
+    nav_ = new wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                wxVSCROLL | wxBORDER_NONE);
+    nav_->SetBackgroundColour(t.sidebar);
+    nav_->SetScrollRate(0, 12);
+    nav_->SetSizer(new wxBoxSizer(wxVERTICAL));
+    col->Add(nav_, 1, wxEXPAND | wxLEFT | wxRIGHT, 10);
+
+    col->Add(Rule(parent), 0, wxEXPAND | wxLEFT | wxRIGHT, 12);
+    auto *tools = new wxBoxSizer(wxHORIZONTAL);
+    tools->Add(new IconButton(parent, "palette", U(_("Theme")), [this] { ChooseTheme(); }), 0,
+               wxRIGHT, 4);
+    tools->Add(new IconButton(parent, "keyboard", U(_("Keyboard shortcuts")), [this] { ShowKeys(); }),
+               0, wxRIGHT, 4);
+    tools->Add(new IconButton(parent, "info-circle", U(_("About")), [this] { ShowAbout(); }));
+    col->Add(tools, 0, wxLEFT | wxRIGHT | wxTOP, 10);
+    col->Add(new NavItem(parent, "logout", U(_("Log out")), nullptr, false, [this] { Logout(); }),
+             0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 10);
+    col->Add(new NavItem(parent, "door-exit", U(_("Exit")), nullptr, false, [this] { Close(true); }),
+             0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    parent->SetSizer(col);
 }
 
-void KdpFrame::OnQuit(wxCommandEvent &) {
-    Close(true);
-}
-
-struct TreeFill {
-    wxTreeCtrl *tree;
-    wxTreeItemId root;
-    std::string active_user;
-    std::string active_profile;
-    wxTreeItemId select;
-};
-
-static int fill_user(const char *user, void *arg) {
-    auto *f = static_cast<TreeFill *>(arg);
-    vault v;
-    if (vault_load(user, &v) != 0) {
-        return 0;
-    }
-    wxString label = wxString::FromUTF8(user);
-    kdp_session mem;
-    if (session_memory_get(user, &mem) == 0) {
-        label += " +";
-    }
-    OPENSSL_cleanse(&mem, sizeof mem);
-    if (v.hint[0]) {
-        label += " (" + wxString::FromUTF8(v.hint) + ")";
-    }
-    if (f->active_user == user) {
-        label = wxString::FromUTF8("* ") + label;
-    }
-    auto uid = f->tree->AppendItem(f->root, label, -1, -1, new NodeData(NODE_USER, user));
-    if (f->active_user == user && f->active_profile.empty()) {
-        f->select = uid;
-    }
-    for (size_t i = 0; i < v.nprofiles; i++) {
-        const char *pn = v.profiles[i].name;
-        wxString plabel = wxString::FromUTF8(pn);
-        if (v.profiles[i].hint[0]) {
-            plabel += " (" + wxString::FromUTF8(v.profiles[i].hint) + ")";
+static bool FocusInside(wxWindow *w) {
+    for (wxWindow *f = wxWindow::FindFocus(); f; f = f->GetParent()) {
+        if (f == w) {
+            return true;
         }
-        if (f->active_user == user && f->active_profile == pn) {
-            plabel = wxString::FromUTF8("* ") + plabel;
-            f->select = f->tree->AppendItem(uid, plabel, -1, -1, new NodeData(NODE_PROFILE, user, pn));
+    }
+    return false;
+}
+
+void KdpFrame::RebuildSidebar() {
+    const Theme &t = T();
+    if (view_ && FocusInside(nav_)) {
+        view_->SetFocus();
+    }
+    nav_->Freeze();
+    nav_->DestroyChildren();
+    wxSizer *s = nav_->GetSizer();
+    s->Clear(false);
+
+    auto section = [&](const wxString &text, const char *icon, const wxString &tip,
+                       std::function<void()> fn) {
+        auto *h = new wxBoxSizer(wxHORIZONTAL);
+        h->Add(Label(nav_, text, t.muted, 0.85, true), 1, wxALIGN_CENTER_VERTICAL | wxLEFT, 8);
+        if (fn) {
+            h->Add(new IconButton(nav_, icon, tip, std::move(fn)), 0, wxALIGN_CENTER_VERTICAL);
+        }
+        s->Add(h, 0, wxEXPAND | wxTOP, 10);
+    };
+
+    section(U(_("USERS")), "user-plus", U(_("New user")), [this] { AddNewUser(); });
+    for (const UserInfo &u : users_) {
+        std::string name = u.name;
+        auto *item = new NavItem(nav_, "user", U(name), u.unlocked ? "lock-open" : "lock",
+                                 name == active_user_, [this, name] { SelectUser(name); },
+                                 [this, name] { UserMenu(name); });
+        if (!u.hint.empty()) {
+            item->SetToolTip(U(u.hint));
+        }
+        s->Add(item, 0, wxEXPAND | wxBOTTOM, 2);
+    }
+
+    if (const UserInfo *u = FindUser(active_user_)) {
+        section(U(_("PROFILES")), "folder-plus", U(_("New profile")), [this] { AddProfile(); });
+        for (const auto &p : u->profiles) {
+            std::string user = u->name, name = p.name;
+            auto *item = new NavItem(nav_, p.dated ? "calendar" : "key", U(name), nullptr,
+                                     name == active_profile_,
+                                     [this, user, name] { SelectProfile(user, name); },
+                                     [this, name] { ProfileMenu(name); });
+            item->SetToolTip(U(p.hint.empty() ? p.summary : p.summary + "\n" + p.hint));
+            s->Add(item, 0, wxEXPAND | wxBOTTOM, 2);
+        }
+    }
+    nav_->FitInside();
+    nav_->Layout();
+    nav_->Thaw();
+}
+
+wxWindow *KdpFrame::BuildMain(wxWindow *parent) {
+    const Theme &t = T();
+    wxPanel *main = Panel(parent, t.bg);
+    auto *col = new wxBoxSizer(wxVERTICAL);
+
+    wxPanel *head = Panel(main, t.surface);
+    auto *hs = new wxBoxSizer(wxVERTICAL);
+
+    auto *top = new wxBoxSizer(wxHORIZONTAL);
+    auto *titles = new wxBoxSizer(wxVERTICAL);
+    title_ = Label(head, "", t.ink, 1.3, true);
+    subtitle_ = Label(head, "", t.muted, 0.9);
+    titles->Add(title_, 0, wxEXPAND);
+    titles->Add(subtitle_, 0, wxEXPAND | wxTOP, 2);
+    top->Add(titles, 1, wxALIGN_CENTER_VERTICAL);
+
+    auto tool = [&](const char *icon, const wxString &tip, std::function<void()> fn) {
+        auto *b = new IconButton(head, icon, tip, std::move(fn));
+        top->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 2);
+        return b;
+    };
+    edit_btn_ = tool("settings", U(_("Edit profile")), [this] { EditProfile(active_profile_); });
+    show_btn_ = tool("eye", U(_("Show or hide passwords")), [this] { ToggleShow(); });
+    look_btn_ = tool("history", U(_("Lookback")), [this] { ChooseLookback(); });
+    tool("zoom-out", U(_("Zoom out")), [this] { Zoom(-1); });
+    tool("zoom-in", U(_("Zoom in")), [this] { Zoom(1); });
+    grid_btn_ = tool("layout-grid", U(_("Grid view")), [this] {
+        if (list_view_) {
+            ToggleView();
+        }
+    });
+    list_btn_ = tool("list-details", U(_("List view")), [this] {
+        if (!list_view_) {
+            ToggleView();
+        }
+    });
+    tool("refresh", U(_("Reload")), [this] { Reload(); });
+    hs->Add(top, 0, wxEXPAND | wxALL, 14);
+
+    auto *search = new wxBoxSizer(wxHORIZONTAL);
+    search->Add(new wxStaticBitmap(head, wxID_ANY, Icon("search", 18, t.muted)), 0,
+                wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+    entry_ = new wxTextCtrl(head, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, 34),
+                            wxTE_PROCESS_ENTER);
+    entry_->SetHint(U(_("Search or type a new salt and press Enter")));
+    entry_->SetBackgroundColour(t.surface2);
+    entry_->SetForegroundColour(t.ink);
+    entry_->Bind(wxEVT_TEXT, [this](wxCommandEvent &) { ApplyFilter(); });
+    entry_->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &) { AddSaltFromEntry(); });
+    search->Add(entry_, 1, wxALIGN_CENTER_VERTICAL);
+    add_btn_ = new IconButton(head, "plus", U(_("Add salt")), [this] { AddSaltFromEntry(); },
+                              U(_("Add")));
+    add_btn_->SetPrimary(true);
+    search->Add(add_btn_, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 8);
+    hs->Add(search, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
+    head->SetSizer(hs);
+    col->Add(head, 0, wxEXPAND);
+    col->Add(Rule(main), 0, wxEXPAND);
+
+    auto *body = new wxBoxSizer(wxHORIZONTAL);
+    view_ = new SaltView(main);
+    view_->SetList(list_view_);
+    view_->SetZoom(zoom_);
+    view_->SetShow(show_passwords_);
+    view_->on_select = [this](int i) {
+        selected_ = (i >= 0 && i < (int)shown_.size()) ? shown_[i].salt : "";
+        UpdateDetails();
+    };
+    view_->on_activate = [this](int i) { CopySalt(i); };
+    view_->on_menu = [this](int i) { SaltMenu(i); };
+    body->Add(view_, 1, wxEXPAND);
+    body->Add(Rule(main, true), 0, wxEXPAND);
+    details_ = new wxScrolledWindow(main, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                    wxVSCROLL | wxBORDER_NONE);
+    details_->SetBackgroundColour(t.surface);
+    details_->SetScrollRate(0, 12);
+    details_->SetMinSize(wxSize(280, -1));
+    details_->SetSizer(new wxBoxSizer(wxVERTICAL));
+    body->Add(details_, 0, wxEXPAND);
+    col->Add(body, 1, wxEXPAND);
+
+    col->Add(Rule(main), 0, wxEXPAND);
+    wxPanel *bar = Panel(main, t.surface2);
+    auto *bs = new wxBoxSizer(wxHORIZONTAL);
+    status_ = Label(bar, U(_("Double-click a salt to copy its password")), t.muted, 0.9);
+    count_ = Label(bar, "", t.muted, 0.9);
+    bs->Add(status_, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, 12);
+    bs->Add(count_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 12);
+    auto *wrap = new wxBoxSizer(wxVERTICAL);
+    wrap->Add(bs, 0, wxEXPAND | wxTOP | wxBOTTOM, 5);
+    bar->SetSizer(wrap);
+    col->Add(bar, 0, wxEXPAND);
+
+    main->SetSizer(col);
+    return main;
+}
+
+void KdpFrame::SetStatusMsg(const wxString &s, bool error) {
+    status_->SetForegroundColour(error ? T().danger : T().ink);
+    status_->SetLabelText(s);
+    status_->GetParent()->Layout();
+}
+
+void KdpFrame::UpdateToolbar() {
+    const UserInfo::Profile *p = ActiveProfile();
+    if (p) {
+        title_->SetLabelText(U(active_user_) + U("  /  ") + U(p->name));
+        subtitle_->SetLabelText(U(p->summary));
+    } else if (!active_user_.empty()) {
+        title_->SetLabelText(U(active_user_));
+        subtitle_->SetLabelText(U(_("No profile selected")));
+    } else {
+        title_->SetLabelText(U(_("Welcome to kdp")));
+        subtitle_->SetLabelText(U(_("Create a user to get started")));
+    }
+    edit_btn_->SetEnabledState(p != nullptr);
+    show_btn_->SetEnabledState(p != nullptr);
+    show_btn_->SetIcon(show_passwords_ ? "eye-off" : "eye");
+    show_btn_->SetActive(show_passwords_);
+    look_btn_->SetEnabledState(p && p->dated);
+    look_btn_->SetActive(p && p->dated && lookback_ > 1);
+    grid_btn_->SetActive(!list_view_);
+    list_btn_->SetActive(list_view_);
+    add_btn_->SetEnabledState(!active_user_.empty());
+    entry_->Enable(!active_user_.empty());
+    title_->GetParent()->Layout();
+}
+
+void KdpFrame::UpdateDetails() {
+    const Theme &t = T();
+    if (FocusInside(details_)) {
+        view_->SetFocus();
+    }
+    details_->Freeze();
+    details_->DestroyChildren();
+    wxSizer *s = details_->GetSizer();
+    s->Clear(false);
+    auto *inner = new wxBoxSizer(wxVERTICAL);
+
+    int idx = view_->Selected();
+    const UserInfo::Profile *p = ActiveProfile();
+    if (idx < 0 || idx >= (int)shown_.size()) {
+        if (p) {
+            inner->Add(new wxStaticBitmap(details_, wxID_ANY, Icon("key", 40, t.accent)), 0,
+                       wxBOTTOM, 12);
+            inner->Add(Label(details_, U(p->name), t.ink, 1.2, true), 0, wxEXPAND);
+            inner->Add(Label(details_, U(_("Profile")), t.muted, 0.9), 0, wxEXPAND | wxBOTTOM, 12);
+            auto *sum = new wxStaticText(details_, wxID_ANY, wxControl::EscapeMnemonics(U(p->summary)));
+            sum->SetForegroundColour(t.ink);
+            sum->Wrap(240);
+            inner->Add(sum, 0, wxEXPAND | wxBOTTOM, 12);
+            if (!p->hint.empty()) {
+                auto *h = new wxBoxSizer(wxHORIZONTAL);
+                h->Add(new wxStaticBitmap(details_, wxID_ANY, Icon("message-circle", 16, t.muted)),
+                       0, wxRIGHT, 6);
+                auto *hl = new wxStaticText(details_, wxID_ANY, wxControl::EscapeMnemonics(U(p->hint)));
+                hl->SetForegroundColour(t.muted);
+                hl->Wrap(210);
+                h->Add(hl, 1);
+                inner->Add(h, 0, wxEXPAND | wxBOTTOM, 12);
+            }
+            inner->Add(new IconButton(details_, "pencil", U(_("Edit profile")),
+                                      [this] { EditProfile(active_profile_); },
+                                      U(_("Edit profile"))),
+                       0, wxEXPAND);
+        } else if (active_user_.empty()) {
+            auto *b = new IconButton(details_, "user-plus", U(_("New user")),
+                                     [this] { AddNewUser(); }, U(_("New user")));
+            b->SetPrimary(true);
+            inner->Add(b, 0, wxEXPAND);
         } else {
-            f->tree->AppendItem(uid, plabel, -1, -1, new NodeData(NODE_PROFILE, user, pn));
+            auto *b = new IconButton(details_, "folder-plus", U(_("New profile")),
+                                     [this] { AddProfile(); }, U(_("New profile")));
+            b->SetPrimary(true);
+            inner->Add(b, 0, wxEXPAND);
         }
-    }
-    f->tree->Expand(uid);
-    vault_free(&v);
-    return 0;
-}
+    } else {
+        const SaltItem &it = shown_[idx];
+        inner->Add(new wxStaticBitmap(details_, wxID_ANY, Icon(SaltIcon(it.salt), 40, t.accent)),
+                   0, wxBOTTOM, 12);
+        auto *name = new wxStaticText(details_, wxID_ANY, wxControl::EscapeMnemonics(U(it.salt)));
+        wxFont f = name->GetFont();
+        f.SetFractionalPointSize(f.GetFractionalPointSize() * 1.2);
+        name->SetFont(f.Bold());
+        name->SetForegroundColour(t.ink);
+        name->Wrap(240);
+        inner->Add(name, 0, wxEXPAND);
+        inner->Add(Label(details_, U(_("Salt")), t.muted, 0.9), 0, wxEXPAND | wxBOTTOM, 14);
 
-void KdpFrame::ReloadTree() {
-    tree_->DeleteAllItems();
-    auto root = tree_->AddRoot(wxString::FromUTF8("kdp"));
-    TreeFill f{tree_, root, active_user_, active_profile_, wxTreeItemId()};
-    vault_foreach_user(fill_user, &f);
-    tree_->AppendItem(root, wxString::FromUTF8(_("*new user*")), -1, -1,
-                      new NodeData(NODE_NEW_USER, ""));
-    if (f.select.IsOk()) {
-        tree_->SelectItem(f.select);
-        tree_->EnsureVisible(f.select);
-    }
-}
-
-void KdpFrame::LoadSalts() {
-    salts_->DeleteAllItems();
-    if (active_user_.empty()) {
-        return;
-    }
-    char buf[256][256];
-    int n = 0;
-    if (session_load_salts(active_user_.c_str(), buf, 256, &n) != 0) {
-        return;
-    }
-    kdp_session sess;
-    vault v;
-    bool have = false;
-    if (show_passwords_ && n > 0 && !active_profile_.empty() && EnsureSession(active_user_, &sess) &&
-        vault_load(active_user_.c_str(), &v) == 0) {
-        snprintf(v.active_profile, sizeof v.active_profile, "%s", active_profile_.c_str());
-        have = true;
-    }
-    for (int i = 0; i < n; i++) {
-        long idx = salts_->InsertItem(i, wxString::FromUTF8(buf[i]));
-        if (have) {
-            char blob[8192];
-            if (generate_lookback_text(&sess, &v, buf[i], lookback_, blob, sizeof blob) == 0) {
-                wxString text = wxString::FromUTF8(blob);
-                text.Trim();
-                text.Replace("\n", " | ");
-                salts_->SetItem(idx, 1, text);
-                OPENSSL_cleanse(blob, sizeof blob);
-            } else {
-                salts_->SetItem(idx, 1, wxString::FromUTF8(_("(generate failed)")));
+        wxPanel *box = Panel(details_, t.surface2);
+        auto *bx = new wxBoxSizer(wxVERTICAL);
+        wxFont mono(GetFont().GetPointSize(), wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL,
+                    wxFONTWEIGHT_NORMAL);
+        if (show_passwords_ && !it.blob.empty()) {
+            wxString all = U(it.blob);
+            all.Trim();
+            for (const wxString &line : wxSplit(all, '\n')) {
+                auto *l = new wxStaticText(box, wxID_ANY, wxEmptyString);
+                l->SetFont(mono);
+                l->SetForegroundColour(t.ink);
+                wxString wrapped, cur;
+                for (wxUniChar c : line) {
+                    if (!cur.empty() && l->GetTextExtent(cur + c).x > 220) {
+                        wrapped += cur + "\n";
+                        cur.clear();
+                    }
+                    cur += c;
+                }
+                l->SetLabelText(wrapped + cur);
+                bx->Add(l, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 8);
             }
+        } else {
+            auto *l = new wxStaticText(box, wxID_ANY,
+                                       it.failed ? U(_("(generate failed)")) : U("••••••••••••"));
+            l->SetFont(mono);
+            l->SetForegroundColour(it.failed ? t.danger : t.muted);
+            bx->Add(l, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 8);
         }
+        bx->AddSpacer(8);
+        box->SetSizer(bx);
+        inner->Add(box, 0, wxEXPAND | wxBOTTOM, 14);
+
+        auto *copy = new IconButton(details_, "copy", U(_("Copy password")),
+                                    [this, idx] { CopySalt(idx); }, U(_("Copy password")));
+        copy->SetPrimary(true);
+        copy->SetEnabledState(p != nullptr);
+        inner->Add(copy, 0, wxEXPAND | wxBOTTOM, 8);
+        inner->Add(new IconButton(details_, show_passwords_ ? "eye-off" : "eye",
+                                  U(_("Show or hide passwords")), [this] { ToggleShow(); },
+                                  show_passwords_ ? U(_("Hide passwords")) : U(_("Show passwords"))),
+                   0, wxEXPAND | wxBOTTOM, 8);
+        auto *rm = new IconButton(details_, "trash", U(_("Remove salt")),
+                                  [this, idx] { RemoveSalt(idx); }, U(_("Remove salt")));
+        rm->SetDanger(true);
+        inner->Add(rm, 0, wxEXPAND);
     }
-    if (have) {
-        vault_free(&v);
-    }
-    OPENSSL_cleanse(&sess, sizeof sess);
+    s->Add(inner, 1, wxEXPAND | wxALL, 18);
+    details_->FitInside();
+    details_->Layout();
+    details_->Thaw();
 }
 
-void KdpFrame::PersistSalts() {
-    if (active_user_.empty()) {
-        return;
-    }
-    char buf[256][256];
-    int n = salts_->GetItemCount();
-    if (n > 256) {
-        n = 256;
-    }
-    for (int i = 0; i < n; i++) {
-        wxString s = salts_->GetItemText(i, 0);
-        snprintf(buf[i], sizeof buf[i], "%s", s.utf8_str().data());
-    }
-    session_save_salts(active_user_.c_str(), buf, n);
-}
-
-bool KdpFrame::EnsureSession(const std::string &user, kdp_session *sess) {
-    if (session_load(sess) == 0 && sess->user == user) {
-        return true;
-    }
-    if (auth_try_unlock(user.c_str(), sess) == 0) {
-        return true;
-    }
-    vault v;
-    if (vault_load(user.c_str(), &v) != 0) {
-        SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
-        return false;
-    }
-    wxString prompt = wxString::Format(wxString::FromUTF8(_("Passphrase for %s:")),
-                                       wxString::FromUTF8(user.c_str()));
-    if (v.hint[0]) {
-        prompt = wxString::FromUTF8(_("hint")) + ": " + wxString::FromUTF8(v.hint) + "\n" + prompt;
-    }
-    wxPasswordEntryDialog dlg(this, prompt);
-    dlg.SetValue(wxEmptyString);
-    if (dlg.ShowModal() != wxID_OK) {
-        vault_free(&v);
-        SetStatusMsg(wxString::FromUTF8(_("cancelled")));
-        return false;
-    }
-    std::string pps(dlg.GetValue().utf8_str());
-    if (!v.has_passphrase) {
-        wxPasswordEntryDialog again(this, wxString::FromUTF8(_("Confirm:")));
-        if (again.ShowModal() != wxID_OK || std::string(again.GetValue().utf8_str()) != pps) {
-            vault_free(&v);
-            SetStatusMsg(wxString::FromUTF8(_("entries do not match")));
-            return false;
-        }
-    }
-    if (v.has_passphrase) {
-        if (vault_check_passphrase(&v, pps.c_str()) != 0) {
-            vault_free(&v);
-            SetStatusMsg(wxString::FromUTF8(_("invalid passphrase")));
-            return false;
-        }
-    } else {
-        if (vault_create_user(&v, pps.c_str(), nullptr) != 0 || vault_save(&v) != 0) {
-            vault_free(&v);
-            SetStatusMsg(wxString::FromUTF8(_("failed to create vault passphrase")));
-            return false;
-        }
-    }
-    vault_free(&v);
-    memset(sess, 0, sizeof *sess);
-    snprintf(sess->user, sizeof sess->user, "%s", user.c_str());
-    snprintf(sess->passphrase, sizeof sess->passphrase, "%s", pps.c_str());
-    sess->expire = session_default_expire();
-    if (session_save(sess) != 0) {
-        SetStatusMsg(wxString::FromUTF8(_("failed to save session")));
-        return false;
-    }
-    return true;
-}
-
-NodeData *KdpFrame::SelectedNode() {
-    wxTreeItemId id = tree_->GetSelection();
-    if (!id.IsOk()) {
-        return nullptr;
-    }
-    return dynamic_cast<NodeData *>(tree_->GetItemData(id));
-}
-
-static void ReuseSession(const std::string &user) {
-    kdp_session sess;
-    (void)auth_try_unlock(user.c_str(), &sess);
-    OPENSSL_cleanse(&sess, sizeof sess);
-}
-
-void KdpFrame::ActivateUser(const std::string &user) {
-    ReuseSession(user);
-    active_user_ = user;
-    active_profile_.clear();
-    vault v;
-    if (vault_load(user.c_str(), &v) == 0) {
-        if (v.active_profile[0]) {
-            active_profile_ = v.active_profile;
-        }
-        vault_free(&v);
-    }
-    LoadSalts();
-    ReloadTree();
-    if (active_profile_.empty()) {
-        SetStatusMsg(wxString::Format(wxString::FromUTF8(_("active: %s")), wxString::FromUTF8(user.c_str())));
-    } else {
-        SetStatusMsg(wxString::Format(wxString::FromUTF8(_("active: %s - %s")),
-                                      wxString::FromUTF8(user.c_str()),
-                                      wxString::FromUTF8(active_profile_.c_str())));
+void KdpFrame::OnCommand(wxCommandEvent &e) {
+    switch (e.GetId()) {
+    case ID_NEW_USER: AddNewUser(); break;
+    case ID_NEW_PROFILE: AddProfile(); break;
+    case ID_EDIT: EditProfile(active_profile_); break;
+    case ID_COPY: CopySalt(view_->Selected()); break;
+    case ID_TOGGLE_SHOW: ToggleShow(); break;
+    case ID_LOOKBACK: ChooseLookback(); break;
+    case ID_VIEW: ToggleView(); break;
+    case ID_RELOAD: Reload(); break;
+    case ID_LOGOUT: Logout(); break;
+    case ID_FIND: entry_->SetFocus(); break;
+    case ID_ZOOM_IN: Zoom(1); break;
+    case ID_ZOOM_OUT: Zoom(-1); break;
+    case ID_KEYS: ShowKeys(); break;
+    case ID_ABOUT: ShowAbout(); break;
+    case ID_REMOVE_PROFILE: RemoveProfile(active_profile_); break;
+    case ID_REMOVE_SALT: RemoveSalt(view_->Selected()); break;
+    case wxID_EXIT: Close(true); break;
+    default: e.Skip();
     }
 }
 
-void KdpFrame::ActivateProfile(const std::string &user, const std::string &profile) {
-    active_user_ = user;
-    active_profile_ = profile;
-    vault v;
-    if (vault_load(user.c_str(), &v) != 0) {
-        SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
-        return;
-    }
-    if (vault_find_profile(&v, profile.c_str()) < 0) {
-        vault_free(&v);
-        SetStatusMsg(wxString::FromUTF8(_("profile not found")));
-        return;
-    }
-    snprintf(v.active_profile, sizeof v.active_profile, "%s", profile.c_str());
-    if (vault_save(&v) != 0) {
-        vault_free(&v);
-        SetStatusMsg(wxString::FromUTF8(_("failed to save vault")));
-        return;
-    }
-    vault_free(&v);
-    ReuseSession(user);
-    LoadSalts();
-    ReloadTree();
-    SetStatusMsg(wxString::Format(wxString::FromUTF8(_("active: %s - %s")),
-                                  wxString::FromUTF8(user.c_str()),
-                                  wxString::FromUTF8(profile.c_str())));
-}
-
-void KdpFrame::OnTreeActivate(wxTreeEvent &e) {
-    tree_->SelectItem(e.GetItem());
-    NodeData *n = dynamic_cast<NodeData *>(tree_->GetItemData(e.GetItem()));
-    if (!n) {
-        return;
-    }
-    /* ReloadTree() frees n, so work on copies. */
-    std::string user = n->user, profile = n->profile;
-    if (n->kind == NODE_NEW_USER) {
-        AddNewUser();
-    } else if (n->kind == NODE_USER) {
-        ActivateUser(user);
-    } else if (n->kind == NODE_PROFILE) {
-        ActivateProfile(user, profile);
-    }
-}
-
-void KdpFrame::OnTreeSelect(wxTreeEvent &) {
-    /* activation is on double-click / Enter via ACTIVATED */
-}
-
-void KdpFrame::OnSaltActivate(wxListEvent &) {
-    GenerateSelected();
-}
-
-void KdpFrame::OnAdd(wxCommandEvent &) {
-    SyncFocus();
-    if (salts_focus_) {
-        AddSalt();
-        return;
-    }
-    NodeData *n = SelectedNode();
-    if (!n || n->kind == NODE_NEW_USER) {
-        AddNewUser();
-    } else {
-        std::string user = n->user;
-        AddProfile(user);
-    }
-}
-
-void KdpFrame::OnRemove(wxCommandEvent &) {
-    SyncFocus();
-    RemoveSelection();
-}
-
-void KdpFrame::OnGenerate(wxCommandEvent &) {
-    GenerateSelected();
-}
-
-void KdpFrame::OnEdit(wxCommandEvent &) {
-    EditProfile();
-}
-
-void KdpFrame::OnReload(wxCommandEvent &) {
-    ReloadTree();
-    LoadSalts();
-    SetStatusMsg(wxString::FromUTF8(_("reloaded")));
-}
-
-void KdpFrame::OnToggleShow(wxCommandEvent &) {
-    show_passwords_ = !show_passwords_;
-    LoadSalts();
-    SetStatusMsg(wxString::FromUTF8(show_passwords_ ? _("password display on")
-                                                    : _("password display off")));
-}
-
-void KdpFrame::OnNewUser(wxCommandEvent &) {
-    AddNewUser();
-}
-
-void KdpFrame::OnAddSalt(wxCommandEvent &) {
-    AddSalt();
-}
-
-void KdpFrame::OnLookback(wxCommandEvent &) {
-    long n = wxGetNumberFromUser(wxString::FromUTF8(_("Number of results for year/month profiles")),
-                                 "N:", wxString::FromUTF8(_("Lookback")), lookback_, 1, 120, this);
-    if (n < 0) {
-        return;
-    }
-    lookback_ = (int)n;
-    LoadSalts();
-    SetStatusMsg(wxString::Format(wxString::FromUTF8(_("lookback N=%d")), lookback_));
-}
-
-void KdpFrame::OnLogout(wxCommandEvent &) {
-    session_clear();
-    show_passwords_ = false;
-    ReloadTree();
-    LoadSalts();
-    SetStatusMsg(wxString::FromUTF8(_("logged out")));
-}
-
-void KdpFrame::TrackFocus(wxWindow *w) {
-    for (; w; w = w->GetParent()) {
-        if (w == salts_) {
-            salts_focus_ = true;
+void KdpFrame::OnKey(wxKeyEvent &e) {
+    int k = e.GetKeyCode();
+    wxWindow *focus = wxWindow::FindFocus();
+    if (focus == entry_) {
+        if (k == WXK_ESCAPE) {
+            entry_->Clear();
+            view_->SetFocus();
             return;
         }
-        if (w == tree_) {
-            salts_focus_ = false;
+        if (k == WXK_DOWN) {
+            view_->SetFocus();
+            if (view_->Selected() < 0) {
+                view_->Move(0, 0);
+            }
             return;
         }
+        e.Skip();
+        return;
     }
-}
-
-void KdpFrame::SyncFocus() {
-    TrackFocus(wxWindow::FindFocus());
-}
-
-void KdpFrame::OnFocus(wxChildFocusEvent &e) {
-    TrackFocus(e.GetWindow());
+    if (focus == view_ && !e.HasAnyModifiers()) {
+        switch (k) {
+        case WXK_LEFT: view_->Move(-1, 0); return;
+        case WXK_RIGHT: view_->Move(1, 0); return;
+        case WXK_UP: view_->Move(0, -1); return;
+        case WXK_DOWN: view_->Move(0, 1); return;
+        case WXK_RETURN:
+        case WXK_NUMPAD_ENTER: CopySalt(view_->Selected()); return;
+        case WXK_DELETE: RemoveSalt(view_->Selected()); return;
+        case WXK_ESCAPE: view_->Select(-1); return;
+        }
+    }
+    if (focus == view_ && e.ControlDown() && k == 'C') {
+        CopySalt(view_->Selected());
+        return;
+    }
     e.Skip();
 }
 

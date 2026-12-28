@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * wxWidgets GUI mirroring the kdp TUI.
+ * wxWidgets GUI for kdp.
  */
 
 #pragma once
@@ -13,6 +13,7 @@
 extern "C" {
 #include "auth.h"
 #include "charset.h"
+#include "config.h"
 #include "generate.h"
 #include "session.h"
 #include "strategy.h"
@@ -20,16 +21,15 @@ extern "C" {
 #include "vault.h"
 }
 
-
 #include <openssl/crypto.h>
 
+#include <wx/bmpbndl.h>
 #include <wx/clipbrd.h>
-#include <wx/listctrl.h>
-#include <wx/numdlg.h>
+#include <wx/dcbuffer.h>
+#include <wx/graphics.h>
+#include <wx/scrolwin.h>
 #include <wx/spinctrl.h>
-#include <wx/splitter.h>
 #include <wx/textdlg.h>
-#include <wx/treectrl.h>
 #include <wx/wx.h>
 
 #include <libintl.h>
@@ -40,89 +40,236 @@ extern "C" {
 #endif
 #define _(s) dgettext("kdfuncs", (s))
 
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <functional>
+#include <map>
+#include <memory>
 #include <string>
 #include <unistd.h>
 #include <vector>
 
-enum {
-    ID_TREE = wxID_HIGHEST + 1,
-    ID_SALTS,
-    ID_ADD,
-    ID_REMOVE,
-    ID_GENERATE,
-    ID_EDIT,
-    ID_RELOAD,
-    ID_TOGGLE_SHOW,
-    ID_NEW_USER,
-    ID_ADD_SALT,
-    ID_LOOKBACK,
-    ID_LOGOUT,
+inline wxString U(const char *s) { return wxString::FromUTF8(s); }
+inline wxString U(const std::string &s) { return wxString::FromUTF8(s.c_str()); }
+inline std::string S(const wxString &s) { return std::string(s.utf8_str()); }
+
+struct Theme {
+    const char *id;
+    const char *label;
+    wxColour bg, surface, surface2, ink, muted, accent, on_accent, ok, danger, border, sidebar;
+    bool dark;
 };
 
-enum NodeKind { NODE_USER = 1, NODE_PROFILE = 2, NODE_NEW_USER = 3 };
+const std::vector<Theme> &Themes();
+const Theme &T();
+void SetTheme(const std::string &id);
 
-class NodeData : public wxTreeItemData {
+wxBitmap Icon(const char *name, int size, const wxColour &colour);
+const char *SaltIcon(const std::string &salt);
+
+std::string PrefGet(const std::string &key, const std::string &fallback);
+void PrefSet(const std::string &key, const std::string &value);
+
+/* Flat icon button with hover and active states. */
+class IconButton : public wxWindow {
   public:
-    NodeKind kind;
-    std::string user;
-    std::string profile;
-    NodeData(NodeKind k, std::string u, std::string p = "")
-        : kind(k), user(std::move(u)), profile(std::move(p)) {}
+    IconButton(wxWindow *parent, const char *icon, const wxString &tip, std::function<void()> fn,
+               const wxString &label = wxEmptyString);
+    void SetIcon(const char *icon);
+    void SetActive(bool on);
+    void SetPrimary(bool on);
+    void SetDanger(bool on);
+    void SetEnabledState(bool on);
+    bool AcceptsFocus() const override { return false; }
+    bool AcceptsFocusFromKeyboard() const override { return false; }
+
+  private:
+    void OnPaint(wxPaintEvent &);
+    std::string icon_;
+    wxString label_;
+    std::function<void()> fn_;
+    bool hover_ = false, active_ = false, primary_ = false, danger_ = false, enabled_ = true;
+};
+
+/* Sidebar row: icon, label, optional trailing icon. */
+class NavItem : public wxWindow {
+  public:
+    NavItem(wxWindow *parent, const char *icon, const wxString &label, const char *trailing,
+            bool selected, std::function<void()> click, std::function<void()> menu = nullptr);
+    bool AcceptsFocus() const override { return false; }
+    bool AcceptsFocusFromKeyboard() const override { return false; }
+
+  private:
+    void OnPaint(wxPaintEvent &);
+    std::string icon_, trailing_;
+    wxString label_;
+    bool selected_, hover_ = false;
+};
+
+struct SaltItem {
+    std::string salt;
+    std::string blob; /* generated lookback text, empty when hidden */
+    bool failed = false;
+};
+
+/* Grid or list of salts. */
+class SaltView : public wxScrolledWindow {
+  public:
+    SaltView(wxWindow *parent);
+    void SetItems(const std::vector<SaltItem> &items);
+    void SetList(bool list);
+    void SetZoom(int zoom);
+    void SetShow(bool show);
+    void SetEmptyText(const wxString &title, const wxString &hint);
+    int Selected() const { return sel_; }
+    void Select(int idx);
+    void Move(int dx, int dy);
+
+    std::function<void(int)> on_select, on_activate, on_menu;
+
+  private:
+    void OnPaint(wxPaintEvent &);
+    void Relayout();
+    wxRect ItemRect(int i) const;
+    int HitTest(const wxPoint &p) const;
+    void DrawCard(wxGraphicsContext *gc, int i, const wxRect &r);
+    void DrawRow(wxGraphicsContext *gc, int i, const wxRect &r);
+
+    std::vector<SaltItem> items_;
+    bool list_ = false, show_ = false;
+    int zoom_ = 1, cols_ = 1, sel_ = -1, hover_ = -1;
+    wxString empty_title_, empty_hint_;
+};
+
+struct UserInfo {
+    std::string name, hint, active;
+    bool unlocked = false;
+    struct Profile {
+        std::string name, hint, summary;
+        bool dated = false;
+    };
+    std::vector<Profile> profiles;
+};
+
+enum {
+    ID_NEW_USER = wxID_HIGHEST + 1,
+    ID_NEW_PROFILE,
+    ID_EDIT,
+    ID_REMOVE_PROFILE,
+    ID_COPY,
+    ID_REMOVE_SALT,
+    ID_TOGGLE_SHOW,
+    ID_LOOKBACK,
+    ID_VIEW,
+    ID_RELOAD,
+    ID_LOGOUT,
+    ID_FIND,
+    ID_ZOOM_IN,
+    ID_ZOOM_OUT,
+    ID_KEYS,
+    ID_ABOUT,
 };
 
 class KdpFrame : public wxFrame {
   public:
     KdpFrame();
+    ~KdpFrame() override;
 
   private:
-    wxTreeCtrl *tree_;
-    wxListCtrl *salts_;
-    wxStatusBar *status_;
-    std::string active_user_;
-    std::string active_profile_;
-    int lookback_ = 1;
-    bool show_passwords_ = false;
-    bool salts_focus_ = false;
+    void Build();
+    void BuildSidebar(wxWindow *parent);
+    wxWindow *BuildMain(wxWindow *parent);
+    void RebuildSidebar();
+    void UpdateDetails();
+    void UpdateToolbar();
+    void SetStatusMsg(const wxString &s, bool error = false);
 
-    void OnClose(wxCloseEvent &);
-    void OnTreeActivate(wxTreeEvent &);
-    void OnTreeSelect(wxTreeEvent &);
-    void OnSaltActivate(wxListEvent &);
-    void OnAdd(wxCommandEvent &);
-    void OnRemove(wxCommandEvent &);
-    void OnGenerate(wxCommandEvent &);
-    void OnEdit(wxCommandEvent &);
-    void OnReload(wxCommandEvent &);
-    void OnToggleShow(wxCommandEvent &);
-    void OnQuit(wxCommandEvent &);
-    void OnNewUser(wxCommandEvent &);
-    void OnAddSalt(wxCommandEvent &);
-    void OnLookback(wxCommandEvent &);
-    void OnLogout(wxCommandEvent &);
-    void OnFocus(wxChildFocusEvent &);
-    void TrackFocus(wxWindow *w);
-    void SyncFocus();
-
-    void SetStatusMsg(const wxString &s);
-    void ReloadTree();
+    void RefreshAll();
+    void LoadUsers();
+    const UserInfo *FindUser(const std::string &name) const;
+    const UserInfo::Profile *ActiveProfile() const;
     void LoadSalts();
+    void ApplyFilter();
     void PersistSalts();
+    bool Derive(const std::string &salt, std::string *blob);
+    void ClearCache();
+
     bool EnsureSession(const std::string &user, kdp_session *sess);
-    NodeData *SelectedNode();
-    void ActivateUser(const std::string &user);
-    void ActivateProfile(const std::string &user, const std::string &profile);
+    void SelectUser(const std::string &user);
+    void SelectProfile(const std::string &user, const std::string &profile);
     void AddNewUser();
-    void AddProfile(const std::string &user);
-    void RemoveSelection();
-    void AddSalt();
-    void RemoveSalt();
-    void GenerateSelected();
-    void EditProfile();
-    std::string AskHint();
-    bool AskNewSecret(const char *prompt, std::string *out);
+    void EditUser(const std::string &user);
+    void RemoveUser(const std::string &user);
+    void AddProfile();
+    void EditProfile(const std::string &profile);
+    void RemoveProfile(const std::string &profile);
+    bool ProfileDialog(const wxString &title, bool creating, std::string *name,
+                       profile_settings *settings, std::string *password, bool *set_password,
+                       std::string *hint);
+    bool AskSecret(const wxString &title, const wxString &prompt, const std::string &hint,
+                   std::string *out);
     bool ConfirmRemove(const std::string &what);
 
-    wxDECLARE_EVENT_TABLE();
+    void AddSaltFromEntry();
+    void RemoveSalt(int idx);
+    void CopySalt(int idx);
+    void ToggleShow();
+    void ChooseLookback();
+    void ToggleView();
+    void Zoom(int delta);
+    void Reload();
+    void Logout();
+    void ChooseTheme();
+    void ShowKeys();
+    void ShowAbout();
+    void UserMenu(const std::string &user);
+    void ProfileMenu(const std::string &profile);
+    void SaltMenu(int idx);
+    void OnKey(wxKeyEvent &e);
+    void OnCommand(wxCommandEvent &e);
+
+    wxPanel *root_ = nullptr;
+    wxScrolledWindow *nav_ = nullptr;
+    wxTextCtrl *entry_ = nullptr;
+    SaltView *view_ = nullptr;
+    wxScrolledWindow *details_ = nullptr;
+    wxStaticText *title_ = nullptr, *subtitle_ = nullptr, *status_ = nullptr, *count_ = nullptr;
+    IconButton *show_btn_ = nullptr, *look_btn_ = nullptr, *grid_btn_ = nullptr,
+               *list_btn_ = nullptr, *edit_btn_ = nullptr, *add_btn_ = nullptr;
+
+    std::vector<UserInfo> users_;
+    std::string active_user_, active_profile_;
+    std::vector<std::string> salts_;
+    std::vector<SaltItem> shown_;
+    std::map<std::string, std::string> cache_;
+    std::string selected_;
+    int lookback_ = 1;
+    int zoom_ = 1;
+    bool show_passwords_ = false;
+    bool list_view_ = false;
 };
 
+/* Session that is wiped when it goes out of scope. */
+struct Session {
+    kdp_session s{};
+    ~Session() { OPENSSL_cleanse(&s, sizeof s); }
+    kdp_session *operator->() { return &s; }
+    kdp_session *get() { return &s; }
+};
+
+inline void Wipe(std::string &s) {
+    if (!s.empty()) {
+        OPENSSL_cleanse(&s[0], s.size());
+    }
+    s.clear();
+}
+
+/* Helpers shared by the dialogs. */
+wxDialog *MakeDialog(wxWindow *parent, const wxString &title, const char *icon, wxBoxSizer **body);
+void FinishDialog(wxDialog *dlg, wxBoxSizer *body, const wxString &ok);
+wxTextCtrl *AddField(wxDialog *dlg, wxFlexGridSizer *grid, const wxString &label,
+                     const wxString &value = wxEmptyString, long style = 0);
+void AddRow(wxDialog *dlg, wxFlexGridSizer *grid, const wxString &label, wxWindow *w);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:53+0800\n"
+"POT-Creation-Date: 2026-12-28 19:01+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Hint: %s\n"
 msgstr "تلميح: %s\n"
 
-#: src/auth.c:148 src/gui.cpp:263
+#: src/auth.c:148 src/gui_actions.cpp:239 src/gui_actions.cpp:272
 #, c-format
 msgid "Passphrase for %s:"
 msgstr "عبارة مرور لـ %s:"
@@ -303,8 +303,8 @@ msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "وضع TUI (افتراضي بلا SALT/COMMAND)\n"
 
 #: src/cli_help.c:234
-msgid "wxWidgets GUI (same behavior as TUI)\n"
-msgstr "واجهة wxWidgets الرسومية (نفس سلوك TUI)\n"
+msgid "wxWidgets GUI\n"
+msgstr "واجهة wxWidgets الرسومية\n"
 
 #: src/cli_help.c:236
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
@@ -368,9 +368,8 @@ msgstr "kdp: فشل تحميل خزنة %s\n"
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: فشل حفظ الخزنة\n"
 
-#: src/cli_help.c:344 src/gui_actions.cpp:12 src/gui_edit.cpp:27
-#: src/tui_actions.c:283 src/tui_actions.c:367 src/tui_edit.c:67
-#: src/tui_edit.c:299
+#: src/cli_help.c:344 src/tui_actions.c:283 src/tui_actions.c:367
+#: src/tui_edit.c:67 src/tui_edit.c:299
 msgid "Hint (optional):"
 msgstr "تلميح (اختياري):"
 
@@ -390,6 +389,7 @@ msgid "kdp: invalid length\n"
 msgstr "kdp: طول غير صالح\n"
 
 #: src/cli_profile.c:130
+#, c-format
 msgid "kdp: invalid derivation version: %s\n"
 msgstr "kdp: إصدار اشتقاق غير صالح: %s\n"
 
@@ -403,8 +403,7 @@ msgstr "kdp: USER مطلوب\n"
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/cli_profile.c:218 src/gui_actions.cpp:106 src/tui_actions.c:340
-#: src/tui_edit.c:293
+#: src/cli_profile.c:218 src/tui_actions.c:340 src/tui_edit.c:293
 msgid "Master key password:"
 msgstr "كلمة مرور المفتاح الرئيسي:"
 
@@ -548,351 +547,506 @@ msgstr "kdp: فشل النسخ إلى الحافظة\n"
 msgid "kdp: failed to copy to primary selection\n"
 msgstr "kdp: فشل النسخ إلى التحديد الأساسي\n"
 
-#: src/gui.cpp:50
-msgid "&New user"
-msgstr "مستخدم جديد(&N)"
+#: src/gui.cpp:160
+msgid "Theme"
+msgstr "السمة"
 
-#: src/gui.cpp:51
-msgid "&Log out"
-msgstr "تسجيل الخروج(&L)"
+#: src/gui.cpp:162 src/gui_edit.cpp:464
+msgid "Keyboard shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
 
-#: src/gui.cpp:52
-msgid "&Reload"
-msgstr "إعادة التحميل&"
+#: src/gui.cpp:164
+msgid "About"
+msgstr "حول"
 
-#: src/gui.cpp:54
-msgid "&Quit"
-msgstr "خروج&"
+#: src/gui.cpp:166 src/gui_edit.cpp:479
+msgid "Log out"
+msgstr "تسجيل الخروج"
 
-#: src/gui.cpp:55
-msgid "&File"
-msgstr "ملف&"
+#: src/gui.cpp:168 src/gui_edit.cpp:480
+msgid "Exit"
+msgstr "خروج"
 
-#: src/gui.cpp:58
-msgid "&Add"
-msgstr "إضافة&"
+#: src/gui.cpp:202
+msgid "USERS"
+msgstr "المستخدمون"
 
-#: src/gui.cpp:59
-msgid "Add &salt"
-msgstr "إضافة ملح(&S)"
+#: src/gui.cpp:202 src/gui.cpp:397 src/gui.cpp:398 src/gui_edit.cpp:131
+#: src/gui_edit.cpp:467
+msgid "New user"
+msgstr "مستخدم جديد"
 
-#: src/gui.cpp:60
-msgid "&Remove"
-msgstr "إزالة&"
+#: src/gui.cpp:215
+msgid "PROFILES"
+msgstr "الملفات التعريفية"
 
-#: src/gui.cpp:61
-msgid "&Edit profile"
-msgstr "تحرير الملف التعريفي&"
+#: src/gui.cpp:215 src/gui.cpp:402 src/gui.cpp:403 src/gui_actions.cpp:534
+#: src/gui_edit.cpp:357 src/gui_edit.cpp:468
+msgid "New profile"
+msgstr "ملف تعريفي جديد"
 
-#: src/gui.cpp:63
-msgid "&Generate"
-msgstr "توليد&"
+#: src/gui.cpp:252 src/gui.cpp:392 src/gui.cpp:394 src/gui_actions.cpp:545
+#: src/gui_edit.cpp:412 src/gui_edit.cpp:469 src/tui_edit.c:120
+msgid "Edit profile"
+msgstr "تحرير ملف التعريف"
 
-#: src/gui.cpp:64
-msgid "Toggle &password display"
-msgstr "تبديل عرض كلمة المرور&"
+#: src/gui.cpp:253 src/gui.cpp:459 src/gui_edit.cpp:473
+msgid "Show or hide passwords"
+msgstr "إظهار كلمات المرور أو إخفاؤها"
 
-#: src/gui.cpp:65
-msgid "&Lookback..."
-msgstr "السجل(&L)..."
+#: src/gui.cpp:254 src/gui_edit.cpp:447 src/gui_edit.cpp:474
+msgid "Lookback"
+msgstr "السجل"
 
-#: src/gui.cpp:66
-msgid "&Edit"
-msgstr "تحرير&"
+#: src/gui.cpp:255
+msgid "Zoom out"
+msgstr "تصغير"
 
-#: src/gui.cpp:75
+#: src/gui.cpp:256
+msgid "Zoom in"
+msgstr "تكبير"
+
+#: src/gui.cpp:257
+msgid "Grid view"
+msgstr "عرض شبكي"
+
+#: src/gui.cpp:262
+msgid "List view"
+msgstr "عرض قائمة"
+
+#: src/gui.cpp:267 src/gui_edit.cpp:478
+msgid "Reload"
+msgstr "إعادة التحميل"
+
+#: src/gui.cpp:275
+msgid "Search or type a new salt and press Enter"
+msgstr "ابحث أو اكتب ملحًا جديدًا واضغط Enter"
+
+#: src/gui.cpp:281
+msgid "Add salt"
+msgstr "إضافة ملح"
+
+#: src/gui.cpp:282
+msgid "Add"
+msgstr "إضافة"
+
+#: src/gui.cpp:315
+msgid "Double-click a salt to copy its password"
+msgstr "انقر نقرًا مزدوجًا على ملح لنسخ كلمة مروره"
+
+#: src/gui.cpp:341
+msgid "No profile selected"
+msgstr "لم يُحدد ملف تعريفي"
+
+#: src/gui.cpp:343
+msgid "Welcome to kdp"
+msgstr "مرحبًا بك في kdp"
+
+#: src/gui.cpp:344
+msgid "Create a user to get started"
+msgstr "أنشئ مستخدمًا للبدء"
+
+#: src/gui.cpp:377
+msgid "Profile"
+msgstr "الملف التعريفي"
+
+#: src/gui.cpp:418
 msgid "Salt"
 msgstr "ملح"
 
-#: src/gui.cpp:76
-msgid "Password"
-msgstr "كلمة المرور"
-
-#: src/gui.cpp:102
-msgid "Enter activates user/profile; Insert adds; Delete removes"
-msgstr "Enter يفعّل المستخدم/الملف؛ Insert يضيف؛ Delete يحذف"
-
-#: src/gui.cpp:188 src/tui_draw.c:124
-msgid "*new user*"
-msgstr "*مستخدم جديد*"
-
-#: src/gui.cpp:225 src/tui_draw.c:224
+#: src/gui.cpp:444 src/gui_widgets.cpp:321 src/tui_draw.c:224
 msgid "(generate failed)"
 msgstr "(فشل الإنشاء)"
 
-#: src/gui.cpp:260 src/gui.cpp:350 src/gui_actions.cpp:62
-#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:186
-#: src/gui_actions.cpp:270 src/gui_edit.cpp:24 src/gui_edit.cpp:52
-#: src/gui_edit.cpp:165 src/tui_actions.c:180 src/tui_actions.c:268
+#: src/gui.cpp:453 src/gui.cpp:454 src/gui_actions.cpp:554 src/gui_edit.cpp:472
+msgid "Copy password"
+msgstr "نسخ كلمة المرور"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Hide passwords"
+msgstr "إخفاء كلمات المرور"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Show passwords"
+msgstr "إظهار كلمات المرور"
+
+#: src/gui.cpp:462 src/gui.cpp:463 src/gui_actions.cpp:560 src/gui_edit.cpp:477
+msgid "Remove salt"
+msgstr "حذف الملح"
+
+#: src/gui_actions.cpp:169
+msgid "No users yet"
+msgstr "لا يوجد مستخدمون بعد"
+
+#: src/gui_actions.cpp:169
+msgid "Press Ctrl+N to create your first user"
+msgstr "اضغط Ctrl+N لإنشاء أول مستخدم"
+
+#: src/gui_actions.cpp:171
+msgid "No matching salt"
+msgstr "لا يوجد ملح مطابق"
+
+#: src/gui_actions.cpp:171
+msgid "Press Enter to add this salt"
+msgstr "اضغط Enter لإضافة هذا الملح"
+
+#: src/gui_actions.cpp:173
+msgid "No salts yet"
+msgstr "لا توجد أملاح بعد"
+
+#: src/gui_actions.cpp:174
+msgid "Type a site or service name above and press Enter"
+msgstr "اكتب اسم موقع أو خدمة أعلاه واضغط Enter"
+
+#: src/gui_actions.cpp:177
+msgid "%d salts"
+msgstr "%d أملاح"
+
+#: src/gui_actions.cpp:205 src/gui_actions.cpp:236 src/gui_actions.cpp:310
+#: src/gui_actions.cpp:335 src/gui_actions.cpp:378 src/gui_edit.cpp:155
+#: src/gui_edit.cpp:196 src/gui_edit.cpp:363 src/gui_edit.cpp:398
+#: src/gui_edit.cpp:418 src/tui_actions.c:180 src/tui_actions.c:268
 #: src/tui_actions.c:347 src/tui_actions.c:414 src/tui_actions.c:439
 #: src/tui_actions.c:542 src/tui_edit.c:73 src/tui_edit.c:95 src/tui_edit.c:200
 msgid "failed to load vault"
 msgstr "فشل تحميل الخزنة"
 
-#: src/gui.cpp:266 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
-msgid "hint"
-msgstr "تلميح"
+#: src/gui_actions.cpp:218 src/tui_actions.c:551
+msgid "generate failed"
+msgstr "فشل الإنشاء"
 
-#: src/gui.cpp:272 src/gui_actions.cpp:22 src/gui_actions.cpp:27
-#: src/gui_actions.cpp:43 src/gui_actions.cpp:52 src/gui_actions.cpp:101
-#: src/gui_actions.cpp:226 src/tui_actions.c:220 src/tui_actions.c:235
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:527
+msgid "Unlock"
+msgstr "فتح"
+
+#: src/gui_actions.cpp:244 src/gui_edit.cpp:123 src/gui_edit.cpp:141
+#: src/gui_edit.cpp:296 src/tui_actions.c:220 src/tui_actions.c:235
 #: src/tui_actions.c:248 src/tui_edit.c:68
 msgid "cancelled"
 msgstr "أُلغي"
 
-#: src/gui.cpp:277 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
+#: src/gui_actions.cpp:249 src/util.c:80
 msgid "Confirm:"
 msgstr "تأكيد:"
 
-#: src/gui.cpp:280 src/gui_actions.cpp:31 src/gui_edit.cpp:150
+#: src/gui_actions.cpp:254 src/gui_edit.cpp:150 src/gui_edit.cpp:328
 msgid "entries do not match"
 msgstr "المدخلات غير متطابقة"
 
-#: src/gui.cpp:287 src/tui_actions.c:130
-msgid "invalid passphrase"
-msgstr "عبارة مرور غير صالحة"
-
-#: src/gui.cpp:293
+#: src/gui_actions.cpp:260
 msgid "failed to create vault passphrase"
 msgstr "فشل إنشاء عبارة مرور الخزنة"
 
-#: src/gui.cpp:303 src/tui_actions.c:299
+#: src/gui_actions.cpp:270 src/gui_actions.cpp:271 src/tui_actions.c:130
+msgid "invalid passphrase"
+msgstr "عبارة مرور غير صالحة"
+
+#: src/gui_actions.cpp:281 src/tui_actions.c:299
 msgid "failed to save session"
 msgstr "فشل حفظ الجلسة"
 
-#: src/gui.cpp:337 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_actions.cpp:530 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "نشط: %s"
 
-#: src/gui.cpp:339 src/gui.cpp:368 src/tui_actions.c:166 src/tui_actions.c:199
-#, c-format
-msgid "active: %s - %s"
-msgstr "نشط: %s - %s"
-
-#: src/gui.cpp:355 src/gui_edit.cpp:58 src/tui_actions.c:185
+#: src/gui_actions.cpp:315 src/gui_edit.cpp:404 src/tui_actions.c:185
 #: src/tui_actions.c:419 src/tui_edit.c:101
 msgid "profile not found"
 msgstr "ملف التعريف غير موجود"
 
-#: src/gui.cpp:361 src/gui_actions.cpp:131 src/gui_actions.cpp:172
-#: src/gui_edit.cpp:32 src/gui_edit.cpp:179 src/tui_actions.c:191
+#: src/gui_actions.cpp:322 src/gui_actions.cpp:385 src/gui_edit.cpp:207
+#: src/gui_edit.cpp:378 src/gui_edit.cpp:433 src/tui_actions.c:191
 #: src/tui_actions.c:372 src/tui_actions.c:424 src/tui_edit.c:80
 #: src/tui_edit.c:212
 msgid "failed to save vault"
 msgstr "فشل حفظ الخزنة"
 
-#: src/gui.cpp:429 src/tui.c:116
-msgid "reloaded"
-msgstr "أُعيد التحميل"
-
-#: src/gui.cpp:435 src/tui.c:195
-msgid "password display on"
-msgstr "عرض كلمة المرور مفعّل"
-
-#: src/gui.cpp:436 src/tui.c:195
-msgid "password display off"
-msgstr "عرض كلمة المرور معطّل"
-
-#: src/gui.cpp:448
-msgid "Number of results for year/month profiles"
-msgstr "عدد النتائج لملفات السنة/الشهر"
-
-#: src/gui.cpp:449
-msgid "Lookback"
-msgstr "السجل"
-
-#: src/gui.cpp:455 src/tui.c:206
+#: src/gui_actions.cpp:329 src/tui_actions.c:166 src/tui_actions.c:199
 #, c-format
-msgid "lookback N=%d"
-msgstr "السجل N=%d"
+msgid "active: %s - %s"
+msgstr "نشط: %s - %s"
 
-#: src/gui.cpp:463 src/tui.c:181
-msgid "logged out"
-msgstr "تم تسجيل الخروج"
-
-#: src/gui_actions.cpp:40 src/tui_actions.c:230
-#, c-format
-msgid "Remove %s?"
-msgstr "هل تريد إزالة %s؟"
-
-#: src/gui_actions.cpp:50 src/tui_actions.c:256
-msgid "New user:"
-msgstr "مستخدم جديد:"
-
-#: src/gui_actions.cpp:57 src/tui_actions.c:261
-msgid "invalid user name"
-msgstr "اسم مستخدم غير صالح"
-
-#: src/gui_actions.cpp:67 src/tui_actions.c:273
-msgid "user already exists"
-msgstr "المستخدم موجود بالفعل"
-
-#: src/gui_actions.cpp:71 src/tui_actions.c:278
-msgid "Passphrase:"
-msgstr "عبارة المرور:"
-
-#: src/gui_actions.cpp:78 src/tui_actions.c:287
-msgid "failed to create user"
-msgstr "تعذّر إنشاء المستخدم"
-
-#: src/gui_actions.cpp:91 src/tui_actions.c:313
-msgid "user created"
-msgstr "تم إنشاء المستخدم"
-
-#: src/gui_actions.cpp:99 src/tui_actions.c:335
-msgid "Profile name:"
-msgstr "اسم الملف التعريفي:"
-
-#: src/gui_actions.cpp:117 src/tui_actions.c:353
-msgid "profile already exists"
-msgstr "الملف التعريفي موجود بالفعل"
-
-#: src/gui_actions.cpp:124 src/tui_actions.c:362
-msgid "failed to add profile"
-msgstr "تعذّر إضافة الملف التعريفي"
-
-#: src/gui_actions.cpp:139 src/tui_actions.c:388
-msgid "profile added"
-msgstr "تمت إضافة الملف التعريفي"
-
-#: src/gui_actions.cpp:149 src/tui_actions.c:394
-msgid "nothing to remove"
-msgstr "لا شيء للحذف"
-
-#: src/gui_actions.cpp:153 src/tui_actions.c:399
-msgid "cannot remove"
-msgstr "تعذّر الحذف"
-
-#: src/gui_actions.cpp:181 src/tui_actions.c:432
-msgid "profile removed"
-msgstr "تمت إزالة الملف التعريفي"
-
-#: src/gui_actions.cpp:191 src/tui_actions.c:444
+#: src/gui_actions.cpp:342 src/tui_actions.c:444
 msgid "remove profiles first"
 msgstr "أزل الملفات التعريفية أولًا"
 
-#: src/gui_actions.cpp:200 src/tui_actions.c:454
+#: src/gui_actions.cpp:353 src/tui_actions.c:454
 msgid "failed to remove user"
 msgstr "تعذرت إزالة المستخدم"
 
-#: src/gui_actions.cpp:216 src/tui_actions.c:470
+#: src/gui_actions.cpp:364 src/tui_actions.c:470
 msgid "user removed"
 msgstr "تمت إزالة المستخدم"
 
-#: src/gui_actions.cpp:221 src/tui_actions.c:319 src/tui_actions.c:476
+#: src/gui_actions.cpp:389 src/tui_actions.c:432
+msgid "profile removed"
+msgstr "تمت إزالة الملف التعريفي"
+
+#: src/gui_actions.cpp:394 src/gui_edit.cpp:346 src/tui_actions.c:319
+#: src/tui_actions.c:476
 msgid "select a user first"
 msgstr "اختر مستخدمًا أولًا"
 
-#: src/gui_actions.cpp:224 src/tui_actions.c:480
-msgid "Salt:"
-msgstr "الملح:"
+#: src/gui_actions.cpp:405
+msgid "invalid salt"
+msgstr "ملح غير صالح"
 
-#: src/gui_actions.cpp:236 src/tui_actions.c:499
+#: src/gui_actions.cpp:411
+msgid "too many salts"
+msgstr "عدد الأملاح كبير جدًا"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:490
+msgid "salt already listed"
+msgstr "الـ salt مدرج بالفعل"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:499
 msgid "salt added"
 msgstr "أُضيف الملح"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:257 src/tui_actions.c:505
+#: src/gui_actions.cpp:426 src/gui_actions.cpp:446 src/tui_actions.c:505
 #: src/tui_actions.c:527
 msgid "no salt selected"
 msgstr "لم يُحدد ملح"
 
-#: src/gui_actions.cpp:246 src/tui_actions.c:509
+#: src/gui_actions.cpp:431 src/tui_actions.c:509
 msgid "failed to remove salt"
 msgstr "فشل حذف الملح"
 
-#: src/gui_actions.cpp:251 src/tui_actions.c:521
+#: src/gui_actions.cpp:441 src/tui_actions.c:521
 msgid "salt removed"
 msgstr "حُذف الملح"
 
-#: src/gui_actions.cpp:261 src/tui_actions.c:531
+#: src/gui_actions.cpp:450 src/tui_actions.c:531
 msgid "select a profile first"
 msgstr "حدد ملف تعريف أولاً"
 
-#: src/gui_actions.cpp:278 src/tui_actions.c:551
-msgid "generate failed"
-msgstr "فشل الإنشاء"
+#: src/gui_actions.cpp:463 src/gui_actions.cpp:465
+#, c-format
+msgid "Copied password for %s"
+msgstr "نُسخت كلمة مرور %s"
 
-#: src/gui_actions.cpp:292 src/gui_actions.cpp:294 src/tui_actions.c:569
-msgid "copied to clipboard"
-msgstr "نُسخ إلى الحافظة"
-
-#: src/gui_actions.cpp:296 src/tui_actions.c:564
+#: src/gui_actions.cpp:467 src/tui_actions.c:564
 msgid "clipboard copy failed"
 msgstr "فشل النسخ إلى الحافظة"
 
-#: src/gui_edit.cpp:31 src/tui_edit.c:80
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display on"
+msgstr "عرض كلمة المرور مفعّل"
+
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display off"
+msgstr "عرض كلمة المرور معطّل"
+
+#: src/gui_actions.cpp:503 src/tui.c:116
+msgid "reloaded"
+msgstr "أُعيد التحميل"
+
+#: src/gui_actions.cpp:512 src/tui.c:181
+msgid "logged out"
+msgstr "تم تسجيل الخروج"
+
+#: src/gui_actions.cpp:533
+msgid "Edit hint"
+msgstr "تحرير التلميح"
+
+#: src/gui_actions.cpp:539
+msgid "Remove user"
+msgstr "إزالة المستخدم"
+
+#: src/gui_actions.cpp:547
+msgid "Remove profile"
+msgstr "إزالة الملف التعريفي"
+
+#: src/gui_edit.cpp:95
+msgid "Hint"
+msgstr "تلميح"
+
+#: src/gui_edit.cpp:97 src/gui_edit.cpp:452
+msgid "OK"
+msgstr "موافق"
+
+#: src/gui_edit.cpp:109 src/tui_actions.c:230
+#, c-format
+msgid "Remove %s?"
+msgstr "هل تريد إزالة %s؟"
+
+#: src/gui_edit.cpp:111 src/gui_edit.cpp:116
+msgid "Remove"
+msgstr "إزالة"
+
+#: src/gui_edit.cpp:133
+msgid "User name"
+msgstr "اسم المستخدم"
+
+#: src/gui_edit.cpp:134
+msgid "Passphrase"
+msgstr "عبارة المرور"
+
+#: src/gui_edit.cpp:135 src/gui_edit.cpp:278
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: src/gui_edit.cpp:136 src/gui_edit.cpp:201 src/gui_edit.cpp:288
+msgid "Hint (optional)"
+msgstr "تلميح (اختياري)"
+
+#: src/gui_edit.cpp:137 src/gui_edit.cpp:289
+msgid "Create"
+msgstr "إنشاء"
+
+#: src/gui_edit.cpp:146 src/tui_actions.c:261
+msgid "invalid user name"
+msgstr "اسم مستخدم غير صالح"
+
+#: src/gui_edit.cpp:160 src/tui_actions.c:273
+msgid "user already exists"
+msgstr "المستخدم موجود بالفعل"
+
+#: src/gui_edit.cpp:169 src/tui_actions.c:287
+msgid "failed to create user"
+msgstr "تعذّر إنشاء المستخدم"
+
+#: src/gui_edit.cpp:184 src/tui_actions.c:313
+msgid "user created"
+msgstr "تم إنشاء المستخدم"
+
+#: src/gui_edit.cpp:202 src/gui_edit.cpp:289
+msgid "Save"
+msgstr "حفظ"
+
+#: src/gui_edit.cpp:207 src/tui_edit.c:80
 msgid "user saved"
 msgstr "تم حفظ المستخدم"
 
-#: src/gui_edit.cpp:34 src/gui_edit.cpp:135 src/tui_edit.c:188
+#: src/gui_edit.cpp:209 src/gui_edit.cpp:296 src/tui_edit.c:188
 msgid "edit cancelled"
 msgstr "أُلغي التحرير"
 
-#: src/gui_edit.cpp:43 src/tui_edit.c:84
-msgid "select a profile to edit"
-msgstr "اختر ملفًا تعريفيًا للتحرير"
+#: src/gui_edit.cpp:227
+msgid "Profile name"
+msgstr "اسم الملف التعريفي"
 
-#: src/gui_edit.cpp:67 src/gui_edit.cpp:151 src/gui_edit.cpp:159
-#: src/tui_edit.c:120
-msgid "Edit profile"
-msgstr "تحرير ملف التعريف"
-
-#: src/gui_edit.cpp:84 src/tui_edit.c:127
-msgid "charset"
+#: src/gui_edit.cpp:236
+msgid "Charset"
 msgstr "مجموعة الأحرف"
 
-#: src/gui_edit.cpp:89 src/tui_edit.c:128
-msgid "type"
-msgstr "النوع"
+#: src/gui_edit.cpp:241
+msgid "KDF"
+msgstr "دالة اشتقاق المفتاح"
 
-#: src/gui_edit.cpp:92 src/tui_edit.c:129
-msgid "length"
+#: src/gui_edit.cpp:244
+msgid "Length"
 msgstr "الطول"
 
-#: src/gui_edit.cpp:101 src/tui_edit.c:130
-msgid "year (@YYYY)"
+#: src/gui_edit.cpp:252
+msgid "Year (@YYYY)"
 msgstr "سنة (@YYYY)"
 
-#: src/gui_edit.cpp:102 src/tui_edit.c:131
-msgid "month (@MM)"
+#: src/gui_edit.cpp:253
+msgid "Month (@MM)"
 msgstr "شهر (@MM)"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:132
-msgid "strategy -A/--alnum"
-msgstr "استراتيجية -A/--alnum"
+#: src/gui_edit.cpp:256
+msgid "Date tag"
+msgstr "وسم التاريخ"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:133
-msgid "strategy -a/--alpha"
-msgstr "استراتيجية -a/--alpha"
+#: src/gui_edit.cpp:260
+msgid "Uppercase and digit"
+msgstr "حرف كبير ورقم"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:134
-msgid "strategy -u/--uppercase"
-msgstr "استراتيجية -u/--uppercase"
+#: src/gui_edit.cpp:260
+msgid "Letter"
+msgstr "حرف"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:135
-msgid "strategy -n/--number"
-msgstr "استراتيجية -n/--number"
+#: src/gui_edit.cpp:260
+msgid "Uppercase"
+msgstr "حرف كبير"
 
-#: src/gui_edit.cpp:106 src/tui_edit.c:136
-msgid "strategy -p/--punct"
-msgstr "استراتيجية -p/--punct"
+#: src/gui_edit.cpp:260
+msgid "Digit"
+msgstr "رقم"
 
-#: src/gui_edit.cpp:111
+#: src/gui_edit.cpp:261
+msgid "Punctuation"
+msgstr "علامة ترقيم"
+
+#: src/gui_edit.cpp:268
+msgid "Must contain"
+msgstr "يجب أن يحتوي على"
+
+#: src/gui_edit.cpp:273
 msgid "Change master password"
 msgstr "تغيير كلمة المرور الرئيسية"
 
-#: src/gui_edit.cpp:115 src/tui_edit.c:137
-msgid "master password"
+#: src/gui_edit.cpp:277
+msgid "Master password"
 msgstr "كلمة المرور الرئيسية"
 
-#: src/gui_edit.cpp:172 src/tui_edit.c:206
+#: src/gui_edit.cpp:303
+msgid "invalid profile name"
+msgstr "اسم ملف تعريفي غير صالح"
+
+#: src/gui_edit.cpp:310 src/tui_actions.c:353
+msgid "profile already exists"
+msgstr "الملف التعريفي موجود بالفعل"
+
+#: src/gui_edit.cpp:370 src/tui_actions.c:362
+msgid "failed to add profile"
+msgstr "تعذّر إضافة الملف التعريفي"
+
+#: src/gui_edit.cpp:383 src/tui_actions.c:388
+msgid "profile added"
+msgstr "تمت إضافة الملف التعريفي"
+
+#: src/gui_edit.cpp:389 src/tui_edit.c:84
+msgid "select a profile to edit"
+msgstr "اختر ملفًا تعريفيًا للتحرير"
+
+#: src/gui_edit.cpp:426 src/tui_edit.c:206
 msgid "failed to update profile"
 msgstr "فشل تحديث ملف التعريف"
 
-#: src/gui_edit.cpp:184 src/tui_edit.c:218
+#: src/gui_edit.cpp:437 src/tui_edit.c:218
 msgid "profile saved"
 msgstr "تم حفظ ملف التعريف"
+
+#: src/gui_edit.cpp:443
+msgid "Lookback needs a profile with a year or month tag"
+msgstr "يتطلب السجل ملفًا تعريفيًا بوسم سنة أو شهر"
+
+#: src/gui_edit.cpp:448
+msgid "Number of results for year/month profiles"
+msgstr "عدد النتائج لملفات السنة/الشهر"
+
+#: src/gui_edit.cpp:459 src/tui.c:206
+#, c-format
+msgid "lookback N=%d"
+msgstr "السجل N=%d"
+
+#: src/gui_edit.cpp:470
+msgid "Search or add a salt"
+msgstr "البحث عن ملح أو إضافته"
+
+#: src/gui_edit.cpp:471
+msgid "Add salt / copy password"
+msgstr "إضافة ملح / نسخ كلمة المرور"
+
+#: src/gui_edit.cpp:475
+msgid "Toggle grid and list"
+msgstr "التبديل بين الشبكة والقائمة"
+
+#: src/gui_edit.cpp:476
+msgid "Zoom"
+msgstr "التحجيم"
+
+#: src/gui_edit.cpp:497
+msgid "Key-derived password manager"
+msgstr "مدير كلمات المرور المشتقة من مفتاح"
+
+#: src/gui_edit.cpp:501
+msgid "Icons: Tabler Icons (MIT)"
+msgstr "الأيقونات: Tabler Icons (MIT)"
 
 #: src/gui_load.c:40 src/gui_load.c:45
 #, c-format
@@ -952,13 +1106,37 @@ msgstr "تم تسجيل الدخول"
 msgid "no selection"
 msgstr "لا تحديد"
 
+#: src/tui_actions.c:256
+msgid "New user:"
+msgstr "مستخدم جديد:"
+
+#: src/tui_actions.c:278
+msgid "Passphrase:"
+msgstr "عبارة المرور:"
+
+#: src/tui_actions.c:335
+msgid "Profile name:"
+msgstr "اسم الملف التعريفي:"
+
+#: src/tui_actions.c:394
+msgid "nothing to remove"
+msgstr "لا شيء للحذف"
+
+#: src/tui_actions.c:399
+msgid "cannot remove"
+msgstr "تعذّر الحذف"
+
+#: src/tui_actions.c:480
+msgid "Salt:"
+msgstr "الملح:"
+
 #: src/tui_actions.c:484
 msgid "salt list full"
 msgstr "قائمة الأملاح ممتلئة"
 
-#: src/tui_actions.c:490
-msgid "salt already listed"
-msgstr "الـ salt مدرج بالفعل"
+#: src/tui_actions.c:569
+msgid "copied to clipboard"
+msgstr "نُسخ إلى الحافظة"
 
 #: src/tui_draw.c:15
 msgid "kdp TUI help"
@@ -1040,6 +1218,14 @@ msgstr "الأملاح"
 msgid "show"
 msgstr "عرض"
 
+#: src/tui_draw.c:124
+msgid "*new user*"
+msgstr "*مستخدم جديد*"
+
+#: src/tui_draw.c:252 src/tui_edit.c:138
+msgid "hint"
+msgstr "تلميح"
+
 #: src/tui_draw.c:256
 msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
 msgstr "Tab: جزء  Enter: تفعيل/نسخ  a/Ins: إضافة  d/Del: حذف  e: تحرير  ?: مساعدة"
@@ -1047,6 +1233,50 @@ msgstr "Tab: جزء  Enter: تفعيل/نسخ  a/Ins: إضافة  d/Del: حذف 
 #: src/tui_edit.c:57
 msgid "no profile selected"
 msgstr "لم يُحدد ملف تعريف"
+
+#: src/tui_edit.c:127
+msgid "charset"
+msgstr "مجموعة الأحرف"
+
+#: src/tui_edit.c:128
+msgid "type"
+msgstr "النوع"
+
+#: src/tui_edit.c:129
+msgid "length"
+msgstr "الطول"
+
+#: src/tui_edit.c:130
+msgid "year (@YYYY)"
+msgstr "سنة (@YYYY)"
+
+#: src/tui_edit.c:131
+msgid "month (@MM)"
+msgstr "شهر (@MM)"
+
+#: src/tui_edit.c:132
+msgid "strategy -A/--alnum"
+msgstr "استراتيجية -A/--alnum"
+
+#: src/tui_edit.c:133
+msgid "strategy -a/--alpha"
+msgstr "استراتيجية -a/--alpha"
+
+#: src/tui_edit.c:134
+msgid "strategy -u/--uppercase"
+msgstr "استراتيجية -u/--uppercase"
+
+#: src/tui_edit.c:135
+msgid "strategy -n/--number"
+msgstr "استراتيجية -n/--number"
+
+#: src/tui_edit.c:136
+msgid "strategy -p/--punct"
+msgstr "استراتيجية -p/--punct"
+
+#: src/tui_edit.c:137
+msgid "master password"
+msgstr "كلمة المرور الرئيسية"
 
 #: src/tui_edit.c:144 src/tui_edit.c:146
 msgid "yes"

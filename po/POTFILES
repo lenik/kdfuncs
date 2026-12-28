@@ -12,6 +12,8 @@ src/gui.cpp
 src/gui_actions.cpp
 src/gui_edit.cpp
 src/gui_load.c
+src/gui_theme.cpp
+src/gui_widgets.cpp
 src/kdf.c
 src/kdp.c
 src/session.c

@@ -9,7 +9,7 @@ Version:        %{version}
 Release:        1%{?dist}
 Summary:        Key-derived password manager (kdp)
 
-License:        AGPL-3.0-or-later
+License:        AGPL-3.0-or-later AND MIT
 URL:            https://github.com/lenik/kdfuncs
 Packager:       Lenik <kdfuncs@bodz.net>
 Source0:        %{name}-%{srcversion}.tar.xz
@@ -54,6 +54,7 @@ meson install -C build --destdir=%{buildroot}
 %files
 %{_bindir}/kdp
 %{_libdir}/%{name}/
+%{_datadir}/kdfuncs/
 %{_datadir}/bash-completion/completions/kdp
 %{_mandir}/man1/kdp.1*
 %{_mandir}/*/man1/kdp.1*

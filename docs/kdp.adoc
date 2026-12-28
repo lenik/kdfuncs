@@ -50,7 +50,7 @@ plain text.
   Start the TUI (default when no command or salts are given).
 
 *-g, --gui*::
-  Start the wxWidgets GUI (same behavior as the TUI).
+  Start the wxWidgets GUI.
 
 *-P, --passphrase* _PASSPHRASE_::
   Candidate unlock passphrase (may be empty). Repeatable: each value is tried
@@ -183,10 +183,13 @@ and copies.
 lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
 Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 Color highlights follow *--color* (*auto* by default).
-*-g/--gui* opens a wxWidgets window with the same tree/salts workflow.
+*-g/--gui* opens the wxWidgets GUI. The sidebar lists users and profiles
+(right-click to edit or remove). The search box filters salts and adds a new
+salt on *Enter*. Double-click a salt to copy its password. *F1* lists the
+keyboard shortcuts.
 
 The TUI, GUI, and shell remember the passphrase of each unlocked user in
-memory until logout or exit. Unlocked users are marked `+`.
+memory until logout or exit. The TUI marks unlocked users with `+`; the GUI shows an open lock icon.
 
 == Derivation
 

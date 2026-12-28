@@ -38,6 +38,7 @@ datadir = prefix / get_option('datadir')
 mandir = prefix / get_option('mandir')
 localedir = prefix / get_option('localedir')
 pkgdocdir = datadir / 'doc' / meson.project_name()
+pkgdatadir = datadir / meson.project_name()
 
 config_h = configuration_data()
 config_h.set_quoted('PROJECT_VERSION', meson.project_version())
@@ -62,7 +63,7 @@ endif
 
 wx_dep = dependency(
     'wxwidgets',
-    version: '>=3.0',
+    version: '>=3.2',
     modules: ['std'],
     required: get_option('gui'),
 )
@@ -111,17 +112,28 @@ kdp_deps = [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep]
 kdp_c_args = bas_args
 if build_gui
     gui_dir = prefix / get_option('libdir') / meson.project_name()
+    icon_dir = pkgdatadir / 'tabler-icons' / 'outline'
     gui_mod = shared_module(
         'kdp-gui',
-        ['src/gui.cpp', 'src/gui_actions.cpp', 'src/gui_edit.cpp'],
+        [
+            'src/gui.cpp',
+            'src/gui_actions.cpp',
+            'src/gui_edit.cpp',
+            'src/gui_theme.cpp',
+            'src/gui_widgets.cpp',
+        ],
         name_prefix: '',
         name_suffix: 'so',
         include_directories: inc,
         dependencies: [wx_dep, bas_c_dep, libcrypto_dep],
-        cpp_args: bas_args,
+        cpp_args: bas_args + ['-DGUI_ICON_DIR="' + icon_dir + '"'],
         override_options: ['b_lundef=false'],
         install: true,
         install_dir: gui_dir,
+    )
+    install_subdir(
+        'data/tabler-icons',
+        install_dir: pkgdatadir,
     )
     kdp_c_args += ['-DHAVE_GUI', '-DGUI_MODULE_NAME="kdp-gui.so"', '-DGUI_MODULE_DIR="' + gui_dir + '"']
     kdp_deps += [meson.get_compiler('c').find_library('dl', required: false)]

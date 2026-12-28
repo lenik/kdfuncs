@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:53+0800\n"
+"POT-Creation-Date: 2026-12-28 19:01+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Hint: %s\n"
 msgstr "Hinweis: %s\n"
 
-#: src/auth.c:148 src/gui.cpp:263
+#: src/auth.c:148 src/gui_actions.cpp:239 src/gui_actions.cpp:272
 #, c-format
 msgid "Passphrase for %s:"
 msgstr "Passphrase für %s:"
@@ -304,8 +304,8 @@ msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "TUI-Modus (Standard ohne SALT/COMMAND)\n"
 
 #: src/cli_help.c:234
-msgid "wxWidgets GUI (same behavior as TUI)\n"
-msgstr "wxWidgets-GUI (gleiches Verhalten wie TUI)\n"
+msgid "wxWidgets GUI\n"
+msgstr "wxWidgets-GUI\n"
 
 #: src/cli_help.c:236
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
@@ -369,9 +369,8 @@ msgstr "kdp: Tresor für %s konnte nicht geladen werden\n"
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: Tresor konnte nicht gespeichert werden\n"
 
-#: src/cli_help.c:344 src/gui_actions.cpp:12 src/gui_edit.cpp:27
-#: src/tui_actions.c:283 src/tui_actions.c:367 src/tui_edit.c:67
-#: src/tui_edit.c:299
+#: src/cli_help.c:344 src/tui_actions.c:283 src/tui_actions.c:367
+#: src/tui_edit.c:67 src/tui_edit.c:299
 msgid "Hint (optional):"
 msgstr "Hinweis (optional):"
 
@@ -391,6 +390,7 @@ msgid "kdp: invalid length\n"
 msgstr "kdp: ungültige Länge\n"
 
 #: src/cli_profile.c:130
+#, c-format
 msgid "kdp: invalid derivation version: %s\n"
 msgstr "kdp: ungültige Ableitungsversion: %s\n"
 
@@ -404,8 +404,7 @@ msgstr "kdp: USER erforderlich\n"
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/cli_profile.c:218 src/gui_actions.cpp:106 src/tui_actions.c:340
-#: src/tui_edit.c:293
+#: src/cli_profile.c:218 src/tui_actions.c:340 src/tui_edit.c:293
 msgid "Master key password:"
 msgstr "Master-Key-Passwort:"
 
@@ -549,351 +548,506 @@ msgstr "kdp: Kopieren in die Zwischenablage fehlgeschlagen\n"
 msgid "kdp: failed to copy to primary selection\n"
 msgstr "kdp: Kopieren in die Primärselektion fehlgeschlagen\n"
 
-#: src/gui.cpp:50
-msgid "&New user"
-msgstr "&Neuer Benutzer"
+#: src/gui.cpp:160
+msgid "Theme"
+msgstr "Design"
 
-#: src/gui.cpp:51
-msgid "&Log out"
-msgstr "&Abmelden"
+#: src/gui.cpp:162 src/gui_edit.cpp:464
+msgid "Keyboard shortcuts"
+msgstr "Tastenkürzel"
 
-#: src/gui.cpp:52
-msgid "&Reload"
-msgstr "&Neu laden"
+#: src/gui.cpp:164
+msgid "About"
+msgstr "Über"
 
-#: src/gui.cpp:54
-msgid "&Quit"
-msgstr "&Beenden"
+#: src/gui.cpp:166 src/gui_edit.cpp:479
+msgid "Log out"
+msgstr "Abmelden"
 
-#: src/gui.cpp:55
-msgid "&File"
-msgstr "&Datei"
+#: src/gui.cpp:168 src/gui_edit.cpp:480
+msgid "Exit"
+msgstr "Beenden"
 
-#: src/gui.cpp:58
-msgid "&Add"
-msgstr "&Hinzufügen"
+#: src/gui.cpp:202
+msgid "USERS"
+msgstr "BENUTZER"
 
-#: src/gui.cpp:59
-msgid "Add &salt"
-msgstr "&Salt hinzufügen"
+#: src/gui.cpp:202 src/gui.cpp:397 src/gui.cpp:398 src/gui_edit.cpp:131
+#: src/gui_edit.cpp:467
+msgid "New user"
+msgstr "Neuer Benutzer"
 
-#: src/gui.cpp:60
-msgid "&Remove"
-msgstr "&Entfernen"
+#: src/gui.cpp:215
+msgid "PROFILES"
+msgstr "PROFILE"
 
-#: src/gui.cpp:61
-msgid "&Edit profile"
-msgstr "Profil &bearbeiten"
+#: src/gui.cpp:215 src/gui.cpp:402 src/gui.cpp:403 src/gui_actions.cpp:534
+#: src/gui_edit.cpp:357 src/gui_edit.cpp:468
+msgid "New profile"
+msgstr "Neues Profil"
 
-#: src/gui.cpp:63
-msgid "&Generate"
-msgstr "&Erzeugen"
+#: src/gui.cpp:252 src/gui.cpp:392 src/gui.cpp:394 src/gui_actions.cpp:545
+#: src/gui_edit.cpp:412 src/gui_edit.cpp:469 src/tui_edit.c:120
+msgid "Edit profile"
+msgstr "Profil bearbeiten"
 
-#: src/gui.cpp:64
-msgid "Toggle &password display"
-msgstr "&Passwortanzeige umschalten"
+#: src/gui.cpp:253 src/gui.cpp:459 src/gui_edit.cpp:473
+msgid "Show or hide passwords"
+msgstr "Passwörter ein- oder ausblenden"
 
-#: src/gui.cpp:65
-msgid "&Lookback..."
-msgstr "&Rückblick..."
+#: src/gui.cpp:254 src/gui_edit.cpp:447 src/gui_edit.cpp:474
+msgid "Lookback"
+msgstr "Rückblick"
 
-#: src/gui.cpp:66
-msgid "&Edit"
-msgstr "&Bearbeiten"
+#: src/gui.cpp:255
+msgid "Zoom out"
+msgstr "Verkleinern"
 
-#: src/gui.cpp:75
+#: src/gui.cpp:256
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+#: src/gui.cpp:257
+msgid "Grid view"
+msgstr "Rasteransicht"
+
+#: src/gui.cpp:262
+msgid "List view"
+msgstr "Listenansicht"
+
+#: src/gui.cpp:267 src/gui_edit.cpp:478
+msgid "Reload"
+msgstr "Neu laden"
+
+#: src/gui.cpp:275
+msgid "Search or type a new salt and press Enter"
+msgstr "Suchen oder neuen Salt eingeben und Enter drücken"
+
+#: src/gui.cpp:281
+msgid "Add salt"
+msgstr "Salt hinzufügen"
+
+#: src/gui.cpp:282
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: src/gui.cpp:315
+msgid "Double-click a salt to copy its password"
+msgstr "Doppelklick auf einen Salt kopiert sein Passwort"
+
+#: src/gui.cpp:341
+msgid "No profile selected"
+msgstr "Kein Profil gewählt"
+
+#: src/gui.cpp:343
+msgid "Welcome to kdp"
+msgstr "Willkommen bei kdp"
+
+#: src/gui.cpp:344
+msgid "Create a user to get started"
+msgstr "Legen Sie zum Start einen Benutzer an"
+
+#: src/gui.cpp:377
+msgid "Profile"
+msgstr "Profil"
+
+#: src/gui.cpp:418
 msgid "Salt"
 msgstr "Salt-Wert"
 
-#: src/gui.cpp:76
-msgid "Password"
-msgstr "Passwort"
-
-#: src/gui.cpp:102
-msgid "Enter activates user/profile; Insert adds; Delete removes"
-msgstr "Enter aktiviert Benutzer/Profil; Einfg fügt hinzu; Entf entfernt"
-
-#: src/gui.cpp:188 src/tui_draw.c:124
-msgid "*new user*"
-msgstr "*neuer Benutzer*"
-
-#: src/gui.cpp:225 src/tui_draw.c:224
+#: src/gui.cpp:444 src/gui_widgets.cpp:321 src/tui_draw.c:224
 msgid "(generate failed)"
 msgstr "(Erzeugen fehlgeschlagen)"
 
-#: src/gui.cpp:260 src/gui.cpp:350 src/gui_actions.cpp:62
-#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:186
-#: src/gui_actions.cpp:270 src/gui_edit.cpp:24 src/gui_edit.cpp:52
-#: src/gui_edit.cpp:165 src/tui_actions.c:180 src/tui_actions.c:268
+#: src/gui.cpp:453 src/gui.cpp:454 src/gui_actions.cpp:554 src/gui_edit.cpp:472
+msgid "Copy password"
+msgstr "Passwort kopieren"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Hide passwords"
+msgstr "Passwörter ausblenden"
+
+#: src/gui.cpp:460 src/gui_actions.cpp:557
+msgid "Show passwords"
+msgstr "Passwörter anzeigen"
+
+#: src/gui.cpp:462 src/gui.cpp:463 src/gui_actions.cpp:560 src/gui_edit.cpp:477
+msgid "Remove salt"
+msgstr "Salt entfernen"
+
+#: src/gui_actions.cpp:169
+msgid "No users yet"
+msgstr "Noch keine Benutzer"
+
+#: src/gui_actions.cpp:169
+msgid "Press Ctrl+N to create your first user"
+msgstr "Drücken Sie Ctrl+N, um den ersten Benutzer anzulegen"
+
+#: src/gui_actions.cpp:171
+msgid "No matching salt"
+msgstr "Kein passender Salt"
+
+#: src/gui_actions.cpp:171
+msgid "Press Enter to add this salt"
+msgstr "Drücken Sie Enter, um diesen Salt hinzuzufügen"
+
+#: src/gui_actions.cpp:173
+msgid "No salts yet"
+msgstr "Noch keine Salts"
+
+#: src/gui_actions.cpp:174
+msgid "Type a site or service name above and press Enter"
+msgstr "Geben Sie oben eine Website oder einen Dienst ein und drücken Sie Enter"
+
+#: src/gui_actions.cpp:177
+msgid "%d salts"
+msgstr "%d Salts"
+
+#: src/gui_actions.cpp:205 src/gui_actions.cpp:236 src/gui_actions.cpp:310
+#: src/gui_actions.cpp:335 src/gui_actions.cpp:378 src/gui_edit.cpp:155
+#: src/gui_edit.cpp:196 src/gui_edit.cpp:363 src/gui_edit.cpp:398
+#: src/gui_edit.cpp:418 src/tui_actions.c:180 src/tui_actions.c:268
 #: src/tui_actions.c:347 src/tui_actions.c:414 src/tui_actions.c:439
 #: src/tui_actions.c:542 src/tui_edit.c:73 src/tui_edit.c:95 src/tui_edit.c:200
 msgid "failed to load vault"
 msgstr "Tresor laden fehlgeschlagen"
 
-#: src/gui.cpp:266 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
-msgid "hint"
-msgstr "Hinweis"
+#: src/gui_actions.cpp:218 src/tui_actions.c:551
+msgid "generate failed"
+msgstr "Erzeugen fehlgeschlagen"
 
-#: src/gui.cpp:272 src/gui_actions.cpp:22 src/gui_actions.cpp:27
-#: src/gui_actions.cpp:43 src/gui_actions.cpp:52 src/gui_actions.cpp:101
-#: src/gui_actions.cpp:226 src/tui_actions.c:220 src/tui_actions.c:235
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:249 src/gui_actions.cpp:527
+msgid "Unlock"
+msgstr "Entsperren"
+
+#: src/gui_actions.cpp:244 src/gui_edit.cpp:123 src/gui_edit.cpp:141
+#: src/gui_edit.cpp:296 src/tui_actions.c:220 src/tui_actions.c:235
 #: src/tui_actions.c:248 src/tui_edit.c:68
 msgid "cancelled"
 msgstr "abgebrochen"
 
-#: src/gui.cpp:277 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
+#: src/gui_actions.cpp:249 src/util.c:80
 msgid "Confirm:"
 msgstr "Bestätigen:"
 
-#: src/gui.cpp:280 src/gui_actions.cpp:31 src/gui_edit.cpp:150
+#: src/gui_actions.cpp:254 src/gui_edit.cpp:150 src/gui_edit.cpp:328
 msgid "entries do not match"
 msgstr "Eingaben stimmen nicht überein"
 
-#: src/gui.cpp:287 src/tui_actions.c:130
-msgid "invalid passphrase"
-msgstr "ungültige Passphrase"
-
-#: src/gui.cpp:293
+#: src/gui_actions.cpp:260
 msgid "failed to create vault passphrase"
 msgstr "Passphrase anlegen fehlgeschlagen"
 
-#: src/gui.cpp:303 src/tui_actions.c:299
+#: src/gui_actions.cpp:270 src/gui_actions.cpp:271 src/tui_actions.c:130
+msgid "invalid passphrase"
+msgstr "ungültige Passphrase"
+
+#: src/gui_actions.cpp:281 src/tui_actions.c:299
 msgid "failed to save session"
 msgstr "Sitzung speichern fehlgeschlagen"
 
-#: src/gui.cpp:337 src/tui_actions.c:168
+#: src/gui_actions.cpp:304 src/gui_actions.cpp:530 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "aktiv: %s"
 
-#: src/gui.cpp:339 src/gui.cpp:368 src/tui_actions.c:166 src/tui_actions.c:199
-#, c-format
-msgid "active: %s - %s"
-msgstr "aktiv: %s - %s"
-
-#: src/gui.cpp:355 src/gui_edit.cpp:58 src/tui_actions.c:185
+#: src/gui_actions.cpp:315 src/gui_edit.cpp:404 src/tui_actions.c:185
 #: src/tui_actions.c:419 src/tui_edit.c:101
 msgid "profile not found"
 msgstr "Profil nicht gefunden"
 
-#: src/gui.cpp:361 src/gui_actions.cpp:131 src/gui_actions.cpp:172
-#: src/gui_edit.cpp:32 src/gui_edit.cpp:179 src/tui_actions.c:191
+#: src/gui_actions.cpp:322 src/gui_actions.cpp:385 src/gui_edit.cpp:207
+#: src/gui_edit.cpp:378 src/gui_edit.cpp:433 src/tui_actions.c:191
 #: src/tui_actions.c:372 src/tui_actions.c:424 src/tui_edit.c:80
 #: src/tui_edit.c:212
 msgid "failed to save vault"
 msgstr "Tresor speichern fehlgeschlagen"
 
-#: src/gui.cpp:429 src/tui.c:116
-msgid "reloaded"
-msgstr "neu geladen"
-
-#: src/gui.cpp:435 src/tui.c:195
-msgid "password display on"
-msgstr "Passwortanzeige an"
-
-#: src/gui.cpp:436 src/tui.c:195
-msgid "password display off"
-msgstr "Passwortanzeige aus"
-
-#: src/gui.cpp:448
-msgid "Number of results for year/month profiles"
-msgstr "Anzahl der Ergebnisse für Jahr/Monat-Profile"
-
-#: src/gui.cpp:449
-msgid "Lookback"
-msgstr "Rückblick"
-
-#: src/gui.cpp:455 src/tui.c:206
+#: src/gui_actions.cpp:329 src/tui_actions.c:166 src/tui_actions.c:199
 #, c-format
-msgid "lookback N=%d"
-msgstr "Lookback N=%d"
+msgid "active: %s - %s"
+msgstr "aktiv: %s - %s"
 
-#: src/gui.cpp:463 src/tui.c:181
-msgid "logged out"
-msgstr "abgemeldet"
-
-#: src/gui_actions.cpp:40 src/tui_actions.c:230
-#, c-format
-msgid "Remove %s?"
-msgstr "%s entfernen?"
-
-#: src/gui_actions.cpp:50 src/tui_actions.c:256
-msgid "New user:"
-msgstr "Neuer Benutzer:"
-
-#: src/gui_actions.cpp:57 src/tui_actions.c:261
-msgid "invalid user name"
-msgstr "ungültiger Benutzername"
-
-#: src/gui_actions.cpp:67 src/tui_actions.c:273
-msgid "user already exists"
-msgstr "Benutzer existiert bereits"
-
-#: src/gui_actions.cpp:71 src/tui_actions.c:278
-msgid "Passphrase:"
-msgstr "Geheimphrase:"
-
-#: src/gui_actions.cpp:78 src/tui_actions.c:287
-msgid "failed to create user"
-msgstr "Benutzer konnte nicht erstellt werden"
-
-#: src/gui_actions.cpp:91 src/tui_actions.c:313
-msgid "user created"
-msgstr "Benutzer erstellt"
-
-#: src/gui_actions.cpp:99 src/tui_actions.c:335
-msgid "Profile name:"
-msgstr "Profilname:"
-
-#: src/gui_actions.cpp:117 src/tui_actions.c:353
-msgid "profile already exists"
-msgstr "Profil existiert bereits"
-
-#: src/gui_actions.cpp:124 src/tui_actions.c:362
-msgid "failed to add profile"
-msgstr "Profil konnte nicht hinzugefügt werden"
-
-#: src/gui_actions.cpp:139 src/tui_actions.c:388
-msgid "profile added"
-msgstr "Profil hinzugefügt"
-
-#: src/gui_actions.cpp:149 src/tui_actions.c:394
-msgid "nothing to remove"
-msgstr "nichts zu entfernen"
-
-#: src/gui_actions.cpp:153 src/tui_actions.c:399
-msgid "cannot remove"
-msgstr "kann nicht entfernt werden"
-
-#: src/gui_actions.cpp:181 src/tui_actions.c:432
-msgid "profile removed"
-msgstr "Profil entfernt"
-
-#: src/gui_actions.cpp:191 src/tui_actions.c:444
+#: src/gui_actions.cpp:342 src/tui_actions.c:444
 msgid "remove profiles first"
 msgstr "zuerst Profile entfernen"
 
-#: src/gui_actions.cpp:200 src/tui_actions.c:454
+#: src/gui_actions.cpp:353 src/tui_actions.c:454
 msgid "failed to remove user"
 msgstr "Benutzer konnte nicht entfernt werden"
 
-#: src/gui_actions.cpp:216 src/tui_actions.c:470
+#: src/gui_actions.cpp:364 src/tui_actions.c:470
 msgid "user removed"
 msgstr "Benutzer entfernt"
 
-#: src/gui_actions.cpp:221 src/tui_actions.c:319 src/tui_actions.c:476
+#: src/gui_actions.cpp:389 src/tui_actions.c:432
+msgid "profile removed"
+msgstr "Profil entfernt"
+
+#: src/gui_actions.cpp:394 src/gui_edit.cpp:346 src/tui_actions.c:319
+#: src/tui_actions.c:476
 msgid "select a user first"
 msgstr "zuerst einen Benutzer wählen"
 
-#: src/gui_actions.cpp:224 src/tui_actions.c:480
-msgid "Salt:"
-msgstr "Salt-Wert:"
+#: src/gui_actions.cpp:405
+msgid "invalid salt"
+msgstr "ungültiger Salt"
 
-#: src/gui_actions.cpp:236 src/tui_actions.c:499
+#: src/gui_actions.cpp:411
+msgid "too many salts"
+msgstr "zu viele Salts"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:490
+msgid "salt already listed"
+msgstr "Salt bereits vorhanden"
+
+#: src/gui_actions.cpp:421 src/tui_actions.c:499
 msgid "salt added"
 msgstr "Salt hinzugefügt"
 
-#: src/gui_actions.cpp:242 src/gui_actions.cpp:257 src/tui_actions.c:505
+#: src/gui_actions.cpp:426 src/gui_actions.cpp:446 src/tui_actions.c:505
 #: src/tui_actions.c:527
 msgid "no salt selected"
 msgstr "kein Salt gewählt"
 
-#: src/gui_actions.cpp:246 src/tui_actions.c:509
+#: src/gui_actions.cpp:431 src/tui_actions.c:509
 msgid "failed to remove salt"
 msgstr "Salt entfernen fehlgeschlagen"
 
-#: src/gui_actions.cpp:251 src/tui_actions.c:521
+#: src/gui_actions.cpp:441 src/tui_actions.c:521
 msgid "salt removed"
 msgstr "Salt entfernt"
 
-#: src/gui_actions.cpp:261 src/tui_actions.c:531
+#: src/gui_actions.cpp:450 src/tui_actions.c:531
 msgid "select a profile first"
 msgstr "zuerst Profil wählen"
 
-#: src/gui_actions.cpp:278 src/tui_actions.c:551
-msgid "generate failed"
-msgstr "Erzeugen fehlgeschlagen"
+#: src/gui_actions.cpp:463 src/gui_actions.cpp:465
+#, c-format
+msgid "Copied password for %s"
+msgstr "Passwort für %s kopiert"
 
-#: src/gui_actions.cpp:292 src/gui_actions.cpp:294 src/tui_actions.c:569
-msgid "copied to clipboard"
-msgstr "in die Zwischenablage kopiert"
-
-#: src/gui_actions.cpp:296 src/tui_actions.c:564
+#: src/gui_actions.cpp:467 src/tui_actions.c:564
 msgid "clipboard copy failed"
 msgstr "Kopieren fehlgeschlagen"
 
-#: src/gui_edit.cpp:31 src/tui_edit.c:80
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display on"
+msgstr "Passwortanzeige an"
+
+#: src/gui_actions.cpp:485 src/tui.c:195
+msgid "password display off"
+msgstr "Passwortanzeige aus"
+
+#: src/gui_actions.cpp:503 src/tui.c:116
+msgid "reloaded"
+msgstr "neu geladen"
+
+#: src/gui_actions.cpp:512 src/tui.c:181
+msgid "logged out"
+msgstr "abgemeldet"
+
+#: src/gui_actions.cpp:533
+msgid "Edit hint"
+msgstr "Hinweis bearbeiten"
+
+#: src/gui_actions.cpp:539
+msgid "Remove user"
+msgstr "Benutzer entfernen"
+
+#: src/gui_actions.cpp:547
+msgid "Remove profile"
+msgstr "Profil entfernen"
+
+#: src/gui_edit.cpp:95
+msgid "Hint"
+msgstr "Hinweis"
+
+#: src/gui_edit.cpp:97 src/gui_edit.cpp:452
+msgid "OK"
+msgstr "In Ordnung"
+
+#: src/gui_edit.cpp:109 src/tui_actions.c:230
+#, c-format
+msgid "Remove %s?"
+msgstr "%s entfernen?"
+
+#: src/gui_edit.cpp:111 src/gui_edit.cpp:116
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/gui_edit.cpp:133
+msgid "User name"
+msgstr "Benutzername"
+
+#: src/gui_edit.cpp:134
+msgid "Passphrase"
+msgstr "Geheimphrase"
+
+#: src/gui_edit.cpp:135 src/gui_edit.cpp:278
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: src/gui_edit.cpp:136 src/gui_edit.cpp:201 src/gui_edit.cpp:288
+msgid "Hint (optional)"
+msgstr "Hinweis (optional)"
+
+#: src/gui_edit.cpp:137 src/gui_edit.cpp:289
+msgid "Create"
+msgstr "Erstellen"
+
+#: src/gui_edit.cpp:146 src/tui_actions.c:261
+msgid "invalid user name"
+msgstr "ungültiger Benutzername"
+
+#: src/gui_edit.cpp:160 src/tui_actions.c:273
+msgid "user already exists"
+msgstr "Benutzer existiert bereits"
+
+#: src/gui_edit.cpp:169 src/tui_actions.c:287
+msgid "failed to create user"
+msgstr "Benutzer konnte nicht erstellt werden"
+
+#: src/gui_edit.cpp:184 src/tui_actions.c:313
+msgid "user created"
+msgstr "Benutzer erstellt"
+
+#: src/gui_edit.cpp:202 src/gui_edit.cpp:289
+msgid "Save"
+msgstr "Speichern"
+
+#: src/gui_edit.cpp:207 src/tui_edit.c:80
 msgid "user saved"
 msgstr "Benutzer gespeichert"
 
-#: src/gui_edit.cpp:34 src/gui_edit.cpp:135 src/tui_edit.c:188
+#: src/gui_edit.cpp:209 src/gui_edit.cpp:296 src/tui_edit.c:188
 msgid "edit cancelled"
 msgstr "Bearbeitung abgebrochen"
 
-#: src/gui_edit.cpp:43 src/tui_edit.c:84
-msgid "select a profile to edit"
-msgstr "Profil zum Bearbeiten wählen"
+#: src/gui_edit.cpp:227
+msgid "Profile name"
+msgstr "Profilname"
 
-#: src/gui_edit.cpp:67 src/gui_edit.cpp:151 src/gui_edit.cpp:159
-#: src/tui_edit.c:120
-msgid "Edit profile"
-msgstr "Profil bearbeiten"
-
-#: src/gui_edit.cpp:84 src/tui_edit.c:127
-msgid "charset"
+#: src/gui_edit.cpp:236
+msgid "Charset"
 msgstr "Zeichensatz"
 
-#: src/gui_edit.cpp:89 src/tui_edit.c:128
-msgid "type"
-msgstr "Typ"
+#: src/gui_edit.cpp:241
+msgid "KDF"
+msgstr "KDF-Verfahren"
 
-#: src/gui_edit.cpp:92 src/tui_edit.c:129
-msgid "length"
+#: src/gui_edit.cpp:244
+msgid "Length"
 msgstr "Länge"
 
-#: src/gui_edit.cpp:101 src/tui_edit.c:130
-msgid "year (@YYYY)"
+#: src/gui_edit.cpp:252
+msgid "Year (@YYYY)"
 msgstr "Jahr (@YYYY)"
 
-#: src/gui_edit.cpp:102 src/tui_edit.c:131
-msgid "month (@MM)"
+#: src/gui_edit.cpp:253
+msgid "Month (@MM)"
 msgstr "Monat (@MM)"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:132
-msgid "strategy -A/--alnum"
-msgstr "Strategie -A/--alnum"
+#: src/gui_edit.cpp:256
+msgid "Date tag"
+msgstr "Datumsanhang"
 
-#: src/gui_edit.cpp:104 src/tui_edit.c:133
-msgid "strategy -a/--alpha"
-msgstr "Strategie -a/--alpha"
+#: src/gui_edit.cpp:260
+msgid "Uppercase and digit"
+msgstr "Großbuchstabe und Ziffer"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:134
-msgid "strategy -u/--uppercase"
-msgstr "Strategie -u/--uppercase"
+#: src/gui_edit.cpp:260
+msgid "Letter"
+msgstr "Buchstabe"
 
-#: src/gui_edit.cpp:105 src/tui_edit.c:135
-msgid "strategy -n/--number"
-msgstr "Strategie -n/--number"
+#: src/gui_edit.cpp:260
+msgid "Uppercase"
+msgstr "Großbuchstabe"
 
-#: src/gui_edit.cpp:106 src/tui_edit.c:136
-msgid "strategy -p/--punct"
-msgstr "Strategie -p/--punct"
+#: src/gui_edit.cpp:260
+msgid "Digit"
+msgstr "Ziffer"
 
-#: src/gui_edit.cpp:111
+#: src/gui_edit.cpp:261
+msgid "Punctuation"
+msgstr "Satzzeichen"
+
+#: src/gui_edit.cpp:268
+msgid "Must contain"
+msgstr "Muss enthalten"
+
+#: src/gui_edit.cpp:273
 msgid "Change master password"
 msgstr "Hauptpasswort ändern"
 
-#: src/gui_edit.cpp:115 src/tui_edit.c:137
-msgid "master password"
+#: src/gui_edit.cpp:277
+msgid "Master password"
 msgstr "Hauptpasswort"
 
-#: src/gui_edit.cpp:172 src/tui_edit.c:206
+#: src/gui_edit.cpp:303
+msgid "invalid profile name"
+msgstr "ungültiger Profilname"
+
+#: src/gui_edit.cpp:310 src/tui_actions.c:353
+msgid "profile already exists"
+msgstr "Profil existiert bereits"
+
+#: src/gui_edit.cpp:370 src/tui_actions.c:362
+msgid "failed to add profile"
+msgstr "Profil konnte nicht hinzugefügt werden"
+
+#: src/gui_edit.cpp:383 src/tui_actions.c:388
+msgid "profile added"
+msgstr "Profil hinzugefügt"
+
+#: src/gui_edit.cpp:389 src/tui_edit.c:84
+msgid "select a profile to edit"
+msgstr "Profil zum Bearbeiten wählen"
+
+#: src/gui_edit.cpp:426 src/tui_edit.c:206
 msgid "failed to update profile"
 msgstr "Profil aktualisieren fehlgeschlagen"
 
-#: src/gui_edit.cpp:184 src/tui_edit.c:218
+#: src/gui_edit.cpp:437 src/tui_edit.c:218
 msgid "profile saved"
 msgstr "Profil gespeichert"
+
+#: src/gui_edit.cpp:443
+msgid "Lookback needs a profile with a year or month tag"
+msgstr "Der Rückblick erfordert ein Profil mit Jahres- oder Monatsanhang"
+
+#: src/gui_edit.cpp:448
+msgid "Number of results for year/month profiles"
+msgstr "Anzahl der Ergebnisse für Jahr/Monat-Profile"
+
+#: src/gui_edit.cpp:459 src/tui.c:206
+#, c-format
+msgid "lookback N=%d"
+msgstr "Lookback N=%d"
+
+#: src/gui_edit.cpp:470
+msgid "Search or add a salt"
+msgstr "Salt suchen oder hinzufügen"
+
+#: src/gui_edit.cpp:471
+msgid "Add salt / copy password"
+msgstr "Salt hinzufügen / Passwort kopieren"
+
+#: src/gui_edit.cpp:475
+msgid "Toggle grid and list"
+msgstr "Zwischen Raster und Liste wechseln"
+
+#: src/gui_edit.cpp:476
+msgid "Zoom"
+msgstr "Skalierung"
+
+#: src/gui_edit.cpp:497
+msgid "Key-derived password manager"
+msgstr "Passwortmanager mit Schlüsselableitung"
+
+#: src/gui_edit.cpp:501
+msgid "Icons: Tabler Icons (MIT)"
+msgstr "Symbole: Tabler Icons (MIT)"
 
 #: src/gui_load.c:40 src/gui_load.c:45
 #, c-format
@@ -953,13 +1107,37 @@ msgstr "angemeldet"
 msgid "no selection"
 msgstr "keine Auswahl"
 
+#: src/tui_actions.c:256
+msgid "New user:"
+msgstr "Neuer Benutzer:"
+
+#: src/tui_actions.c:278
+msgid "Passphrase:"
+msgstr "Geheimphrase:"
+
+#: src/tui_actions.c:335
+msgid "Profile name:"
+msgstr "Profilname:"
+
+#: src/tui_actions.c:394
+msgid "nothing to remove"
+msgstr "nichts zu entfernen"
+
+#: src/tui_actions.c:399
+msgid "cannot remove"
+msgstr "kann nicht entfernt werden"
+
+#: src/tui_actions.c:480
+msgid "Salt:"
+msgstr "Salt-Wert:"
+
 #: src/tui_actions.c:484
 msgid "salt list full"
 msgstr "Salt-Liste voll"
 
-#: src/tui_actions.c:490
-msgid "salt already listed"
-msgstr "Salt bereits vorhanden"
+#: src/tui_actions.c:569
+msgid "copied to clipboard"
+msgstr "in die Zwischenablage kopiert"
 
 #: src/tui_draw.c:15
 msgid "kdp TUI help"
@@ -1041,6 +1219,14 @@ msgstr "Salt-Werte"
 msgid "show"
 msgstr "an"
 
+#: src/tui_draw.c:124
+msgid "*new user*"
+msgstr "*neuer Benutzer*"
+
+#: src/tui_draw.c:252 src/tui_edit.c:138
+msgid "hint"
+msgstr "Hinweis"
+
 #: src/tui_draw.c:256
 msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
 msgstr "Tab: Bereich  Enter: aktivieren/kopieren  a/Einfg: hinzufügen  d/Entf: entfernen  e: bearbeiten  ?: Hilfe"
@@ -1048,6 +1234,50 @@ msgstr "Tab: Bereich  Enter: aktivieren/kopieren  a/Einfg: hinzufügen  d/Entf: 
 #: src/tui_edit.c:57
 msgid "no profile selected"
 msgstr "kein Profil gewählt"
+
+#: src/tui_edit.c:127
+msgid "charset"
+msgstr "Zeichensatz"
+
+#: src/tui_edit.c:128
+msgid "type"
+msgstr "Typ"
+
+#: src/tui_edit.c:129
+msgid "length"
+msgstr "Länge"
+
+#: src/tui_edit.c:130
+msgid "year (@YYYY)"
+msgstr "Jahr (@YYYY)"
+
+#: src/tui_edit.c:131
+msgid "month (@MM)"
+msgstr "Monat (@MM)"
+
+#: src/tui_edit.c:132
+msgid "strategy -A/--alnum"
+msgstr "Strategie -A/--alnum"
+
+#: src/tui_edit.c:133
+msgid "strategy -a/--alpha"
+msgstr "Strategie -a/--alpha"
+
+#: src/tui_edit.c:134
+msgid "strategy -u/--uppercase"
+msgstr "Strategie -u/--uppercase"
+
+#: src/tui_edit.c:135
+msgid "strategy -n/--number"
+msgstr "Strategie -n/--number"
+
+#: src/tui_edit.c:136
+msgid "strategy -p/--punct"
+msgstr "Strategie -p/--punct"
+
+#: src/tui_edit.c:137
+msgid "master password"
+msgstr "Hauptpasswort"
 
 #: src/tui_edit.c:144 src/tui_edit.c:146
 msgid "yes"

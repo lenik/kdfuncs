@@ -231,7 +231,7 @@ void usage(FILE *out) {
     opt_line(out, "-c, --console", _("write result to stdout instead of clipboard\n"));
     opt_line(out, "-i, --interactive", _("readline shell mode\n"));
     opt_line(out, "-t, --tui", _("TUI mode (default when no SALT/COMMAND)\n"));
-    opt_line(out, "-g, --gui", _("wxWidgets GUI (same behavior as TUI)\n"));
+    opt_line(out, "-g, --gui", _("wxWidgets GUI\n"));
     opt_line(out, "-P, --passphrase PASSPHRASE",
              _("candidate unlock passphrase (repeatable; empty allowed)\n"));
     opt_line(out, "    --passphrase-fd FD", _("read the passphrase from file descriptor FD"));
