@@ -56,16 +56,34 @@ inline wxString U(const char *s) { return wxString::FromUTF8(s); }
 inline wxString U(const std::string &s) { return wxString::FromUTF8(s.c_str()); }
 inline std::string S(const wxString &s) { return std::string(s.utf8_str()); }
 
+enum ThemeGroup { THEME_PERSONA, THEME_VIBE, THEME_FESTIVAL, THEME_COUNTRY, THEME_GROUPS };
+
+/* A vibe-themes-gtk theme. */
 struct Theme {
-    const char *id;
-    const char *label;
-    wxColour bg, surface, surface2, ink, muted, accent, on_accent, ok, danger, border, sidebar;
-    bool dark;
+    std::string id, name, css;
+    ThemeGroup group = THEME_VIBE;
+    wxColour bg, surface, surface2, ink, muted, accent, on_accent, danger, border, sidebar;
+    wxColour selected, on_selected;
+    bool dark = false;
 };
+
+#define GUI_DEFAULT_THEME "light-tomboy"
 
 const std::vector<Theme> &Themes();
 const Theme &T();
 void SetTheme(const std::string &id);
+wxString ThemeLabel(const Theme &t);
+wxString ThemeGroupLabel(ThemeGroup g);
+void StyleDialog(wxWindow *w);
+
+struct Locale {
+    const char *id;
+    const char *name;
+};
+
+const std::vector<Locale> &Locales();
+const std::string &CurrentLocale();
+void SetLocale(const std::string &id);
 
 wxBitmap Icon(const char *name, int size, const wxColour &colour);
 const char *SaltIcon(const std::string &salt);
@@ -223,6 +241,7 @@ class KdpFrame : public wxFrame {
     void Reload();
     void Logout();
     void ChooseTheme();
+    void ChooseLocale();
     void ShowKeys();
     void ShowAbout();
     void UserMenu(const std::string &user);

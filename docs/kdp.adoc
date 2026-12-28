@@ -186,7 +186,9 @@ Color highlights follow *--color* (*auto* by default).
 *-g/--gui* opens the wxWidgets GUI. The sidebar lists users and profiles
 (right-click to edit or remove). The search box filters salts and adds a new
 salt on *Enter*. Double-click a salt to copy its password. *F1* lists the
-keyboard shortcuts.
+keyboard shortcuts. Color themes come from the installed *vibe-themes-gtk*
+package (default Light Tomboy), and the interface language can be switched
+from the sidebar.
 
 The TUI, GUI, and shell remember the passphrase of each unlocked user in
 memory until logout or exit. The TUI marks unlocked users with `+`; the GUI shows an open lock icon.

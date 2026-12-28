@@ -20,7 +20,8 @@ bool KdpApp::OnInit() {
         return false;
     }
     wxInitAllImageHandlers();
-    SetTheme(PrefGet("theme", wxSystemSettings::GetAppearance().IsDark() ? "dark" : "light"));
+    SetLocale(PrefGet("locale", ""));
+    SetTheme(PrefGet("theme", GUI_DEFAULT_THEME));
     auto *frame = new KdpFrame();
     frame->Show(true);
     return true;
@@ -115,6 +116,8 @@ void KdpFrame::Build() {
     }
     const Theme &t = T();
     SetBackgroundColour(t.bg);
+    SetForegroundColour(t.ink);
+    SetLayoutDirection(wxLayout_LeftToRight);
     root_ = Panel(this, t.bg);
     auto *row = new wxBoxSizer(wxHORIZONTAL);
 
@@ -159,6 +162,8 @@ void KdpFrame::BuildSidebar(wxWindow *parent) {
     auto *tools = new wxBoxSizer(wxHORIZONTAL);
     tools->Add(new IconButton(parent, "palette", U(_("Theme")), [this] { ChooseTheme(); }), 0,
                wxRIGHT, 4);
+    tools->Add(new IconButton(parent, "language", U(_("Language")), [this] { ChooseLocale(); }),
+               0, wxRIGHT, 4);
     tools->Add(new IconButton(parent, "keyboard", U(_("Keyboard shortcuts")), [this] { ShowKeys(); }),
                0, wxRIGHT, 4);
     tools->Add(new IconButton(parent, "info-circle", U(_("About")), [this] { ShowAbout(); }));
@@ -273,7 +278,7 @@ wxWindow *KdpFrame::BuildMain(wxWindow *parent) {
     entry_ = new wxTextCtrl(head, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(-1, 34),
                             wxTE_PROCESS_ENTER);
     entry_->SetHint(U(_("Search or type a new salt and press Enter")));
-    entry_->SetBackgroundColour(t.surface2);
+    entry_->SetBackgroundColour(t.surface);
     entry_->SetForegroundColour(t.ink);
     entry_->Bind(wxEVT_TEXT, [this](wxCommandEvent &) { ApplyFilter(); });
     entry_->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &) { AddSaltFromEntry(); });

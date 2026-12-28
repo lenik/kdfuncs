@@ -15,6 +15,7 @@ wxDialog *MakeDialog(wxWindow *parent, const wxString &title, const char *icon,
                      wxBoxSizer **body) {
     auto *dlg = new wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize,
                              wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+    StyleDialog(dlg);
     auto *top = new wxBoxSizer(wxVERTICAL);
     auto *head = new wxBoxSizer(wxHORIZONTAL);
     head->Add(new wxStaticBitmap(dlg, wxID_ANY, Icon(icon, 28, T().accent)), 0,
@@ -37,14 +38,17 @@ void FinishDialog(wxDialog *dlg, wxBoxSizer *body, const wxString &ok) {
     wxSizer *buttons;
     if (ok.empty()) {
         buttons = dlg->CreateStdDialogButtonSizer(wxCLOSE);
+        dlg->FindWindow(wxID_CLOSE)->SetLabel(U(_("Close")));
         dlg->SetEscapeId(wxID_CLOSE);
         dlg->Bind(wxEVT_BUTTON, [dlg](wxCommandEvent &) { dlg->EndModal(wxID_CLOSE); },
                   wxID_CLOSE);
     } else {
         buttons = dlg->CreateStdDialogButtonSizer(wxOK | wxCANCEL);
         dlg->FindWindow(wxID_OK)->SetLabel(ok);
+        dlg->FindWindow(wxID_CANCEL)->SetLabel(U(_("Cancel")));
     }
     top->Add(buttons, 0, wxEXPAND | wxALL, 14);
+    StyleDialog(dlg);
     dlg->SetSizerAndFit(top);
     dlg->CentreOnParent();
 }
@@ -74,7 +78,7 @@ static void Error(wxWindow *parent, const wxString &msg) {
 
 static void Note(wxDialog *dlg, wxBoxSizer *body, const char *icon, const wxString &text) {
     auto *row = new wxBoxSizer(wxHORIZONTAL);
-    wxColour fg = dlg->GetForegroundColour();
+    wxColour fg = T().ink;
     row->Add(new wxStaticBitmap(dlg, wxID_ANY, Icon(icon, 16, fg)), 0,
              wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
     auto *l = new wxStaticText(dlg, wxID_ANY, wxControl::EscapeMnemonics(text));

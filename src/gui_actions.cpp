@@ -515,8 +515,7 @@ void KdpFrame::Logout() {
 static void MenuItem(wxMenu &menu, const char *icon, const wxString &label,
                      std::function<void()> fn, bool enabled = true) {
     auto *item = new wxMenuItem(&menu, wxID_ANY, label);
-    wxColour fg = wxSystemSettings::GetColour(wxSYS_COLOUR_MENUTEXT);
-    item->SetBitmap(wxBitmapBundle(Icon(icon, 16, fg)));
+    item->SetBitmap(wxBitmapBundle(Icon(icon, 16, T().ink)));
     menu.Append(item);
     item->Enable(enabled);
     menu.Bind(wxEVT_MENU, [fn](wxCommandEvent &) { wxTheApp->CallAfter(fn); }, item->GetId());
@@ -561,20 +560,75 @@ void KdpFrame::SaltMenu(int idx) {
     PopupMenu(&m);
 }
 
+static void RadioItem(wxMenu &menu, const wxString &label, bool on, std::function<void()> fn) {
+    wxMenuItem *item = menu.AppendCheckItem(wxID_ANY, label);
+    item->Check(on);
+    menu.Bind(wxEVT_MENU, [fn](wxCommandEvent &) { wxTheApp->CallAfter(fn); }, item->GetId());
+}
+
+static void SubMenu(wxMenu &menu, wxMenu *sub, const char *icon, const wxString &label) {
+    auto *item = new wxMenuItem(&menu, wxID_ANY, label, wxEmptyString, wxITEM_NORMAL, sub);
+    item->SetBitmap(wxBitmapBundle(Icon(icon, 16, T().ink)));
+    menu.Append(item);
+}
+
 void KdpFrame::ChooseTheme() {
+    static const char *icons[THEME_GROUPS] = {"user-heart", "sparkles", "confetti", "flag"};
     wxMenu m;
-    for (const Theme &t : Themes()) {
-        std::string id = t.id;
-        wxMenuItem *item = m.AppendRadioItem(wxID_ANY, U(t.label));
-        item->Check(id == T().id);
-        m.Bind(wxEVT_MENU, [this, id](wxCommandEvent &) {
-            wxTheApp->CallAfter([this, id] {
-                SetTheme(id);
-                PrefSet("theme", id);
-                Build();
-                ApplyFilter();
-            });
-        }, item->GetId());
+    for (int g = 0; g < THEME_GROUPS; g++) {
+        auto group = (ThemeGroup)g;
+        auto *gm = new wxMenu();
+        for (int dark = 0; dark < 2; dark++) {
+            auto *sub = new wxMenu();
+            bool current = false;
+            for (const Theme &t : Themes()) {
+                if (t.group != group || t.dark != (dark == 1)) {
+                    continue;
+                }
+                std::string id = t.id;
+                bool on = id == T().id;
+                current = current || on;
+                RadioItem(*sub, wxControl::EscapeMnemonics(ThemeLabel(t)), on, [this, id] {
+                    SetTheme(id);
+                    PrefSet("theme", id);
+                    Build();
+                    ApplyFilter();
+                });
+            }
+            if (sub->GetMenuItemCount() == 0) {
+                delete sub;
+                continue;
+            }
+            wxString label = U(dark ? _("Dark") : _("Light"));
+            SubMenu(*gm, sub, dark ? "moon" : "sun", current ? label + U(" •") : label);
+        }
+        if (gm->GetMenuItemCount() == 0) {
+            delete gm;
+            continue;
+        }
+        wxString label = ThemeGroupLabel(group);
+        SubMenu(m, gm, icons[g], T().group == group ? label + U(" •") : label);
+    }
+    if (Themes().size() == 1) {
+        m.AppendSeparator();
+        m.Append(wxID_ANY, U(_("Install vibe-themes-gtk for more themes")))->Enable(false);
+    }
+    PopupMenu(&m);
+}
+
+void KdpFrame::ChooseLocale() {
+    wxMenu m;
+    auto pick = [this](const std::string &id) {
+        return [this, id] {
+            SetLocale(id);
+            PrefSet("locale", id);
+            Build();
+            ApplyFilter();
+        };
+    };
+    RadioItem(m, U(_("System default")), CurrentLocale().empty(), pick(""));
+    for (const Locale &l : Locales()) {
+        RadioItem(m, U(l.name), CurrentLocale() == l.id, pick(l.id));
     }
     PopupMenu(&m);
 }

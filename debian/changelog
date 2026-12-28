@@ -14,6 +14,10 @@ kdfuncs (0.5.0) unstable; urgency=medium
   * Update bash completion, docs, and translations
   * Redesign the GUI with a sidebar, grid and list views, themes, and
     Tabler icons
+  * Use vibe-themes-gtk color themes in the GUI, defaulting to Light
+    Tomboy
+  * Add a language switcher to the GUI
+  * Notice a shorter session expiry promptly in the background watcher
 
  -- Lenik <kdfuncs@bodz.net>  Mon, 28 Dec 2026 18:53:34 +0800
 

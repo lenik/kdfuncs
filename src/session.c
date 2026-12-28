@@ -409,8 +409,8 @@ int session_watch_expiry(void) {
             }
             continue;
         }
-        time_t left = expire - time(NULL);
-        sleep(left > 5 ? 5 : left > 0 ? (unsigned)left : 1);
+        /* Poll each second so a newly saved, shorter session is noticed. */
+        sleep(1);
     }
 }
 

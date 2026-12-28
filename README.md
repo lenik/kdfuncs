@@ -150,7 +150,8 @@ Removing a profile or user asks for confirmation.
 The sidebar lists users and the selected user's profiles; right-click an entry to edit or remove it.
 Type in the search box to filter salts, or enter a new salt and press `Enter` to add it.
 Double-click a salt to copy its password. The toolbar toggles password display, lookback, zoom, and grid or list view.
-Choose a theme from the palette button. `F1` lists the keyboard shortcuts.
+The palette button picks a color theme from the installed `vibe-themes-gtk` package, grouped as Persona, Vibe, Festival, and Country. The default is Light Tomboy, which is built in.
+The language button switches the interface language. `F1` lists the keyboard shortcuts.
 GUI preferences are stored in `~/.config/kdp/.gui`.
 
 ### Change unlock passphrase

@@ -24,6 +24,7 @@ Architecture: any
 Depends:
     ${shlibs:Depends},
     ${misc:Depends}
+Recommends: vibe-themes-gtk
 Description: Key-derived password manager (kdp)
  kdfuncs provides kdp, a key-derived password manager with a ncurses TUI
  (default), optional wxWidgets GUI (-g), readline shell (-i), and one-shot

@@ -97,15 +97,16 @@ void IconButton::OnPaint(wxPaintEvent &) {
         FillRound(gc.get(), r, 8, hover_ ? t.accent.ChangeLightness(110) : t.accent);
         fg = t.on_accent;
     } else if (active_) {
-        FillRound(gc.get(), r, 8, t.accent.ChangeLightness(t.dark ? 70 : 170));
-        fg = t.dark ? t.ink : t.accent.ChangeLightness(70);
+        FillRound(gc.get(), r, 8, t.selected, &t.accent);
+        fg = t.on_selected;
     } else if (hover_ && enabled_) {
-        FillRound(gc.get(), r, 8, t.surface2);
+        FillRound(gc.get(), r, 8, t.selected);
+        fg = t.on_selected;
     } else if (!label_.empty()) {
         FillRound(gc.get(), r, 8, t.surface, &t.border);
     }
     if (!enabled_) {
-        fg = t.border.ChangeLightness(t.dark ? 140 : 80);
+        fg = t.border;
     }
     int is = 18;
     int x = label_.empty() ? (r.width - is) / 2 : 12;
@@ -153,10 +154,10 @@ void NavItem::OnPaint(wxPaintEvent &) {
     const Theme &t = T();
     wxColour fg = t.ink;
     if (selected_) {
-        FillRound(gc.get(), r, 8, t.accent);
-        fg = t.on_accent;
+        FillRound(gc.get(), r, 8, t.selected, &t.accent);
+        fg = t.on_selected;
     } else if (hover_) {
-        FillRound(gc.get(), r, 8, t.surface2);
+        FillRound(gc.get(), r, 8, t.surface, &t.border);
     }
     gc->DrawBitmap(Icon(icon_.c_str(), 18, fg), 10, (r.height - 18) / 2, 18, 18);
     int right = r.width - 10;
@@ -332,8 +333,8 @@ void SaltView::DrawCard(wxGraphicsContext *gc, int i, const wxRect &r) {
     const Theme &t = T();
     const SaltItem &it = items_[i];
     bool sel = i == sel_;
-    wxColour fill = sel ? t.accent.ChangeLightness(t.dark ? 55 : 185) : t.surface;
-    wxColour edge = sel ? t.accent : (i == hover_ ? t.accent.ChangeLightness(t.dark ? 80 : 140) : t.border);
+    wxColour fill = sel ? t.selected : t.surface;
+    wxColour edge = sel ? t.accent : (i == hover_ ? t.muted : t.border);
     FillRound(gc, r, 12, fill, &edge);
     int is = kIcon[zoom_];
     int y = r.y + 16;
@@ -342,7 +343,7 @@ void SaltView::DrawCard(wxGraphicsContext *gc, int i, const wxRect &r) {
     y += is + 12;
     wxFont f = GetFont();
     f.MakeBold();
-    gc->SetFont(f, t.ink);
+    gc->SetFont(f, sel ? t.on_selected : t.ink);
     wxString name = Ellipsize(gc, U(it.salt), r.width - 16);
     double tw, th;
     gc->GetTextExtent(name, &tw, &th);
@@ -361,15 +362,15 @@ void SaltView::DrawRow(wxGraphicsContext *gc, int i, const wxRect &r) {
     const Theme &t = T();
     const SaltItem &it = items_[i];
     bool sel = i == sel_;
-    wxColour fill = sel ? t.accent.ChangeLightness(t.dark ? 55 : 185) : t.surface;
-    wxColour edge = sel ? t.accent : (i == hover_ ? t.accent.ChangeLightness(t.dark ? 80 : 140) : t.border);
+    wxColour fill = sel ? t.selected : t.surface;
+    wxColour edge = sel ? t.accent : (i == hover_ ? t.muted : t.border);
     FillRound(gc, r, 10, fill, &edge);
     int is = kIcon[zoom_] / 2 + 4;
     gc->DrawBitmap(Icon(SaltIcon(it.salt), is, sel ? t.accent : t.ink), r.x + 12,
                    r.y + (r.height - is) / 2, is, is);
     wxFont f = GetFont();
     f.MakeBold();
-    gc->SetFont(f, t.ink);
+    gc->SetFont(f, sel ? t.on_selected : t.ink);
     int half = r.width / 2;
     wxString name = Ellipsize(gc, U(it.salt), half - is - 32);
     double tw, th;
