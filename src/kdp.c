@@ -8,6 +8,10 @@
 
 #include "cli.h"
 
+#include <bas/locale/i18n.h>
+#include <bas/log/deflog.h>
+#include <bas/proc/env.h>
+
 define_logger();
 
 static int parse_color_mode(const char *s) {
