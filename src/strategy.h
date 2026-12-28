@@ -23,4 +23,7 @@ void strategy_format(int flags, char *buf, size_t buflen);
 /* Return 1 if password satisfies strategy (or strategy is none). */
 int strategy_check(int flags, const char *password);
 
+/* Fewest characters that can satisfy the strategy. */
+unsigned strategy_min_length(int flags);
+
 #endif /* STRATEGY_H */

@@ -19,11 +19,11 @@ kdp - gestionnaire de mots de passe dérivés d'une clé
 
 == Description
 
-*kdp* dérive des mots de passe de sites à partir d'une clé maîtresse avec PBKDF2-HMAC-SHA256 ou Argon2id, puis HKDF-Expand et un jeu de caractères configurable. Les coffres se trouvent sous `~/.config/kdp/<USER>/`. Un *login* réussi conserve la phrase secrète dans `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) jusqu'à *logout*, l'expiration ou la fin de session.
+*kdp* dérive des mots de passe de sites à partir d'une clé maîtresse avec PBKDF2-HMAC-SHA256 ou Argon2id, puis HKDF-Expand et un jeu de caractères configurable. Les coffres se trouvent sous `~/.config/kdp/<USER>/`. Un *login* réussi conserve la clé dérivée du coffre dans `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) jusqu'à *logout*, l'expiration ou la fin de session. Un processus en arrière-plan efface les sessions expirées.
 
 Sans _COMMAND_ ni _SALT_, *kdp* lance la *TUI* ncurses (ou le shell readline avec *-i*). Avec un ou plusieurs _SALT_, il dérive les mots de passe du profil actif et se termine (presse-papiers par défaut ; *-c* écrit sur stdout).
 
-Les paramètres de génération appartiennent à un *profil* : jeu de caractères, stratégie, type, longueur et marquage facultatif du sel par année/mois. Un nouvel utilisateur reçoit automatiquement un profil `default` avec un mot de passe maître vide. Utilisateurs et profils peuvent porter un indice facultatif (*-r/--hint*), stocké en clair.
+Les paramètres de génération appartiennent à un *profil* : jeu de caractères, stratégie, type, longueur et marquage facultatif du sel par année/mois. Un nouvel utilisateur reçoit automatiquement un profil `default` dont le mot de passe maître est la phrase secrète. Changer ensuite la phrase secrète ne modifie pas ce mot de passe maître. Utilisateurs et profils peuvent porter un indice facultatif (*-r/--hint*), stocké en clair.
 
 == Options
 
@@ -90,6 +90,7 @@ Sur la ligne de commande, les noms de commande doivent être écrits en entier. 
   *-P, --passphrase* _PASSPHRASE_:: phrase secrète pour cette commande.
   *-Q, --master-password* _PASSWORD_:: mot de passe maître du profil.
   *--legacy*:: utiliser l'ancienne dérivation sur 72 bits.
+  *--kdf-version* _N_:: version de dérivation 1, 2 ou 3 (3 par défaut).
   *-r, --hint* _TEXT_:: indice pour le mot de passe maître.
   Options de stratégie (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
@@ -105,7 +106,7 @@ Sur la ligne de commande, les noms de commande doivent être écrits en entier. 
 *generate* [_OPTIONS_] _SALT_...::
   Dériver un mot de passe depuis le profil actif (aussi disponible avec des arguments _SALT_ de premier niveau).
   *-c, --console*:: écrire sur stdout.
-  *-b, --copy*:: copier dans le presse-papiers (par défaut sans option de sortie). Seul le mot de passe le plus récent est copié, sans la date.
+  *-b, --copy*:: copier dans le presse-papiers (par défaut sans option de sortie). Seul le mot de passe le plus récent est copié, sans la date. Le presse-papiers est vidé après 30 secondes.
   *-s, --selection*:: copier dans la sélection primaire.
   *-n, --lookback* _N_:: produire _N_ résultats en remontant par année ou par mois (nécessite un profil avec *-y* et/ou *-m*). Libellés : `YYYY`, `MM` ou `YYYY-MM`.
   *-u, --user* _USER_:: utiliser cet utilisateur.
@@ -113,7 +114,7 @@ Sur la ligne de commande, les noms de commande doivent être écrits en entier. 
   *-p, --profile* _PROFILE_:: utiliser ce profil.
   *-Q, --master-password* _PASSWORD_:: utiliser ce mot de passe maître.
   Ces quatre options ne s'appliquent qu'à l'exécution en cours et ne modifient ni la session ni le profil actif.
-  Exemples de sels effectifs : `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
+  Exemples de sels effectifs : `example.com@2026`, `example.com@02`, `example.com@202603`. `%` et `@` dans un sel sont échappés.
 
 *decode* _MNEMONIC_...::
   Normaliser un mot de passe en mots BIP-39.
@@ -126,7 +127,7 @@ Sur la ligne de commande, les noms de commande doivent être écrits en entier. 
 
 == TUI
 
-Le volet gauche est une arborescence : chaque *USER* avec ses *PROFILE* et `*new user*` à la fin. Le volet droit affiche la liste de sels de l'utilisateur conservée dans le répertoire de session. *Tab* change de volet ; *Enter* à gauche active un utilisateur ou un profil (sans demander la phrase secrète) ou crée un utilisateur depuis `*new user*`. À droite, *Enter* génère, copie et enregistre le mot de passe dans le répertoire de session.
+Le volet gauche est une arborescence : chaque *USER* avec ses *PROFILE* et `*new user*` à la fin. Le volet droit affiche la liste de sels de l'utilisateur conservée dans le répertoire de session. *Tab* change de volet ; *Enter* à gauche active un utilisateur ou un profil (sans demander la phrase secrète) ou crée un utilisateur depuis `*new user*`. À droite, *Enter* génère et copie le mot de passe.
 
 *a* / *Insert* ajoute un profil (gauche) ou un sel (droite) ; *d* / *Delete* supprime. *e* modifie les paramètres du profil (dont le mot de passe maître et l'indice) ou l'indice d'un utilisateur ; *L* déconnecte et oublie toutes les phrases secrètes ; *1* bascule l'affichage des mots de passe ; *0*/*2*-*9* fixent l'historique _N_ (*0*=10) ; *?* aide ; *q* quitte. *j*/*k*, *gg*/*G* et *Ctrl-d*/*Ctrl-u* déplacent la sélection comme dans Vim. Les couleurs suivent *--color* (*auto* par défaut). *-g/--gui* ouvre une fenêtre wxWidgets au même fonctionnement. Les profils et utilisateurs sont supprimés après confirmation.
 
@@ -134,11 +135,12 @@ La TUI, l'interface graphique et le shell mémorisent en mémoire la phrase secr
 
 == Derivation
 
+. Échapper `%` et `@` dans le sel et ajouter le marqueur de date.
 . `DK` = PBKDF2-HMAC-SHA256 (100000, 32 octets) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
-. Encoder dans le jeu de caractères du profil ; réessayer avec `@seq` si la stratégie échoue.
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v3:seq`).
+. Encoder dans le jeu de caractères du profil ; si la stratégie échoue, relancer HKDF avec le `seq` suivant.
 
-Les profils créés par des versions antérieures conservent l'ancienne dérivation (`DK` de 9 octets, `info=kdp-password-v1`). *ls* les signale par `legacy`.
+Les profils créés par des versions antérieures conservent leur dérivation d'origine (v1 avec `DK` de 9 octets, ou v2). *ls* les signale par `legacy` ou `v2`.
 
 == Environment
 
@@ -146,21 +148,24 @@ Les profils créés par des versions antérieures conservent l'ancienne dérivat
   Phrase secrète candidate, comme un *-P* global.
 
 *KDP_MASTER_PASSWORD*::
-  Mot de passe maître pour cette exécution, comme un *-Q* global.
+  Mot de passe maître utilisé uniquement pour la génération.
 
 *KDP_TIMEOUT*::
   Durée de session par défaut (8h ; `0` désactive l'expiration).
 
+*KDP_CLIPBOARD_TIMEOUT*::
+  Délai avant l'effacement d'un mot de passe copié (30s par défaut ; `0` désactive).
+
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Données du coffre. Format version 2 ; les anciens coffres restent lisibles.
+  Données du coffre. Format version 3 ; les anciens coffres restent lisibles.
+
+`~/.config/kdp/<USER>/vault.bak`::
+  Version précédente du coffre.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Session d'exécution (effacée par *logout*).
-
-`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Dernier mot de passe généré pour un sel (mode 0600 ; effacé par *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
   Liste de sels par utilisateur pour la TUI (effacée par *logout*).

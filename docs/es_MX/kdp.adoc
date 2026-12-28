@@ -19,11 +19,11 @@ kdp - administrador de contraseñas derivadas de clave
 
 == Description
 
-*kdp* deriva contraseñas de sitios a partir de una clave maestra con PBKDF2-HMAC-SHA256 o Argon2id, luego HKDF-Expand y un juego de caracteres configurable. Las bóvedas se guardan en `~/.config/kdp/<USER>/`. Un *login* exitoso conserva la frase de paso en `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) hasta *logout*, el vencimiento o el fin de la sesión.
+*kdp* deriva contraseñas de sitios a partir de una clave maestra con PBKDF2-HMAC-SHA256 o Argon2id, luego HKDF-Expand y un juego de caracteres configurable. Las bóvedas se guardan en `~/.config/kdp/<USER>/`. Un *login* exitoso conserva la clave derivada de la bóveda en `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) hasta *logout*, el vencimiento o el fin de la sesión. Un proceso en segundo plano borra las sesiones vencidas.
 
 Sin _COMMAND_ ni _SALT_, *kdp* inicia la *TUI* de ncurses (o el shell readline con *-i*). Con uno o más _SALT_, deriva contraseñas para el perfil activo y termina (portapapeles por defecto; *-c* escribe en stdout).
 
-La configuración de generación pertenece a un *perfil*: juego de caracteres, estrategia, tipo, longitud y etiquetado opcional de año/mes en la sal. Un usuario nuevo recibe automáticamente un perfil `default` con contraseña maestra vacía. Usuarios y perfiles pueden tener un recordatorio opcional (*-r/--hint*), guardado en texto plano.
+La configuración de generación pertenece a un *perfil*: juego de caracteres, estrategia, tipo, longitud y etiquetado opcional de año/mes en la sal. Un usuario nuevo recibe automáticamente un perfil `default` cuya contraseña maestra es la frase de paso. Cambiar después la frase de paso no modifica esa contraseña maestra. Usuarios y perfiles pueden tener un recordatorio opcional (*-r/--hint*), guardado en texto plano.
 
 == Options
 
@@ -90,6 +90,7 @@ En la línea de comandos los nombres deben escribirse completos. El shell intera
   *-P, --passphrase* _PASSPHRASE_:: frase de paso para este comando.
   *-Q, --master-password* _PASSWORD_:: contraseña maestra del perfil.
   *--legacy*:: usar la derivación heredada de 72 bits.
+  *--kdf-version* _N_:: versión de derivación 1, 2 o 3 (predeterminada 3).
   *-r, --hint* _TEXT_:: recordatorio de la contraseña maestra.
   Opciones de estrategia (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
@@ -105,7 +106,7 @@ En la línea de comandos los nombres deben escribirse completos. El shell intera
 *generate* [_OPTIONS_] _SALT_...::
   Derivar una contraseña del perfil activo (también disponible con argumentos _SALT_ de nivel superior).
   *-c, --console*:: escribir en stdout.
-  *-b, --copy*:: copiar al portapapeles (predeterminado sin opción de salida). Solo se copia la contraseña más reciente, sin la fecha.
+  *-b, --copy*:: copiar al portapapeles (predeterminado sin opción de salida). Solo se copia la contraseña más reciente, sin la fecha. El portapapeles se borra a los 30 segundos.
   *-s, --selection*:: copiar a la selección primaria.
   *-n, --lookback* _N_:: emitir _N_ resultados retrocediendo por año o mes (requiere un perfil con *-y* y/o *-m*). Etiquetas: `YYYY`, `MM` o `YYYY-MM`.
   *-u, --user* _USER_:: usar este usuario.
@@ -113,7 +114,7 @@ En la línea de comandos los nombres deben escribirse completos. El shell intera
   *-p, --profile* _PROFILE_:: usar este perfil.
   *-Q, --master-password* _PASSWORD_:: usar esta contraseña maestra.
   Estas cuatro opciones solo aplican a la ejecución actual y no cambian la sesión ni el perfil activo.
-  Ejemplos de sal efectiva: `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
+  Ejemplos de sal efectiva: `example.com@2026`, `example.com@02`, `example.com@202603`. `%` y `@` en una sal se escapan.
 
 *decode* _MNEMONIC_...::
   Normalizar una contraseña de palabras BIP-39.
@@ -126,7 +127,7 @@ En la línea de comandos los nombres deben escribirse completos. El shell intera
 
 == TUI
 
-El panel izquierdo es un árbol: cada *USER* con sus filas *PROFILE* y `*new user*` al final. El panel derecho muestra la lista de sales del usuario guardada en el directorio de sesión. *Tab* cambia de panel; *Enter* a la izquierda activa un usuario o perfil (sin pedir la frase de paso) o crea un usuario desde `*new user*`. A la derecha, *Enter* genera, copia y guarda la contraseña en el directorio de sesión.
+El panel izquierdo es un árbol: cada *USER* con sus filas *PROFILE* y `*new user*` al final. El panel derecho muestra la lista de sales del usuario guardada en el directorio de sesión. *Tab* cambia de panel; *Enter* a la izquierda activa un usuario o perfil (sin pedir la frase de paso) o crea un usuario desde `*new user*`. A la derecha, *Enter* genera y copia la contraseña.
 
 *a* / *Insert* agrega un perfil (izquierda) o una sal (derecha); *d* / *Delete* elimina. *e* edita los parámetros del perfil (incluidas la contraseña maestra y la pista) o la pista de un usuario; *L* cierra la sesión y olvida todas las frases de paso; *1* alterna la visualización de contraseñas; *0*/*2*-*9* fijan el historial _N_ (*0*=10); *?* ayuda; *q* sale. *j*/*k*, *gg*/*G* y *Ctrl-d*/*Ctrl-u* mueven la selección al estilo Vim. Los colores siguen *--color* (*auto* por defecto). *-g/--gui* abre una ventana wxWidgets con el mismo flujo. Los perfiles y usuarios se eliminan tras confirmar.
 
@@ -134,11 +135,12 @@ La TUI, la GUI y el shell recuerdan en memoria la frase de paso de cada usuario 
 
 == Derivation
 
+. Escapar `%` y `@` en la sal y añadir la etiqueta de fecha.
 . `DK` = PBKDF2-HMAC-SHA256 (100000, 32 bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
-. Codificar en el juego de caracteres del perfil; reintentar con `@seq` si la estrategia falla.
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v3:seq`).
+. Codificar con el juego de caracteres del perfil; si falla la estrategia, repetir HKDF con el siguiente `seq`.
 
-Los perfiles creados por versiones anteriores conservan la derivación heredada (`DK` de 9 bytes, `info=kdp-password-v1`). *ls* los marca como `legacy`.
+Los perfiles creados por versiones anteriores conservan su derivación original (v1 con `DK` de 9 bytes, o v2). *ls* los marca como `legacy` o `v2`.
 
 == Environment
 
@@ -146,21 +148,24 @@ Los perfiles creados por versiones anteriores conservan la derivación heredada 
   Frase de paso candidata, como un *-P* global.
 
 *KDP_MASTER_PASSWORD*::
-  Contraseña maestra para esta ejecución, como un *-Q* global.
+  Contraseña maestra usada solo para generar.
 
 *KDP_TIMEOUT*::
   Duración predeterminada de la sesión (8h; `0` desactiva el vencimiento).
 
+*KDP_CLIPBOARD_TIMEOUT*::
+  Tiempo antes de borrar una contraseña copiada (30s; `0` lo desactiva).
+
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Datos de la bóveda. Versión de formato 2; las bóvedas anteriores se siguen leyendo.
+  Datos de la bóveda. Versión de formato 3; las bóvedas anteriores se siguen leyendo.
+
+`~/.config/kdp/<USER>/vault.bak`::
+  Versión anterior de la bóveda.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Sesión en ejecución (se borra con *logout*).
-
-`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Última contraseña generada para una sal (modo 0600; se borra con *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
   Lista de sales por usuario para la TUI (se borra con *logout*).

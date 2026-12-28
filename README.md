@@ -8,7 +8,7 @@ charset (**base85** by default, or BIP-39 words).
 
 - **PASSPHRASE** — unlocks the vault (`login` creates/validates; `passphrase` changes it after login).
 - **Profile** — named config: charset, strategy, type, length, year/month salt tags, plus encrypted master-key **PASSWORD**.
-- **SALT** — site tag for generation. Effective salt may append `@YYYY` / `@MM` / `@YYYYMM` and `@seq`.
+- **SALT** — site tag for generation. Effective salt may append `@YYYY` / `@MM` / `@YYYYMM`.
 
 Default UI is the **TUI** (`kdp` / `kdp -t`). Use `kdp -g` for the wxWidgets GUI,
 or `kdp -i` for a readline shell.
@@ -19,14 +19,15 @@ unlock passphrase and the profile master password.
 `--passphrase-fd FD` and `--master-password-fd FD` read one line from a file
 descriptor instead, keeping secrets out of the process list.
 
-A new user automatically gets a `default` profile with an empty master password.
-Set your own with `kdp add -Q PASSWORD default`.
+A new user automatically gets a `default` profile whose master password is the
+user's passphrase. Changing the passphrase later leaves that master password
+unchanged. Set a different one with `kdp add -Q PASSWORD default`.
 Users and profiles can carry an optional reminder text (`-r/--hint`), stored in
 plain text and shown when unlocking or listing.
 The TUI, GUI, and shell remember the passphrase of every user you unlock until
 logout or exit.
 Sessions expire after 8 hours by default. Change this with `kdp login -w DURATION`
-or `KDP_TIMEOUT`; `0` disables expiry.
+or `KDP_TIMEOUT`; `0` disables expiry. A background helper clears an expired session.
 New passphrases and master passwords are asked for twice at an interactive prompt.
 
 ## Quick start
@@ -40,18 +41,20 @@ kdp                             # TUI
 kdp -i                          # shell
 ```
 
-Vaults: `~/.config/kdp/<USER>/`.  
-Session: `$XDG_RUNTIME_DIR/kdp/session`.  
-Generated passwords: `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>` (cleared on logout).
+Vaults: `~/.config/kdp/<USER>/vault` (previous version kept as `vault.bak`).  
+Session: `$XDG_RUNTIME_DIR/kdp/session` (holds the derived vault key).  
+Recent salts: `$XDG_RUNTIME_DIR/kdp/salts/<USER>` (cleared on logout).
 
 ## Effective salt
 
-| Profile flags | First try | Strategy retry (`seq=2`) |
-|---------------|-----------|---------------------------|
-| (none) | `example.com` | `example.com@2` |
-| `-y` | `example.com@2026` | `example.com@2026@2` |
-| `-m` (no year) | `example.com@02` | `example.com@02@2` |
-| `-y -m` | `example.com@202603` | `example.com@202603@2` |
+| Profile flags | Effective salt |
+|---------------|----------------|
+| (none) | `example.com` |
+| `-y` | `example.com@2026` |
+| `-m` (no year) | `example.com@02` |
+| `-y -m` | `example.com@202603` |
+
+`%` and `@` inside a salt are escaped as `%25` and `%40`.
 
 ### Generate output & lookback
 
@@ -81,7 +84,8 @@ kdp generate -c -n 3 example.com
 ```
 
 (`-n/--lookback`; short `-b` on `generate` is `--copy`.)
-The clipboard receives only the most recent password, without the date label.
+The clipboard receives only the most recent password, without the date label,
+and is cleared after 30 seconds (`KDP_CLIPBOARD_TIMEOUT`).
 
 ## Example scenarios
 
@@ -123,8 +127,9 @@ KDP_PASSPHRASE=unlock kdp ls
 Environment variables:
 
 - `KDP_PASSPHRASE` — candidate unlock passphrase, like a global `-P`.
-- `KDP_MASTER_PASSWORD` — master password for this run, like a global `-Q`.
+- `KDP_MASTER_PASSWORD` — master password used for generation only.
 - `KDP_TIMEOUT` — default session lifetime (`8h`; `0` disables expiry).
+- `KDP_CLIPBOARD_TIMEOUT` — time before a copied password is cleared (`30s`; `0` disables).
 
 ### TUI
 
@@ -184,14 +189,14 @@ kdp> exit
 ## Algorithm
 
 1. Decrypt active profile PASSWORD with wrap key from session PASSPHRASE.
-2. Build effective salt (`SALT[@YYYY|@MM|@YYYYMM][@seq]`).
+2. Build effective salt (`SALT[@YYYY|@MM|@YYYYMM]`, with `%` and `@` escaped).
 3. **DK** (32 bytes): PBKDF2-HMAC-SHA256 (100000) or Argon2id (t=3, m=65536, p=4).
-4. **HKDF-Expand-SHA256** (`info=kdp-password-v2`) → OKM for `length` symbols.
-5. Encode in profile charset; on strategy failure retry with next `seq`.
+4. **HKDF-Expand-SHA256** (`info=kdp-password-v3:seq`) → OKM for `length` symbols.
+5. Encode in profile charset; on strategy failure repeat step 4 with the next `seq`.
 
-Profiles created by earlier versions keep the legacy derivation (9-byte DK,
-`info=kdp-password-v1`), so their passwords stay the same. `ls` marks them
-`legacy`, and `kdp add --legacy PROFILE` creates one explicitly.
+Profiles created by earlier versions keep their original derivation (v1 with a
+9-byte DK, or v2), so their passwords stay the same. `ls` marks them `legacy`
+or `v2`. Use `kdp add --kdf-version N PROFILE` or `--legacy` to create one.
 The `owasp95` charset fix changes passwords derived with that charset.
 
 ## Commands
@@ -220,7 +225,7 @@ Use `kdp -- SALT` for a salt that looks like a command.
 
 **`add` options:** `-c/--charset`, `-t/--type`, `-l/--length`, `-y/--year`, `-m/--month`,  
 `--no-year`, `--no-month`, `-P/--passphrase`, `--passphrase-fd`, `-Q/--master-password`, `--master-password-fd`,
-`--legacy`, `-r/--hint`,  
+`--legacy`, `--kdf-version`, `-r/--hint`,  
 strategy flags `-0/-A/-a/-u/-n/-p` (default **-Ap**). No separate `-s/--strategy`.
 
 Default profile: charset **base85**, strategy **Ap**, type **pbkdf2**, length **12**.

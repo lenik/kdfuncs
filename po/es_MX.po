@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:25+0800\n"
+"POT-Creation-Date: 2026-12-28 18:53+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -23,19 +23,19 @@ msgstr ""
 msgid "Hint: %s\n"
 msgstr "Pista: %s\n"
 
-#: src/auth.c:148 src/gui.cpp:241
+#: src/auth.c:148 src/gui.cpp:263
 #, c-format
 msgid "Passphrase for %s:"
 msgstr "Frase de paso para %s:"
 
 #: src/cli_generate.c:57 src/cli_generate.c:79 src/cli_generate.c:92
-#: src/cli_help.c:323 src/cli_help.c:333 src/cli_profile.c:344
+#: src/cli_help.c:324 src/cli_help.c:334 src/cli_profile.c:353
 #: src/cli_session.c:113 src/generate.c:194
 #, c-format
 msgid "kdp: invalid passphrase\n"
 msgstr "kdp: frase de paso no válida\n"
 
-#: src/cli_generate.c:60 src/cli_help.c:302
+#: src/cli_generate.c:60 src/cli_help.c:303
 #, c-format
 msgid "kdp: not logged in\n"
 msgstr "kdp: no ha iniciado sesión\n"
@@ -50,17 +50,17 @@ msgstr "kdp: usuario no encontrado: %s\n"
 msgid "kdp: failed to read passphrase\n"
 msgstr "kdp: error al leer la frase de paso\n"
 
-#: src/cli_generate.c:103 src/cli_profile.c:267 src/cli_profile.c:342
+#: src/cli_generate.c:103 src/cli_profile.c:276 src/cli_profile.c:351
 #, c-format
 msgid "kdp: profile not found: %s\n"
 msgstr "kdp: perfil no encontrado: %s\n"
 
-#: src/cli_generate.c:155
+#: src/cli_generate.c:160
 #, c-format
 msgid "kdp: invalid lookback\n"
 msgstr "kdp: lookback no válido\n"
 
-#: src/cli_generate.c:225
+#: src/cli_generate.c:230
 #, c-format
 msgid "kdp: invalid BIP-39 mnemonic\n"
 msgstr "kdp: mnemónico BIP-39 no válido\n"
@@ -123,7 +123,7 @@ msgstr "normalizar contraseña de palabras BIP-39\n"
 msgid "show help for kdp or a command"
 msgstr "mostrar la ayuda de kdp o de un comando"
 
-#: src/cli_help.c:145 src/cli_help.c:253
+#: src/cli_help.c:145 src/cli_help.c:254
 msgid "leave the shell\n"
 msgstr "salir del shell\n"
 
@@ -131,7 +131,7 @@ msgstr "salir del shell\n"
 msgid "vault unlock passphrase"
 msgstr "frase de paso de la bóveda"
 
-#: src/cli_help.c:150 src/cli_help.c:166 src/cli_help.c:199 src/cli_help.c:236
+#: src/cli_help.c:150 src/cli_help.c:166 src/cli_help.c:200 src/cli_help.c:237
 msgid "read the passphrase from file descriptor FD"
 msgstr "leer la frase de paso del descriptor de archivo FD"
 
@@ -208,59 +208,63 @@ msgid "use the legacy 72-bit derivation"
 msgstr "usar la derivación heredada de 72 bits"
 
 #: src/cli_help.c:186
+msgid "derivation version (1, 2, or 3; default 3)"
+msgstr "versión de derivación (1, 2 o 3; predeterminada 3)"
+
+#: src/cli_help.c:187
 msgid "master password reminder text"
 msgstr "recordatorio de la contraseña maestra"
 
-#: src/cli_help.c:190
+#: src/cli_help.c:191
 msgid "remove without asking for confirmation"
 msgstr "eliminar sin pedir confirmación"
 
-#: src/cli_help.c:193
+#: src/cli_help.c:194
 msgid "print result to stdout\n"
 msgstr "imprimir el resultado en stdout\n"
 
-#: src/cli_help.c:194
+#: src/cli_help.c:195
 msgid "copy to clipboard (default)\n"
 msgstr "copiar al portapapeles (predeterminado)\n"
 
-#: src/cli_help.c:195
+#: src/cli_help.c:196
 msgid "copy to primary selection\n"
 msgstr "copiar a la selección primaria\n"
 
-#: src/cli_help.c:196
+#: src/cli_help.c:197
 msgid "emit N dated results (year/month profiles)\n"
 msgstr "emitir N resultados fechados (perfiles año/mes)\n"
 
-#: src/cli_help.c:197
+#: src/cli_help.c:198
 msgid "use this user for this run only"
 msgstr "usar este usuario solo en esta ejecución"
 
-#: src/cli_help.c:198
+#: src/cli_help.c:199
 msgid "use this passphrase for this run only"
 msgstr "usar esta frase de paso solo en esta ejecución"
 
-#: src/cli_help.c:200
+#: src/cli_help.c:201
 msgid "use this profile for this run only"
 msgstr "usar este perfil solo en esta ejecución"
 
-#: src/cli_help.c:202 src/cli_help.c:237
+#: src/cli_help.c:203 src/cli_help.c:238
 msgid "use this master password for this run only"
 msgstr "usar esta contraseña maestra solo en esta ejecución"
 
-#: src/cli_help.c:208
+#: src/cli_help.c:209
 #, c-format
 msgid "Usage: kdp %s\n"
 msgstr "Uso: kdp %s\n"
 
-#: src/cli_help.c:211 src/cli_help.c:229
+#: src/cli_help.c:212 src/cli_help.c:230
 msgid "Options:\n"
 msgstr "Opciones:\n"
 
-#: src/cli_help.c:213 src/cli_help.c:242
+#: src/cli_help.c:214 src/cli_help.c:243
 msgid "display this help and exit\n"
 msgstr "mostrar esta ayuda y salir\n"
 
-#: src/cli_help.c:215
+#: src/cli_help.c:216
 msgid ""
 "\n"
 "Exits with status 1 when not logged in.\n"
@@ -268,7 +272,7 @@ msgstr ""
 "\n"
 "Termina con estado 1 si no ha iniciado sesión.\n"
 
-#: src/cli_help.c:218
+#: src/cli_help.c:219
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
@@ -276,7 +280,7 @@ msgstr ""
 "\n"
 "Estrategia predeterminada: -Ap\n"
 
-#: src/cli_help.c:223
+#: src/cli_help.c:224
 msgid ""
 "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
 "       kdp [OPTION]... SALT...\n"
@@ -288,140 +292,145 @@ msgstr ""
 "Administrador de contraseñas derivadas. La UI predeterminada es el TUI; -i inicia un shell.\n"
 "Con argumentos SALT, deriva y sale (portapapeles, o -c stdout).\n"
 
-#: src/cli_help.c:230
+#: src/cli_help.c:231
 msgid "write result to stdout instead of clipboard\n"
 msgstr "imprimir el resultado en stdout\n"
 
-#: src/cli_help.c:231
+#: src/cli_help.c:232
 msgid "readline shell mode\n"
 msgstr "modo shell readline\n"
 
-#: src/cli_help.c:232
+#: src/cli_help.c:233
 msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "modo TUI (predeterminado sin SALT/COMMAND)\n"
 
-#: src/cli_help.c:233
+#: src/cli_help.c:234
 msgid "wxWidgets GUI (same behavior as TUI)\n"
 msgstr "GUI de wxWidgets (mismo comportamiento que el TUI)\n"
 
-#: src/cli_help.c:235
+#: src/cli_help.c:236
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
 msgstr "frase de paso candidata (repetible; vacía permitida)\n"
 
-#: src/cli_help.c:239
+#: src/cli_help.c:240
 msgid "TUI color highlights: auto (default), always, never\n"
 msgstr "resaltados de color TUI: auto (predeterminado), always, never\n"
 
-#: src/cli_help.c:240
+#: src/cli_help.c:241
 msgid "more verbose logging\n"
 msgstr "registro más detallado\n"
 
-#: src/cli_help.c:241
+#: src/cli_help.c:242
 msgid "less logging\n"
 msgstr "menos registro\n"
 
-#: src/cli_help.c:243
+#: src/cli_help.c:244
 msgid "output version information and exit\n"
 msgstr "mostrar información de versión y salir\n"
 
-#: src/cli_help.c:245
+#: src/cli_help.c:246
 msgid "Commands (unique prefixes accepted in the shell):\n"
 msgstr "Comandos (se aceptan prefijos únicos en el shell):\n"
 
-#: src/cli_help.c:256
+#: src/cli_help.c:257
 msgid "Run 'kdp COMMAND --help' for command options.\n"
 msgstr "Ejecute 'kdp COMMAND --help' para ver las opciones de un comando.\n"
 
-#: src/cli_help.c:257
-msgid "Environment: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT.\n"
-msgstr "Entorno: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT.\n"
-
 #: src/cli_help.c:258
+msgid "Environment: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT, KDP_CLIPBOARD_TIMEOUT.\n"
+msgstr "Entorno: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT, KDP_CLIPBOARD_TIMEOUT.\n"
+
+#: src/cli_help.c:259
 #, c-format
 msgid "Report bugs to: <%s>\n"
 msgstr "Informar errores a: <%s>\n"
 
-#: src/cli_help.c:263
+#: src/cli_help.c:264
 #, c-format
 msgid "kdp: usage: kdp %s\n"
 msgstr "kdp: uso: kdp %s\n"
 
-#: src/cli_help.c:269
+#: src/cli_help.c:270
 #, c-format
 msgid "kdp: unexpected argument: %s\n"
 msgstr "kdp: argumento inesperado: %s\n"
 
-#: src/cli_help.c:277
+#: src/cli_help.c:278
 #, c-format
 msgid "kdp: invalid user name: %s\n"
 msgstr "kdp: nombre de usuario no válido: %s\n"
 
-#: src/cli_help.c:281
+#: src/cli_help.c:282
 #, c-format
 msgid "kdp: failed to load vault for %s\n"
 msgstr "kdp: no se pudo cargar la bóveda de %s\n"
 
-#: src/cli_help.c:289
+#: src/cli_help.c:290
 #, c-format
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: no se pudo guardar la bóveda\n"
 
-#: src/cli_help.c:343 src/gui_actions.cpp:12 src/gui_edit.cpp:27
+#: src/cli_help.c:344 src/gui_actions.cpp:12 src/gui_edit.cpp:27
 #: src/tui_actions.c:283 src/tui_actions.c:367 src/tui_edit.c:67
 #: src/tui_edit.c:299
 msgid "Hint (optional):"
 msgstr "Pista (opcional):"
 
-#: src/cli_profile.c:54
+#: src/cli_profile.c:55
 #, c-format
 msgid "kdp: unknown charset: %s\n"
 msgstr "kdp: conjunto de caracteres desconocido: %s\n"
 
-#: src/cli_profile.c:61
+#: src/cli_profile.c:62
 #, c-format
 msgid "kdp: unknown type: %s\n"
 msgstr "kdp: tipo desconocido: %s\n"
 
-#: src/cli_profile.c:69
+#: src/cli_profile.c:70
 #, c-format
 msgid "kdp: invalid length\n"
 msgstr "kdp: longitud no válida\n"
 
-#: src/cli_profile.c:168
+#: src/cli_profile.c:130
+msgid "kdp: invalid derivation version: %s\n"
+msgstr "kdp: versión de derivación no válida: %s\n"
+
+#: src/cli_profile.c:177
 #, c-format
 msgid "kdp: login required\n"
 msgstr "kdp: se requiere USER\n"
 
-#: src/cli_profile.c:201
+#: src/cli_profile.c:210
 #, c-format
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/cli_profile.c:209 src/gui_actions.cpp:106 src/tui_actions.c:340
+#: src/cli_profile.c:218 src/gui_actions.cpp:106 src/tui_actions.c:340
 #: src/tui_edit.c:293
 msgid "Master key password:"
 msgstr "Contraseña de la clave maestra:"
 
-#: src/cli_profile.c:210
+#: src/cli_profile.c:219
 #, c-format
 msgid "kdp: password required\n"
 msgstr "kdp: se requiere contraseña\n"
 
-#: src/cli_profile.c:225
+#: src/cli_profile.c:234
 #, c-format
 msgid "kdp: failed to add profile\n"
 msgstr "kdp: no se pudo agregar el perfil\n"
 
-#: src/cli_profile.c:230
+#: src/cli_profile.c:239
 #, c-format
 msgid "kdp: failed to update profile (invalid passphrase?)\n"
 msgstr "kdp: no se pudo actualizar el perfil (¿frase de paso no válida?)\n"
 
-#: src/cli_profile.c:273
+#: src/cli_profile.c:282
+#, c-format
 msgid "Remove profile %s?"
 msgstr "¿Eliminar el perfil %s?"
 
-#: src/cli_profile.c:339
+#: src/cli_profile.c:348
 #, c-format
 msgid "kdp: no active profile\n"
 msgstr "kdp: no hay perfil activo\n"
@@ -601,103 +610,111 @@ msgstr "Sal"
 msgid "Password"
 msgstr "Contraseña"
 
-#: src/gui.cpp:80
+#: src/gui.cpp:102
 msgid "Enter activates user/profile; Insert adds; Delete removes"
 msgstr "Intro activa usuario/perfil; Insert añade; Supr quita"
 
-#: src/gui.cpp:166 src/tui_draw.c:124
+#: src/gui.cpp:188 src/tui_draw.c:124
 msgid "*new user*"
 msgstr "*nuevo usuario*"
 
-#: src/gui.cpp:203 src/tui_draw.c:224
+#: src/gui.cpp:225 src/tui_draw.c:224
 msgid "(generate failed)"
 msgstr "(falló la generación)"
 
-#: src/gui.cpp:238 src/gui.cpp:328 src/gui_actions.cpp:62
-#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:182
-#: src/gui_actions.cpp:266 src/gui_edit.cpp:24 src/gui_edit.cpp:52
+#: src/gui.cpp:260 src/gui.cpp:350 src/gui_actions.cpp:62
+#: src/gui_actions.cpp:112 src/gui_actions.cpp:166 src/gui_actions.cpp:186
+#: src/gui_actions.cpp:270 src/gui_edit.cpp:24 src/gui_edit.cpp:52
 #: src/gui_edit.cpp:165 src/tui_actions.c:180 src/tui_actions.c:268
 #: src/tui_actions.c:347 src/tui_actions.c:414 src/tui_actions.c:439
 #: src/tui_actions.c:542 src/tui_edit.c:73 src/tui_edit.c:95 src/tui_edit.c:200
 msgid "failed to load vault"
 msgstr "no se pudo cargar la bóveda"
 
-#: src/gui.cpp:244 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
+#: src/gui.cpp:266 src/gui_edit.cpp:126 src/tui_draw.c:252 src/tui_edit.c:138
 msgid "hint"
 msgstr "pista"
 
-#: src/gui.cpp:250 src/gui_actions.cpp:22 src/gui_actions.cpp:27
+#: src/gui.cpp:272 src/gui_actions.cpp:22 src/gui_actions.cpp:27
 #: src/gui_actions.cpp:43 src/gui_actions.cpp:52 src/gui_actions.cpp:101
-#: src/gui_actions.cpp:222 src/tui_actions.c:220 src/tui_actions.c:235
+#: src/gui_actions.cpp:226 src/tui_actions.c:220 src/tui_actions.c:235
 #: src/tui_actions.c:248 src/tui_edit.c:68
 msgid "cancelled"
 msgstr "cancelado"
 
-#: src/gui.cpp:255 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
+#: src/gui.cpp:277 src/gui_actions.cpp:25 src/gui_edit.cpp:124 src/util.c:80
 msgid "Confirm:"
 msgstr "Confirmar:"
 
-#: src/gui.cpp:258 src/gui_actions.cpp:31 src/gui_edit.cpp:150
+#: src/gui.cpp:280 src/gui_actions.cpp:31 src/gui_edit.cpp:150
 msgid "entries do not match"
 msgstr "las entradas no coinciden"
 
-#: src/gui.cpp:265 src/tui_actions.c:130
+#: src/gui.cpp:287 src/tui_actions.c:130
 msgid "invalid passphrase"
 msgstr "frase de paso no válida"
 
-#: src/gui.cpp:271
+#: src/gui.cpp:293
 msgid "failed to create vault passphrase"
 msgstr "no se pudo crear la frase de paso"
 
-#: src/gui.cpp:281 src/tui_actions.c:299
+#: src/gui.cpp:303 src/tui_actions.c:299
 msgid "failed to save session"
 msgstr "no se pudo guardar la sesión"
 
-#: src/gui.cpp:315 src/tui_actions.c:168
+#: src/gui.cpp:337 src/tui_actions.c:168
 #, c-format
 msgid "active: %s"
 msgstr "activo: %s"
 
-#: src/gui.cpp:317 src/gui.cpp:342 src/tui_actions.c:166 src/tui_actions.c:199
+#: src/gui.cpp:339 src/gui.cpp:368 src/tui_actions.c:166 src/tui_actions.c:199
 #, c-format
 msgid "active: %s - %s"
 msgstr "activo: %s - %s"
 
-#: src/gui.cpp:333 src/gui_edit.cpp:58 src/tui_actions.c:185
+#: src/gui.cpp:355 src/gui_edit.cpp:58 src/tui_actions.c:185
 #: src/tui_actions.c:419 src/tui_edit.c:101
 msgid "profile not found"
 msgstr "perfil no encontrado"
 
-#: src/gui.cpp:401 src/tui.c:116
+#: src/gui.cpp:361 src/gui_actions.cpp:131 src/gui_actions.cpp:172
+#: src/gui_edit.cpp:32 src/gui_edit.cpp:179 src/tui_actions.c:191
+#: src/tui_actions.c:372 src/tui_actions.c:424 src/tui_edit.c:80
+#: src/tui_edit.c:212
+msgid "failed to save vault"
+msgstr "no se pudo guardar la bóveda"
+
+#: src/gui.cpp:429 src/tui.c:116
 msgid "reloaded"
 msgstr "recargado"
 
-#: src/gui.cpp:407 src/tui.c:195
+#: src/gui.cpp:435 src/tui.c:195
 msgid "password display on"
 msgstr "visualización de contraseña activada"
 
-#: src/gui.cpp:408 src/tui.c:195
+#: src/gui.cpp:436 src/tui.c:195
 msgid "password display off"
 msgstr "visualización de contraseña desactivada"
 
-#: src/gui.cpp:420
+#: src/gui.cpp:448
 msgid "Number of results for year/month profiles"
 msgstr "Número de resultados para perfiles de año/mes"
 
-#: src/gui.cpp:421
+#: src/gui.cpp:449
 msgid "Lookback"
 msgstr "Historial"
 
-#: src/gui.cpp:427 src/tui.c:206
+#: src/gui.cpp:455 src/tui.c:206
 #, c-format
 msgid "lookback N=%d"
 msgstr "historial N=%d"
 
-#: src/gui.cpp:435 src/tui.c:181
+#: src/gui.cpp:463 src/tui.c:181
 msgid "logged out"
 msgstr "sesión cerrada"
 
 #: src/gui_actions.cpp:40 src/tui_actions.c:230
+#, c-format
 msgid "Remove %s?"
 msgstr "¿Eliminar %s?"
 
@@ -737,12 +754,6 @@ msgstr "el perfil ya existe"
 msgid "failed to add profile"
 msgstr "error al añadir el perfil"
 
-#: src/gui_actions.cpp:131 src/gui_edit.cpp:32 src/gui_edit.cpp:179
-#: src/tui_actions.c:191 src/tui_actions.c:372 src/tui_actions.c:424
-#: src/tui_edit.c:80 src/tui_edit.c:212
-msgid "failed to save vault"
-msgstr "no se pudo guardar la bóveda"
-
 #: src/gui_actions.cpp:139 src/tui_actions.c:388
 msgid "profile added"
 msgstr "perfil añadido"
@@ -755,60 +766,60 @@ msgstr "nada que eliminar"
 msgid "cannot remove"
 msgstr "no se puede eliminar"
 
-#: src/gui_actions.cpp:177 src/tui_actions.c:432
+#: src/gui_actions.cpp:181 src/tui_actions.c:432
 msgid "profile removed"
 msgstr "perfil eliminado"
 
-#: src/gui_actions.cpp:187 src/tui_actions.c:444
+#: src/gui_actions.cpp:191 src/tui_actions.c:444
 msgid "remove profiles first"
 msgstr "elimine los perfiles primero"
 
-#: src/gui_actions.cpp:196 src/tui_actions.c:454
+#: src/gui_actions.cpp:200 src/tui_actions.c:454
 msgid "failed to remove user"
 msgstr "no se pudo eliminar el usuario"
 
-#: src/gui_actions.cpp:212 src/tui_actions.c:470
+#: src/gui_actions.cpp:216 src/tui_actions.c:470
 msgid "user removed"
 msgstr "usuario eliminado"
 
-#: src/gui_actions.cpp:217 src/tui_actions.c:319 src/tui_actions.c:476
+#: src/gui_actions.cpp:221 src/tui_actions.c:319 src/tui_actions.c:476
 msgid "select a user first"
 msgstr "seleccione un usuario primero"
 
-#: src/gui_actions.cpp:220 src/tui_actions.c:480
+#: src/gui_actions.cpp:224 src/tui_actions.c:480
 msgid "Salt:"
 msgstr "Sal:"
 
-#: src/gui_actions.cpp:232 src/tui_actions.c:499
+#: src/gui_actions.cpp:236 src/tui_actions.c:499
 msgid "salt added"
 msgstr "sal agregada"
 
-#: src/gui_actions.cpp:238 src/gui_actions.cpp:253 src/tui_actions.c:505
+#: src/gui_actions.cpp:242 src/gui_actions.cpp:257 src/tui_actions.c:505
 #: src/tui_actions.c:527
 msgid "no salt selected"
 msgstr "ninguna sal seleccionada"
 
-#: src/gui_actions.cpp:242 src/tui_actions.c:509
+#: src/gui_actions.cpp:246 src/tui_actions.c:509
 msgid "failed to remove salt"
 msgstr "no se pudo eliminar la sal"
 
-#: src/gui_actions.cpp:247 src/tui_actions.c:521
+#: src/gui_actions.cpp:251 src/tui_actions.c:521
 msgid "salt removed"
 msgstr "sal eliminada"
 
-#: src/gui_actions.cpp:257 src/tui_actions.c:531
+#: src/gui_actions.cpp:261 src/tui_actions.c:531
 msgid "select a profile first"
 msgstr "seleccione un perfil primero"
 
-#: src/gui_actions.cpp:275 src/tui_actions.c:552
+#: src/gui_actions.cpp:278 src/tui_actions.c:551
 msgid "generate failed"
 msgstr "falló la generación"
 
-#: src/gui_actions.cpp:289 src/gui_actions.cpp:291 src/tui_actions.c:572
+#: src/gui_actions.cpp:292 src/gui_actions.cpp:294 src/tui_actions.c:569
 msgid "copied to clipboard"
 msgstr "copiado al portapapeles"
 
-#: src/gui_actions.cpp:293 src/tui_actions.c:567
+#: src/gui_actions.cpp:296 src/tui_actions.c:564
 msgid "clipboard copy failed"
 msgstr "falló la copia"
 
@@ -873,7 +884,7 @@ msgstr "estrategia -p/--punct"
 msgid "Change master password"
 msgstr "Cambiar la contraseña maestra"
 
-#: src/gui_edit.cpp:116 src/tui_edit.c:137
+#: src/gui_edit.cpp:115 src/tui_edit.c:137
 msgid "master password"
 msgstr "contraseña maestra"
 
@@ -885,48 +896,53 @@ msgstr "no se pudo actualizar el perfil"
 msgid "profile saved"
 msgstr "perfil guardado"
 
-#: src/gui_stub.c:14
+#: src/gui_load.c:40 src/gui_load.c:45
+#, c-format
+msgid "kdp: cannot load GUI module: %s\n"
+msgstr "kdp: no se pudo cargar el módulo de la GUI: %s\n"
+
+#: src/gui_load.c:52
 #, c-format
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr "kdp: el soporte GUI no se habilitó al compilar (se necesita wxWidgets)\n"
 
-#: src/kdp.c:33
+#: src/kdp.c:37
 #, c-format
 msgid "kdp: unknown command: %s\n"
 msgstr "kdp: comando desconocido: %s\n"
 
-#: src/kdp.c:171 src/kdp.c:184
+#: src/kdp.c:166 src/kdp.c:179
 #, c-format
 msgid "kdp: too many --passphrase values\n"
 msgstr "kdp: demasiados valores --passphrase\n"
 
-#: src/kdp.c:197
+#: src/kdp.c:192
 #, c-format
 msgid "kdp: invalid --color value (use auto, always, never)\n"
 msgstr "kdp: valor --color no válido (use auto, always, never)\n"
 
-#: src/kdp.c:214
+#: src/kdp.c:209
 #, c-format
 msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
-#: src/kdp.c:215
+#: src/kdp.c:210
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Licencia AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/kdp.c:217
+#: src/kdp.c:212
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Este es software libre: puede modificarlo y redistribuirlo.\n"
 
-#: src/kdp.c:219
+#: src/kdp.c:214
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Este proyecto se opone a la explotación y la hegemonía de la IA.\n"
 
-#: src/kdp.c:220
+#: src/kdp.c:215
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Este proyecto rechaza las licencias estilo MIT sin criterio y las estilo BSD políticamente ingenuas.\n"
 
-#: src/kdp.c:223
+#: src/kdp.c:218
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "NO hay GARANTÍA, en la medida permitida por la ley.\n"
 

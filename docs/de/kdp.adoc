@@ -19,11 +19,11 @@ kdp - schlüsselabgeleiteter Passwort-Manager
 
 == Description
 
-*kdp* leitet Website-Passwörter aus einem Hauptschlüssel ab, mit PBKDF2-HMAC-SHA256 oder Argon2id, anschließend HKDF-Expand und einem konfigurierbaren Zeichensatz. Tresore liegen unter `~/.config/kdp/<USER>/`. Ein erfolgreiches *login* hält die Passphrase in `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) bis *logout*, Ablauf oder Sitzungsende.
+*kdp* leitet Website-Passwörter aus einem Hauptschlüssel ab, mit PBKDF2-HMAC-SHA256 oder Argon2id, anschließend HKDF-Expand und einem konfigurierbaren Zeichensatz. Tresore liegen unter `~/.config/kdp/<USER>/`. Ein erfolgreiches *login* hält den abgeleiteten Tresorschlüssel in `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) bis *logout*, Ablauf oder Sitzungsende. Abgelaufene Sitzungen werden von einem Hintergrundprozess gelöscht.
 
 Ohne _COMMAND_ und _SALT_ startet *kdp* die ncurses-*TUI* (mit *-i* die readline-Shell). Mit einem oder mehreren _SALT_-Argumenten leitet es Passwörter für das aktive Profil ab und beendet sich (standardmäßig Zwischenablage; *-c* schreibt auf stdout).
 
-Die Einstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Länge und optionale Jahres-/Monatsmarkierung des Salts. Ein neuer Benutzer erhält automatisch ein Profil `default` mit leerem Hauptpasswort. Benutzer und Profile können einen optionalen Hinweistext (*-r/--hint*) im Klartext tragen.
+Die Einstellungen gehören zu einem *Profil*: Zeichensatz, Strategie, Typ, Länge und optionale Jahres-/Monatsmarkierung des Salts. Ein neuer Benutzer erhält automatisch ein Profil `default`, dessen Hauptpasswort die Passphrase ist. Eine spätere Änderung der Passphrase lässt dieses Hauptpasswort unverändert. Benutzer und Profile können einen optionalen Hinweistext (*-r/--hint*) im Klartext tragen.
 
 == Options
 
@@ -90,6 +90,7 @@ Auf der Befehlszeile müssen Befehlsnamen vollständig angegeben werden. Die int
   *-P, --passphrase* _PASSPHRASE_:: Entsperr-Passphrase für diesen Befehl.
   *-Q, --master-password* _PASSWORD_:: Hauptpasswort des Profils.
   *--legacy*:: die alte 72-Bit-Ableitung verwenden.
+  *--kdf-version* _N_:: Ableitungsversion 1, 2 oder 3 (Standard 3).
   *-r, --hint* _TEXT_:: Hinweistext für das Hauptpasswort.
   Strategie-Flags (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
@@ -105,7 +106,7 @@ Auf der Befehlszeile müssen Befehlsnamen vollständig angegeben werden. Die int
 *generate* [_OPTIONS_] _SALT_...::
   Ein Passwort aus dem aktiven Profil ableiten (auch als _SALT_-Argumente auf oberster Ebene verfügbar).
   *-c, --console*:: auf stdout ausgeben.
-  *-b, --copy*:: in die Zwischenablage kopieren (Standard ohne Ausgabeoption). Kopiert wird nur das neueste Passwort ohne Datumsangabe.
+  *-b, --copy*:: in die Zwischenablage kopieren (Standard ohne Ausgabeoption). Kopiert wird nur das neueste Passwort ohne Datumsangabe. Die Zwischenablage wird nach 30 Sekunden geleert.
   *-s, --selection*:: in die primäre Auswahl kopieren.
   *-n, --lookback* _N_:: _N_ Ergebnisse rückwärts nach Jahr oder Monat ausgeben (erfordert ein Profil mit *-y* und/oder *-m*). Beschriftungen: `YYYY`, `MM` oder `YYYY-MM`.
   *-u, --user* _USER_:: diesen Benutzer verwenden.
@@ -113,7 +114,7 @@ Auf der Befehlszeile müssen Befehlsnamen vollständig angegeben werden. Die int
   *-p, --profile* _PROFILE_:: dieses Profil verwenden.
   *-Q, --master-password* _PASSWORD_:: dieses Hauptpasswort verwenden.
   Diese vier Optionen gelten nur für den aktuellen Aufruf und lassen Anmeldung und aktives Profil unverändert.
-  Beispiele für effektive Salts: `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
+  Beispiele für effektive Salts: `example.com@2026`, `example.com@02`, `example.com@202603`. `%` und `@` in einem Salt werden maskiert.
 
 *decode* _MNEMONIC_...::
   Ein BIP-39-Wortpasswort normalisieren.
@@ -126,7 +127,7 @@ Auf der Befehlszeile müssen Befehlsnamen vollständig angegeben werden. Die int
 
 == TUI
 
-Der linke Bereich ist ein Baum: jeder *USER* mit untergeordneten *PROFILE*-Zeilen und `*new user*` am Ende. Der rechte Bereich zeigt die Salt-Liste des Benutzers aus dem Sitzungsverzeichnis. *Tab* wechselt den Bereich; *Enter* links aktiviert einen Benutzer oder ein Profil (ohne Passphrase-Abfrage) oder legt über `*new user*` einen Benutzer an. Rechts erzeugt *Enter* das Passwort, kopiert es und speichert es im Sitzungsverzeichnis.
+Der linke Bereich ist ein Baum: jeder *USER* mit untergeordneten *PROFILE*-Zeilen und `*new user*` am Ende. Der rechte Bereich zeigt die Salt-Liste des Benutzers aus dem Sitzungsverzeichnis. *Tab* wechselt den Bereich; *Enter* links aktiviert einen Benutzer oder ein Profil (ohne Passphrase-Abfrage) oder legt über `*new user*` einen Benutzer an. Rechts erzeugt *Enter* das Passwort und kopiert es.
 
 *a* / *Insert* fügt ein Profil (links) oder einen Salt (rechts) hinzu; *d* / *Delete* entfernt. *e* bearbeitet Profilparameter (einschließlich Hauptpasswort und Hinweis) oder den Hinweis eines Benutzers; *L* meldet ab und vergisst alle Passphrasen; *1* schaltet die Passwortanzeige um; *0*/*2*-*9* setzen den Rückblick _N_ (*0*=10); *?* Hilfe; *q* beendet. *j*/*k*, *gg*/*G* und *Ctrl-d*/*Ctrl-u* bewegen die Auswahl wie in Vim. Farben folgen *--color* (Standard *auto*). *-g/--gui* öffnet ein wxWidgets-Fenster mit demselben Ablauf. Profile und Benutzer werden erst nach Bestätigung gelöscht.
 
@@ -134,11 +135,12 @@ TUI, GUI und Shell merken sich die Passphrase jedes entsperrten Benutzers im Spe
 
 == Derivation
 
+. `%` und `@` im Salt maskieren und die Datumsmarkierung anhängen.
 . `DK` = PBKDF2-HMAC-SHA256 (100000, 32 Bytes) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
-. Im Zeichensatz des Profils kodieren; bei Strategiefehlern mit `@seq` wiederholen.
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v3:seq`).
+. Im Zeichensatz des Profils kodieren; bei Strategiefehlschlag HKDF mit dem nächsten `seq` wiederholen.
 
-Mit früheren Versionen angelegte Profile behalten die alte Ableitung (9-Byte-`DK`, `info=kdp-password-v1`). *ls* kennzeichnet sie mit `legacy`.
+Mit früheren Versionen angelegte Profile behalten ihre ursprüngliche Ableitung (v1 mit 9-Byte-`DK` oder v2). *ls* kennzeichnet sie mit `legacy` oder `v2`.
 
 == Environment
 
@@ -146,21 +148,24 @@ Mit früheren Versionen angelegte Profile behalten die alte Ableitung (9-Byte-`D
   Mögliche Entsperr-Passphrase, wie ein globales *-P*.
 
 *KDP_MASTER_PASSWORD*::
-  Hauptpasswort für diesen Aufruf, wie ein globales *-Q*.
+  Hauptpasswort, das nur für die Erzeugung verwendet wird.
 
 *KDP_TIMEOUT*::
   Standarddauer einer Sitzung (Standard 8h; `0` deaktiviert den Ablauf).
 
+*KDP_CLIPBOARD_TIMEOUT*::
+  Zeit bis zum Löschen eines kopierten Passworts (Standard 30s; `0` deaktiviert).
+
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Tresordaten. Formatversion 2; ältere Tresore werden weiterhin gelesen.
+  Tresordaten. Formatversion 3; ältere Tresore werden weiterhin gelesen.
+
+`~/.config/kdp/<USER>/vault.bak`::
+  Vorherige Version des Tresors.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   Laufzeitsitzung (wird durch *logout* gelöscht).
-
-`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Zuletzt erzeugtes Passwort für einen Salt (Modus 0600; wird durch *logout* gelöscht).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
   Salt-Liste je Benutzer für die TUI (wird durch *logout* gelöscht).

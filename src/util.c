@@ -148,39 +148,3 @@ int default_user(char *buf, size_t buflen) {
     }
     return -1;
 }
-
-static int pipe_write(const char *cmd, const char *text) {
-    FILE *f = popen(cmd, "w");
-    if (!f) {
-        return -1;
-    }
-    size_t len = strlen(text);
-    int ok = (fwrite(text, 1, len, f) == len);
-    int st = pclose(f);
-    return (ok && st == 0) ? 0 : -1;
-}
-
-int copy_to_clipboard(const char *text, int primary) {
-    if (!text) {
-        return -1;
-    }
-
-    if (getenv("WAYLAND_DISPLAY") && !primary) {
-        if (pipe_write("wl-copy", text) == 0) {
-            return 0;
-        }
-    }
-    if (getenv("WAYLAND_DISPLAY") && primary) {
-        /* wl-copy --primary when available */
-        if (pipe_write("wl-copy --primary", text) == 0) {
-            return 0;
-        }
-    }
-
-    const char *cmd = primary ? "xclip -selection primary" : "xclip -selection clipboard";
-    if (pipe_write(cmd, text) == 0) {
-        return 0;
-    }
-    cmd = primary ? "xsel --primary --input" : "xsel --clipboard --input";
-    return pipe_write(cmd, text);
-}

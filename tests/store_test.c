@@ -34,26 +34,75 @@ static int count_salts(const char *user) {
 }
 
 static void test_salts(void) {
-    CHECK(session_save_password("u", "default", "one", "x") == 0);
-    CHECK(session_save_password("u", "default", "a/b", "y") == 0);
+    CHECK(session_add_salt("u", "one") == 0);
+    CHECK(session_add_salt("u", "a/b") == 0);
     CHECK(count_salts("u") == 2);
     CHECK(strcmp(salts[1], "a/b") == 0);
     CHECK(session_remove_salt("u", "a/b") == 0);
     CHECK(count_salts("u") == 1);
     CHECK(session_remove_salt("u", "one") == 0);
     CHECK(count_salts("u") == 0);
+    session_clear();
+}
 
-    /* A stale cached password must not bring a deleted salt back. */
-    char dir[512], path[700];
-    CHECK(session_dir(dir, sizeof dir) == 0);
-    snprintf(path, sizeof path, "%s/passwords/u/default/stale", dir);
-    FILE *f = fopen(path, "w");
+static void test_session_and_locking(void) {
+    vault v, a, b;
+    CHECK(vault_load("bob", &v) == 0);
+    CHECK(vault_create_user(&v, "secret", NULL) == 0);
+    CHECK(vault_save(&v) == 0);
+    char master[VAULT_PASSWORD_MAX];
+    CHECK(vault_get_profile_password(&v, "secret", VAULT_DEFAULT_PROFILE, master, sizeof master) ==
+          0);
+    CHECK(strcmp(master, "secret") == 0);
+
+    kdp_session s, t;
+    memset(&s, 0, sizeof s);
+    snprintf(s.user, sizeof s.user, "bob");
+    snprintf(s.passphrase, sizeof s.passphrase, "wrong");
+    CHECK(session_save(&s) != 0);
+    snprintf(s.passphrase, sizeof s.passphrase, "secret");
+    CHECK(session_save(&s) == 0);
+    char path[512], buf[1024] = "";
+    CHECK(session_path(path, sizeof path) == 0);
+    FILE *f = fopen(path, "r");
     CHECK(f != NULL);
     if (f) {
+        buf[fread(buf, 1, sizeof buf - 1, f)] = '\0';
         fclose(f);
     }
-    CHECK(count_salts("u") == 0);
+    CHECK(strstr(buf, "secret") == NULL && strstr(buf, "key=") != NULL);
+    vault_forget_keys();
+    CHECK(session_load(&t) == 0);
+    CHECK(vault_is_credential(t.passphrase));
+    CHECK(vault_get_profile_password(&v, t.passphrase, VAULT_DEFAULT_PROFILE, master,
+                                     sizeof master) == 0);
+    CHECK(strcmp(master, "secret") == 0);
     session_clear();
+
+    CHECK(vault_load("bob", &a) == 0 && vault_load("bob", &b) == 0);
+    vault_set_hint(a.hint, "one");
+    CHECK(vault_save(&a) == 0);
+    vault_set_hint(b.hint, "two");
+    CHECK(vault_save(&b) != 0);
+    vault_set_hint(a.hint, "three");
+    CHECK(vault_save(&a) == 0);
+    char bak[520];
+    CHECK(vault_path("bob", path, sizeof path) == 0);
+    snprintf(bak, sizeof bak, "%s.bak", path);
+    struct stat st;
+    CHECK(stat(bak, &st) == 0 && (st.st_mode & 0777) == 0600);
+
+    profile_settings ps;
+    profile_settings_defaults(&ps);
+    ps.length = 2;
+    CHECK(vault_add_profile(&a, "secret", "short", &ps, "m") != 0);
+    ps.length = 3;
+    CHECK(vault_add_profile(&a, "secret", "short", &ps, "m") == 0);
+
+    vault_free(&v);
+    vault_free(&a);
+    vault_free(&b);
+    CHECK(vault_delete_user("bob") == 0);
 }
 
 static void test_vault(void) {
@@ -122,6 +171,7 @@ int main(void) {
     setenv("HOME", dir, 1);
     setenv("XDG_RUNTIME_DIR", dir, 1);
     test_salts();
+    test_session_and_locking();
     test_vault();
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf %s", dir);

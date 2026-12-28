@@ -21,4 +21,12 @@ int default_user(char *buf, size_t buflen);
 /* Copy text to X11/Wayland clipboard (0) or primary selection (1). */
 int copy_to_clipboard(const char *text, int primary);
 
+#define CLIPBOARD_DEFAULT_TIMEOUT 30
+
+/* Clear the clipboard after KDP_CLIPBOARD_TIMEOUT if it still holds TEXT. */
+void schedule_clipboard_clear(const char *text, int primary);
+
+/* Run the detached clipboard-clearing helper. */
+int clipboard_clear_helper(void);
+
 #endif

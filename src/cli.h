@@ -34,7 +34,7 @@
 #include <time.h>
 #include <unistd.h>
 enum { OPT_VERSION = 256, OPT_COLOR = 257, OPT_NO_YEAR = 258, OPT_NO_MONTH = 259,
-       OPT_PFD = 260, OPT_QFD = 261, OPT_LEGACY = 262 };
+       OPT_PFD = 260, OPT_QFD = 261, OPT_LEGACY = 262, OPT_KDFV = 263 };
 
 enum { RUN_TUI = 0, RUN_SHELL = 1, RUN_GUI = 2 };
 
@@ -57,6 +57,7 @@ extern char g_fd_pass[512];
 extern char g_fd_master[512];
 
 const char *fd_secret(const char *arg, char *buf);
+const char *generate_master(void);
 const cmd_info *resolve_command(const char *s, int *ambiguous);
 void report_ambiguous(const char *s);
 void cmd_help(FILE *out, const cmd_info *c);
@@ -64,7 +65,7 @@ void usage(FILE *out);
 int cmd_usage_error(const char *name);
 int no_extra_args(const char *name, int argc, char **argv, int idx);
 int load_user_vault(const char *user, vault *v);
-int save_vault(const vault *v);
+int save_vault(vault *v);
 int require_session(kdp_session *sess);
 int command_session(kdp_session *sess, const char *passphrase);
 void prompt_hint(char *buf, size_t buflen);

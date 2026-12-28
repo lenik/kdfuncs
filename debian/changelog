@@ -1,3 +1,20 @@
+kdfuncs (0.5.0) unstable; urgency=medium
+
+  * Cache the vault key in memory and store only that key in the session
+  * Add derivation v3 with escaped salts and HKDF-based strategy retries
+  * Use the user's passphrase as the default profile's master password
+  * Load the GUI as a separate module
+  * Reject lengths too short for the chosen strategy
+  * Limit KDP_MASTER_PASSWORD to generation
+  * Stop caching generated passwords
+  * Clear expired sessions in the background
+  * Do not create a session from status, users, or override generation
+  * Lock vault writes, detect conflicts, and keep a vault backup
+  * Clear copied passwords from the clipboard after 30 seconds
+  * Update bash completion, docs, and translations
+
+ -- Lenik <kdfuncs@bodz.net>  Mon, 28 Dec 2026 18:53:34 +0800
+
 kdfuncs (0.4.0) unstable; urgency=medium
 
   * Use 256-bit derivation for new profiles; keep legacy derivation for

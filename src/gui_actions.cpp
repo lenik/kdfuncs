@@ -167,7 +167,11 @@ void KdpFrame::RemoveSelection() {
             return;
         }
         vault_remove_profile(&v, n->profile.c_str());
-        vault_save(&v);
+        if (vault_save(&v) != 0) {
+            vault_free(&v);
+            SetStatusMsg(wxString::FromUTF8(_("failed to save vault")));
+            return;
+        }
         if (active_profile_ == n->profile && active_user_ == n->user) {
             active_profile_ = v.active_profile;
         }
@@ -267,7 +271,6 @@ void KdpFrame::GenerateSelected() {
         return;
     }
     snprintf(v.active_profile, sizeof v.active_profile, "%s", active_profile_.c_str());
-    vault_save(&v);
     std::string salt(salts_->GetItemText(i, 0).utf8_str());
     char blob[8192];
     if (generate_lookback_text(&sess, &v, salt.c_str(), lookback_, blob, sizeof blob) != 0) {
@@ -275,7 +278,6 @@ void KdpFrame::GenerateSelected() {
         SetStatusMsg(wxString::FromUTF8(_("generate failed")));
         return;
     }
-    session_save_password(active_user_.c_str(), active_profile_.c_str(), salt.c_str(), blob);
     PersistSalts();
 
     char copy_text[4096];
@@ -286,6 +288,7 @@ void KdpFrame::GenerateSelected() {
         wxTheClipboard->SetData(new wxTextDataObject(wxString::FromUTF8(blob)));
         wxTheClipboard->Flush();
         wxTheClipboard->Close();
+        schedule_clipboard_clear(blob, 0);
         SetStatusMsg(wxString::FromUTF8(_("copied to clipboard")));
     } else if (copy_to_clipboard(blob, 0) == 0) {
         SetStatusMsg(wxString::FromUTF8(_("copied to clipboard")));

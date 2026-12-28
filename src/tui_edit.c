@@ -190,7 +190,7 @@ int edit_profile_screen(tui_state *st) {
         }
         if (ch == 's' || ch == 'S') {
             char err[256];
-            if (charset_strategy_compatible(settings.charset, settings.strategy, err, sizeof err) !=
+            if (profile_settings_check(&settings, err, sizeof err) !=
                 0) {
                 snprintf(edit_status, sizeof edit_status, "%s", err);
                 continue;

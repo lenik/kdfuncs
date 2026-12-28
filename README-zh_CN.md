@@ -7,7 +7,7 @@
 
 - **PASSPHRASE（保护口令）** — 解锁保险库（`login` 创建或校验；登录后用 `passphrase` 修改）。
 - **Profile（配置档）** — 命名配置：字符集、策略、类型、长度、年/月盐标记，以及加密的主密钥 **PASSWORD**。
-- **SALT** — 派生用的站点标签；实际盐可能附加 `@YYYY` / `@MM` / `@YYYYMM` 与 `@seq`。
+- **SALT** — 派生用的站点标签；实际盐可能附加 `@YYYY` / `@MM` / `@YYYYMM`。
 
 默认界面为 **TUI**（`kdp` / `kdp -t`）。`kdp -g` 打开 wxWidgets GUI，`kdp -i` 进入 readline shell。
 `kdp SALT...` 派生后退出（默认剪贴板；`-c` 输出到标准输出）。
@@ -15,11 +15,11 @@
 `-P/--passphrase` 与 `-Q/--master-password` 分别是解锁口令和配置档主密码的通用选项。
 `--passphrase-fd FD` 和 `--master-password-fd FD` 从文件描述符读取一行，避免秘密出现在进程列表中。
 
-新用户会自动创建一个主密码为空的 `default` 配置档。
-可用 `kdp add -Q PASSWORD default` 设置自己的主密码。
+新用户会自动创建一个 `default` 配置档，其主密码就是该用户的解锁口令。
+之后修改解锁口令不会改变这个主密码。可用 `kdp add -Q PASSWORD default` 另设主密码。
 用户和配置档都可以附带可选的提示文本（`-r/--hint`），以明文保存，并在解锁或列出时显示。
 TUI、GUI 和 shell 会记住每个已解锁用户的口令，直到注销或退出。
-会话默认 8 小时后过期，可用 `kdp login -w DURATION` 或 `KDP_TIMEOUT` 修改，`0` 表示不过期。
+会话默认 8 小时后过期，可用 `kdp login -w DURATION` 或 `KDP_TIMEOUT` 修改，`0` 表示不过期。过期的会话由后台进程清除。
 交互式输入新口令或新主密码时需要输入两次确认。
 
 ## 快速开始
@@ -33,18 +33,20 @@ kdp                             # TUI
 kdp -i                          # shell
 ```
 
-保险库：`~/.config/kdp/<USER>/`。  
-会话：`$XDG_RUNTIME_DIR/kdp/session`。  
-生成的密码：`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`（`logout` 时清除）。
+保险库：`~/.config/kdp/<USER>/vault`（上一版本保留为 `vault.bak`）。  
+会话：`$XDG_RUNTIME_DIR/kdp/session`（保存派生出的保险库密钥）。  
+最近使用的盐：`$XDG_RUNTIME_DIR/kdp/salts/<USER>`（`logout` 时清除）。
 
 ## 实际盐
 
-| 配置档标志 | 首次 | 策略重试（`seq=2`） |
-|------------|------|---------------------|
-| （无） | `example.com` | `example.com@2` |
-| `-y` | `example.com@2026` | `example.com@2026@2` |
-| `-m`（不带年） | `example.com@02` | `example.com@02@2` |
-| `-y -m` | `example.com@202603` | `example.com@202603@2` |
+| 配置档标志 | 实际盐 |
+|------------|--------|
+| （无） | `example.com` |
+| `-y` | `example.com@2026` |
+| `-m`（不带年） | `example.com@02` |
+| `-y -m` | `example.com@202603` |
+
+盐中的 `%` 和 `@` 会转义为 `%25` 和 `%40`。
 
 ### 生成输出与 lookback
 
@@ -58,7 +60,7 @@ kdp generate -s example.com              # 主键选择区
 kdp generate -c -n 3 example.com
 ```
 
-剪贴板只复制最近的一个密码，不带日期标签。
+剪贴板只复制最近的一个密码，不带日期标签，并在 30 秒后清除（`KDP_CLIPBOARD_TIMEOUT`）。
 
 ## 示例
 
@@ -98,8 +100,9 @@ KDP_PASSPHRASE=unlock kdp ls
 环境变量：
 
 - `KDP_PASSPHRASE` — 候选解锁口令，相当于全局 `-P`。
-- `KDP_MASTER_PASSWORD` — 本次运行使用的主密码，相当于全局 `-Q`。
+- `KDP_MASTER_PASSWORD` — 仅用于生成的主密码。
 - `KDP_TIMEOUT` — 默认会话时长（`8h`；`0` 表示不过期）。
+- `KDP_CLIPBOARD_TIMEOUT` — 清除已复制密码前的等待时间（`30s`；`0` 表示不清除）。
 
 ### TUI
 
@@ -152,13 +155,13 @@ kdp> exit
 ## 算法
 
 1. 用会话 PASSPHRASE 的包装密钥解密当前配置档 PASSWORD。
-2. 构造实际盐：`SALT[@YYYY|@MM|@YYYYMM][@seq]`。
+2. 构造实际盐：`SALT[@YYYY|@MM|@YYYYMM]`（转义 `%` 和 `@`）。
 3. **DK**（32 字节）：PBKDF2-HMAC-SHA256（100000）或 Argon2id（t=3, m=65536, p=4）。
-4. **HKDF-Expand-SHA256**（`info=kdp-password-v2`）→ 供 `length` 个符号的 OKM。
-5. 按配置档字符集编码；策略失败则递增 `seq` 重试。
+4. **HKDF-Expand-SHA256**（`info=kdp-password-v3:seq`）→ 供 `length` 个符号的 OKM。
+5. 按配置档字符集编码；策略失败则递增 `seq` 重复第 4 步。
 
-旧版本创建的配置档继续使用旧版派生（9 字节 DK，`info=kdp-password-v1`），密码保持不变。
-`ls` 会将其标记为 `legacy`，`kdp add --legacy PROFILE` 可显式创建这类配置档。
+旧版本创建的配置档继续使用原来的派生方式（9 字节 DK 的 v1 或 v2），密码保持不变。
+`ls` 会将其标记为 `legacy` 或 `v2`。可用 `kdp add --kdf-version N PROFILE` 或 `--legacy` 创建。
 `owasp95` 字符集的修复会改变使用该字符集派生的密码。
 
 ## 命令
@@ -183,7 +186,7 @@ kdp> exit
 **全局选项：** `-c/--console`、`-i/--interactive`、`-t/--tui`、`-g/--gui`、`-P/--passphrase`、`--passphrase-fd`、`-Q/--master-password`、`--master-password-fd`、`--color[=WHEN]`。
 
 **`add` 选项：** `-c/--charset`、`-t/--type`、`-l/--length`、`-y/--year`、`-m/--month`、`--no-year`、`--no-month`、  
-`-P/--passphrase`、`--passphrase-fd`、`-Q/--master-password`、`--master-password-fd`、`--legacy`、`-r/--hint`，  
+`-P/--passphrase`、`--passphrase-fd`、`-Q/--master-password`、`--master-password-fd`、`--legacy`、`--kdf-version`、`-r/--hint`，  
 策略标志 `-0/-A/-a/-u/-n/-p`（默认 **-Ap**）。
 
 默认配置档：字符集 **base85**，策略 **Ap**，类型 **pbkdf2**，长度 **12**。

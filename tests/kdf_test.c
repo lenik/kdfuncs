@@ -173,5 +173,25 @@ int main(void) {
                                           0, v2, sizeof v2),
                   -1);
 
+    char v3a[64], v3b[64];
+    kdf_generate_password_v(3, KDF_PBKDF2, pwd, "site", 1, 0, 2026, 1, CHARSET_BASE85, 16, 0, v3a,
+                            sizeof v3a);
+    kdf_generate_password_v(3, KDF_PBKDF2, pwd, "site@2026", 0, 0, 0, 0, CHARSET_BASE85, 16, 0,
+                            v3b, sizeof v3b);
+    expect_true("v3 escapes @", strcmp(v3a, v3b) != 0);
+    expect_eq_int("v2 still works",
+                  kdf_generate_password_v(KDF_VERSION_V2, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0,
+                                          CHARSET_BASE85, 16, 0, v3a, sizeof v3a),
+                  0);
+    expect_eq_int("min length Ap", (int)strategy_min_length(STRATEGY_DEFAULT), 3);
+    expect_eq_int("impossible length",
+                  kdf_generate_password_v(3, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0, CHARSET_BASE85, 2,
+                                          STRATEGY_DEFAULT, v3a, sizeof v3a),
+                  -1);
+    expect_eq_int("v3 retries",
+                  kdf_generate_password_v(3, KDF_PBKDF2, pwd, salt, 0, 0, 0, 0, CHARSET_BASE85, 4,
+                                          STRATEGY_DEFAULT, v3a, sizeof v3a),
+                  0);
+
     return failures == 0 ? 0 : 1;
 }

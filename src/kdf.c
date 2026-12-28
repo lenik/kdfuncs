@@ -9,6 +9,7 @@
 #include "kdf.h"
 
 #include <argon2.h>
+#include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 #include <stdio.h>
@@ -178,16 +179,64 @@ int kdf_generate_password(kdf_type type, const char *master_password, const char
                                    out, out_cap);
 }
 
+/* Escape '%' and '@' so a salt cannot imitate a date tag. */
+static int escape_salt(const char *salt, char *buf, size_t buflen) {
+    size_t n = 0;
+    for (const char *p = salt; *p; p++) {
+        const char *rep = *p == '%' ? "%25" : *p == '@' ? "%40" : NULL;
+        size_t len = rep ? 3 : 1;
+        if (n + len >= buflen) {
+            return -1;
+        }
+        memcpy(buf + n, rep ? rep : p, len);
+        n += len;
+    }
+    buf[n] = '\0';
+    return 0;
+}
+
+static int generate_v3(kdf_type type, const char *master_password, const char *salt,
+                       int include_year, int include_month, int year, int month,
+                       charset_id charset, unsigned length, int strategy_flags, char *out,
+                       size_t out_cap, unsigned char *okm, size_t okm_need) {
+    char escaped[4096], saltbuf[4096], info[48];
+    unsigned char dk[KDF_DK_LEN_V2];
+    if (escape_salt(salt, escaped, sizeof escaped) != 0 ||
+        kdf_build_salt(saltbuf, sizeof saltbuf, escaped, include_year, include_month, year, month,
+                       0) != 0 ||
+        derive_dk(type, (const unsigned char *)master_password, strlen(master_password),
+                  (const unsigned char *)saltbuf, strlen(saltbuf), dk, sizeof dk) != 0) {
+        return -1;
+    }
+    int rc = -1;
+    for (unsigned seq = 0; seq <= 100000; seq++) {
+        snprintf(info, sizeof info, "%s:%u", KDF_HKDF_INFO_V3, seq);
+        if (hkdf_expand(dk, sizeof dk, info, okm, okm_need) != 0 ||
+            charset_encode(charset, okm, okm_need, length, out, out_cap) != 0) {
+            break;
+        }
+        if (strategy_check(strategy_flags, out)) {
+            rc = 0;
+            break;
+        }
+    }
+    OPENSSL_cleanse(dk, sizeof dk);
+    return rc;
+}
+
 int kdf_generate_password_v(int version, kdf_type type, const char *master_password,
                             const char *salt, int include_year, int include_month, int year,
                             int month, charset_id charset, unsigned length, int strategy_flags,
                             char *out, size_t out_cap) {
-    if (version != 1 && version != 2) {
+    if (version < KDF_VERSION_LEGACY || version > KDF_VERSION_CURRENT) {
         return -1;
     }
     size_t dk_len = version == 1 ? KDF_DK_LEN : KDF_DK_LEN_V2;
     const char *info = version == 1 ? KDF_HKDF_INFO : KDF_HKDF_INFO_V2;
     if (!master_password || !salt || !out || length == 0) {
+        return -1;
+    }
+    if (length < strategy_min_length(strategy_flags)) {
         return -1;
     }
 
@@ -197,36 +246,30 @@ int kdf_generate_password_v(int version, kdf_type type, const char *master_passw
         return -1;
     }
 
-    char saltbuf[4096];
-    unsigned char dk[KDF_DK_LEN_V2];
-
-    for (unsigned seq = 0;; seq++) {
-        if (kdf_build_salt(saltbuf, sizeof saltbuf, salt, include_year, include_month, year, month,
-                           seq) != 0) {
-            free(okm);
-            return -1;
+    int rc = -1;
+    if (version == 3) {
+        rc = generate_v3(type, master_password, salt, include_year, include_month, year, month,
+                         charset, length, strategy_flags, out, out_cap, okm, okm_need);
+    } else {
+        char saltbuf[4096];
+        unsigned char dk[KDF_DK_LEN_V2];
+        for (unsigned seq = 0; seq <= 100000; seq++) {
+            if (kdf_build_salt(saltbuf, sizeof saltbuf, salt, include_year, include_month, year,
+                               month, seq) != 0 ||
+                derive_dk(type, (const unsigned char *)master_password, strlen(master_password),
+                          (const unsigned char *)saltbuf, strlen(saltbuf), dk, dk_len) != 0 ||
+                hkdf_expand(dk, dk_len, info, okm, okm_need) != 0 ||
+                charset_encode(charset, okm, okm_need, length, out, out_cap) != 0) {
+                break;
+            }
+            if (strategy_check(strategy_flags, out)) {
+                rc = 0;
+                break;
+            }
         }
-
-        if (derive_dk(type, (const unsigned char *)master_password, strlen(master_password),
-                      (const unsigned char *)saltbuf, strlen(saltbuf), dk, dk_len) != 0) {
-            free(okm);
-            return -1;
-        }
-        if (hkdf_expand(dk, dk_len, info, okm, okm_need) != 0) {
-            free(okm);
-            return -1;
-        }
-        if (charset_encode(charset, okm, okm_need, length, out, out_cap) != 0) {
-            free(okm);
-            return -1;
-        }
-        if (strategy_check(strategy_flags, out)) {
-            free(okm);
-            return 0;
-        }
-        if (seq > 100000) {
-            free(okm);
-            return -1;
-        }
+        OPENSSL_cleanse(dk, sizeof dk);
     }
+    OPENSSL_cleanse(okm, okm_need);
+    free(okm);
+    return rc;
 }

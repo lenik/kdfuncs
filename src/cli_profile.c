@@ -39,6 +39,7 @@ int cmd_add(int argc, char **argv) {
         {"master-password", required_argument, NULL, 'Q'},
         {"master-password-fd", required_argument, NULL, OPT_QFD},
         {"legacy", no_argument, NULL, OPT_LEGACY},
+        {"kdf-version", required_argument, NULL, OPT_KDFV},
         {"hint", required_argument, NULL, 'r'},
         {"help", no_argument, NULL, 'h'},
         {NULL, 0, NULL, 0},
@@ -123,6 +124,14 @@ int cmd_add(int argc, char **argv) {
                 return 1;
             }
             break;
+        case OPT_KDFV:
+            if (parse_int_range(optarg, KDF_VERSION_LEGACY, KDF_VERSION_CURRENT,
+                                &settings.kdf_version) != 0) {
+                fprintf(stderr, _("kdp: invalid derivation version: %s\n"), optarg);
+                return 1;
+            }
+            set_version = 1;
+            break;
         case OPT_LEGACY:
             settings.kdf_version = KDF_VERSION_LEGACY;
             set_version = 1;
@@ -197,7 +206,7 @@ int cmd_add(int argc, char **argv) {
     }
 
     char err[256];
-    if (charset_strategy_compatible(settings.charset, settings.strategy, err, sizeof err) != 0) {
+    if (profile_settings_check(&settings, err, sizeof err) != 0) {
         fprintf(stderr, _("kdp: %s\n"), err);
         vault_free(&v);
         return 1;

@@ -16,8 +16,10 @@ typedef enum {
 #define KDF_HKDF_INFO "kdp-password-v1"
 #define KDF_DK_LEN_V2 32
 #define KDF_HKDF_INFO_V2 "kdp-password-v2"
+#define KDF_HKDF_INFO_V3 "kdp-password-v3"
 #define KDF_VERSION_LEGACY 1
-#define KDF_VERSION_CURRENT 2
+#define KDF_VERSION_V2 2
+#define KDF_VERSION_CURRENT 3
 
 int kdf_type_parse(const char *name, kdf_type *out);
 const char *kdf_type_name(kdf_type t);
@@ -39,7 +41,11 @@ int kdf_generate_password(kdf_type type, const char *master_password, const char
                           charset_id charset, unsigned length, int strategy_flags, char *out,
                           size_t out_cap);
 
-/* Same pipeline with an explicit derivation version (1 = 9-byte DK, 2 = 32-byte DK). */
+/*
+ * Same pipeline with an explicit derivation version:
+ * 1 = 9-byte DK, 2 = 32-byte DK,
+ * 3 = 32-byte DK, escaped salt, and strategy retries through HKDF.
+ */
 int kdf_generate_password_v(int version, kdf_type type, const char *master_password,
                             const char *salt, int include_year, int include_month, int year,
                             int month, charset_id charset, unsigned length, int strategy_flags,

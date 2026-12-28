@@ -13,6 +13,9 @@ extern "C" {
 /* wxWidgets GUI with the same behavior as the TUI. Returns 0 on normal quit. */
 int run_gui(void);
 
+/* Entry point exported by the GUI module. */
+int kdp_gui_main(void);
+
 #ifdef __cplusplus
 }
 #endif

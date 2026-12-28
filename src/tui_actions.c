@@ -543,7 +543,6 @@ int copy_selected_salt(tui_state *st) {
         return -1;
     }
     snprintf(v.active_profile, sizeof v.active_profile, "%s", st->active_profile);
-    vault_save(&v);
 
     char blob[8192];
     int lb = st->lookback > 0 ? st->lookback : 1;
@@ -553,8 +552,6 @@ int copy_selected_salt(tui_state *st) {
         return -1;
     }
 
-    (void)session_save_password(st->active_user, st->active_profile, st->salts[st->right_sel],
-                                blob);
     persist_salts(st);
 
     char copy_text[4096];

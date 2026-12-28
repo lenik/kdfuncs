@@ -33,7 +33,7 @@ const cmd_info CMDS[NCMDS] = {
      "-c\0--charset\0-t\0--type\0-l\0--length\0-y\0--year\0--no-year\0-m\0--month\0--no-month\0"
      "-0\0--none\0-A\0--alnum\0-a\0--alpha\0-u\0--uppercase\0-n\0--number\0-p\0--punct\0"
      "-P\0--passphrase\0--passphrase-fd\0-Q\0--master-password\0--master-password-fd\0"
-     "-r\0--hint\0--legacy\0",
+     "-r\0--hint\0--legacy\0--kdf-version\0",
      0},
     {"remove", "remove [OPTIONS] PROFILE", "-P\0--passphrase\0--passphrase-fd\0-f\0--force\0", 0},
     {"ls", "ls [OPTIONS]", "-P\0--passphrase\0--passphrase-fd\0", 0},
@@ -183,6 +183,7 @@ static void cmd_options_help(FILE *out, const char *name) {
         opt_line(out, "-Q, --master-password PASSWORD", _("profile master password"));
         master_fd_help(out);
         opt_line(out, "    --legacy", _("use the legacy 72-bit derivation"));
+        opt_line(out, "    --kdf-version N", _("derivation version (1, 2, or 3; default 3)"));
         opt_line(out, "-r, --hint TEXT", _("master password reminder text"));
     } else if (!strcmp(name, "remove") || !strcmp(name, "ls") || !strcmp(name, "use")) {
         pass_help(out);
@@ -254,7 +255,7 @@ void usage(FILE *out) {
     fprintf(out, "  %-34s %.*s\n", "exit / quit", (int)strcspn(leave, "\n"), leave);
     fputs("\n", out);
     fputs(_("Run 'kdp COMMAND --help' for command options.\n"), out);
-    fputs(_("Environment: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT.\n"), out);
+    fputs(_("Environment: KDP_PASSPHRASE, KDP_MASTER_PASSWORD, KDP_TIMEOUT, KDP_CLIPBOARD_TIMEOUT.\n"), out);
     fprintf(out, _("Report bugs to: <%s>\n"), PROJECT_EMAIL);
 }
 
@@ -284,7 +285,7 @@ int load_user_vault(const char *user, vault *v) {
     return 0;
 }
 
-int save_vault(const vault *v) {
+int save_vault(vault *v) {
     if (vault_save(v) != 0) {
         fprintf(stderr, _("kdp: failed to save vault\n"));
         return -1;
@@ -415,6 +416,8 @@ void print_profile_settings(const vault_profile *p) {
            strat, kdf_type_name(p->type), p->length, date_tag(p));
     if (p->kdf_version == KDF_VERSION_LEGACY) {
         fputs(" legacy", stdout);
+    } else if (p->kdf_version != KDF_VERSION_CURRENT) {
+        printf(" v%d", p->kdf_version);
     }
     if (p->hint[0]) {
         printf(" hint=%s", p->hint);

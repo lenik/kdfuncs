@@ -152,7 +152,7 @@ void KdpFrame::EditProfile() {
             continue;
         }
         char err[256];
-        if (charset_strategy_compatible(settings.charset, settings.strategy, err, sizeof err) ==
+        if (profile_settings_check(&settings, err, sizeof err) ==
             0) {
             break;
         }

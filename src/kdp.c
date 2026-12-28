@@ -106,22 +106,14 @@ int dispatch_command(int argc, char **argv) {
     return SHELL_EXIT;
 }
 
-static int wants_override(int argc, char **argv) {
-    for (int i = 1; i < argc; i++) {
-        const char *a = argv[i];
-        if (a[0] != '-') {
-            continue;
-        }
-        if (!strncmp(a, "-u", 2) || !strncmp(a, "-P", 2) || !strncmp(a, "-p", 2) ||
-            !strncmp(a, "-Q", 2) || !strncmp(a, "--user", 6) || !strncmp(a, "--passphrase", 12) ||
-            !strncmp(a, "--profile", 9) || !strncmp(a, "--master-password", 17)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 int main(int argc, char **argv) {
+    if (argc == 2 && strcmp(argv[1], "--kdp-expire") == 0) {
+        return session_watch_expiry();
+    }
+    if (argc == 2 && strcmp(argv[1], "--kdp-clipboard") == 0) {
+        return clipboard_clear_helper();
+    }
+    session_enable_helpers();
     const char *exe = self_exe();
     init_i18n(LOCALEDIR);
     (void)exe;
@@ -150,7 +142,6 @@ int main(int argc, char **argv) {
     if (env_pass) {
         auth_add_passphrase(env_pass);
     }
-    g_master = getenv("KDP_MASTER_PASSWORD");
 
     for (;;) {
         int c = getopt_long(argc, argv, "+citgP:Q:vqh", long_opts, NULL);
@@ -258,15 +249,6 @@ int main(int argc, char **argv) {
             return 1;
         }
         if (c) {
-            int gen = strcmp(c->name, "generate") == 0;
-            if (!(gen && (g_master || wants_override(rest, args))) &&
-                strcmp(c->name, "login") != 0 && strcmp(c->name, "logout") != 0 &&
-                strcmp(c->name, "help") != 0) {
-                kdp_session pre;
-                if (session_load(&pre) != 0) {
-                    (void)auth_try_unlock_any(&pre);
-                }
-            }
             return dispatch_command(rest, args);
         }
     }
@@ -275,6 +257,6 @@ int main(int argc, char **argv) {
     generate_opts opts;
     generate_opts_defaults(&opts);
     opts.out_console = g_console;
-    opts.master = g_master;
+    opts.master = generate_master();
     return run_generate(NULL, NULL, NULL, &opts, args, rest);
 }

@@ -356,7 +356,11 @@ void KdpFrame::ActivateProfile(const std::string &user, const std::string &profi
         return;
     }
     snprintf(v.active_profile, sizeof v.active_profile, "%s", profile.c_str());
-    vault_save(&v);
+    if (vault_save(&v) != 0) {
+        vault_free(&v);
+        SetStatusMsg(wxString::FromUTF8(_("failed to save vault")));
+        return;
+    }
     vault_free(&v);
     ReuseSession(user);
     LoadSalts();
@@ -481,7 +485,7 @@ void KdpFrame::OnFocus(wxChildFocusEvent &e) {
     e.Skip();
 }
 
-extern "C" int run_gui(void) {
+extern "C" int kdp_gui_main(void) {
     char arg0[] = "kdp";
     char *argv[] = {arg0, nullptr};
     int argc = 1;

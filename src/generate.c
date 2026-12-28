@@ -278,7 +278,7 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
     char *copy_text = first_pw;
 
     if (!o.no_store && !o.master) {
-        (void)session_save_password(sess->user, v->active_profile, salt, blob);
+        (void)session_add_salt(sess->user, salt);
     }
 
     if (o.out_console) {
@@ -333,6 +333,12 @@ int generate_salts(const kdp_session *sess, const vault *v, char *const *salts, 
         generate_opts one = o;
         /* Multi-salt: print all to console; clipboard/selection get the last. */
         if (i != nsalt - 1) {
+            if (!one.out_console) {
+                if (!one.no_store && !one.master) {
+                    (void)session_add_salt(sess->user, salts[i]);
+                }
+                continue;
+            }
             one.out_copy = 0;
             one.out_selection = 0;
             one.quiet = !one.out_console;

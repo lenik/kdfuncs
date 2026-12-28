@@ -91,17 +91,6 @@ int vault_path(const char *user, char *buf, size_t buflen) {
     return 0;
 }
 
-int vault_wrap_key(const vault *v, const char *passphrase, unsigned char key[32]) {
-    if (!v || !passphrase || !key) {
-        return -1;
-    }
-    if (PKCS5_PBKDF2_HMAC(passphrase, (int)strlen(passphrase), v->wrap_salt, sizeof v->wrap_salt,
-                          200000, EVP_sha256(), 32, key) != 1) {
-        return -1;
-    }
-    return 0;
-}
-
 static int aes_gcm_encrypt(const unsigned char key[32], const unsigned char *plain, size_t plain_len,
                            unsigned char nonce[12], unsigned char *ct, unsigned char tag[16]) {
     if (RAND_bytes(nonce, 12) != 1) {
@@ -228,7 +217,7 @@ int vault_check_passphrase(const vault *v, const char *passphrase) {
 }
 
 int vault_set_passphrase(vault *v, const char *old_pass, const char *new_pass) {
-    if (!v || !new_pass) {
+    if (!v || !new_pass || vault_is_credential(new_pass)) {
         return -1;
     }
 
@@ -318,7 +307,7 @@ int vault_add_profile(vault *v, const char *passphrase, const char *name,
     }
 
     char err[256];
-    if (charset_strategy_compatible(settings->charset, settings->strategy, err, sizeof err) != 0) {
+    if (profile_settings_check(settings, err, sizeof err) != 0) {
         return -1;
     }
 
@@ -365,7 +354,7 @@ int vault_update_profile(vault *v, const char *passphrase, const char *name,
     }
 
     char err[256];
-    if (charset_strategy_compatible(settings->charset, settings->strategy, err, sizeof err) != 0) {
+    if (profile_settings_check(settings, err, sizeof err) != 0) {
         return -1;
     }
     if (password && strlen(password) >= VAULT_PASSWORD_MAX) {
@@ -408,7 +397,7 @@ int vault_create_user(vault *v, const char *passphrase, const char *hint) {
     vault_set_hint(v->hint, hint);
     profile_settings settings;
     profile_settings_defaults(&settings);
-    return vault_add_profile(v, passphrase, VAULT_DEFAULT_PROFILE, &settings, "");
+    return vault_add_profile(v, passphrase, VAULT_DEFAULT_PROFILE, &settings, passphrase);
 }
 
 int vault_delete_user(const char *user) {
@@ -419,6 +408,9 @@ int vault_delete_user(const char *user) {
     if (unlink(path) != 0 && errno != ENOENT) {
         return -1;
     }
+    char bak[520];
+    snprintf(bak, sizeof bak, "%s.bak", path);
+    unlink(bak);
     if (rmdir(dir) != 0 && errno != ENOENT) {
         return -1;
     }

@@ -87,9 +87,12 @@ kdp_sources = [
     'src/cli_generate.c',
     'src/cli_shell.c',
     'src/util.c',
+    'src/clipboard.c',
+    'src/gui_load.c',
     'src/session.c',
     'src/session_cache.c',
     'src/vault.c',
+    'src/vault_key.c',
     'src/vault_store.c',
     'src/kdf.c',
     'src/charset.c',
@@ -105,11 +108,23 @@ kdp_sources = [
 
 kdp_deps = [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep]
 
+kdp_c_args = bas_args
 if build_gui
-    kdp_sources += ['src/gui.cpp', 'src/gui_actions.cpp', 'src/gui_edit.cpp']
-    kdp_deps += [wx_dep]
-else
-    kdp_sources += ['src/gui_stub.c']
+    gui_dir = prefix / get_option('libdir') / meson.project_name()
+    gui_mod = shared_module(
+        'kdp-gui',
+        ['src/gui.cpp', 'src/gui_actions.cpp', 'src/gui_edit.cpp'],
+        name_prefix: '',
+        name_suffix: 'so',
+        include_directories: inc,
+        dependencies: [wx_dep, bas_c_dep, libcrypto_dep],
+        cpp_args: bas_args,
+        override_options: ['b_lundef=false'],
+        install: true,
+        install_dir: gui_dir,
+    )
+    kdp_c_args += ['-DHAVE_GUI', '-DGUI_MODULE_NAME="kdp-gui.so"', '-DGUI_MODULE_DIR="' + gui_dir + '"']
+    kdp_deps += [meson.get_compiler('c').find_library('dl', required: false)]
 endif
 
 kdp_exe = executable(
@@ -117,8 +132,8 @@ kdp_exe = executable(
     kdp_sources,
     include_directories: inc,
     dependencies: kdp_deps,
-    c_args: bas_args,
-    cpp_args: bas_args,
+    c_args: kdp_c_args,
+    export_dynamic: build_gui,
     install: true,
     install_dir: bindir,
 )

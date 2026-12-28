@@ -210,7 +210,7 @@ void draw(tui_state *st) {
                         one[n] = '\0';
                         p = nl + 1;
                     } else {
-                        snprintf(one, sizeof one, "%s", p);
+                        snprintf(one, sizeof one, "%.*s", (int)sizeof one - 1, p);
                         p += strlen(p);
                     }
                     on_attr(st, CP_PASS, 0);

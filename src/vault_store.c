@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -220,6 +221,26 @@ static vault_profile *open_section(vault *v, const char *line, const profile_set
     return p;
 }
 
+/* Digest a file. Returns 0, 1 if missing, -1 on error. */
+static int file_digest(const char *path, unsigned char out[32]) {
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        return errno == ENOENT ? 1 : -1;
+    }
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    int ok = ctx && EVP_DigestInit_ex(ctx, EVP_sha256(), NULL) == 1;
+    unsigned char buf[4096];
+    size_t n;
+    while (ok && (n = fread(buf, 1, sizeof buf, f)) > 0) {
+        ok = EVP_DigestUpdate(ctx, buf, n) == 1;
+    }
+    unsigned len;
+    ok = ok && !ferror(f) && EVP_DigestFinal_ex(ctx, out, &len) == 1;
+    EVP_MD_CTX_free(ctx);
+    fclose(f);
+    return ok ? 0 : -1;
+}
+
 int vault_load(const char *user, vault *v) {
     vault_init_defaults(v);
 
@@ -235,9 +256,14 @@ int vault_load(const char *user, vault *v) {
     legacy.length = 20;
     legacy.kdf_version = KDF_VERSION_LEGACY;
 
+    int d = file_digest(path, v->loaded);
+    if (d != 0) {
+        return d > 0 ? 0 : -1;
+    }
+    v->has_loaded = 1;
     FILE *f = fopen(path, "r");
     if (!f) {
-        return errno == ENOENT ? 0 : -1;
+        return -1;
     }
 
     char line[8192];
@@ -318,12 +344,49 @@ static void put_hex(FILE *f, const char *key, const unsigned char *data, size_t 
     fprintf(f, "%s=%s\n", key, hex);
 }
 
-int vault_save(const vault *v) {
-    char path[512];
-    if (vault_path(v->user, path, sizeof path) != 0 || make_dirs(v->user) != 0) {
+static int copy_file(const char *src, const char *dst) {
+    char tmp[560];
+    snprintf(tmp, sizeof tmp, "%s.tmp", dst);
+    unlink(tmp);
+    int in = open(src, O_RDONLY);
+    if (in < 0) {
         return -1;
     }
+    int out = open(tmp, O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (out < 0) {
+        close(in);
+        return -1;
+    }
+    char buf[4096];
+    ssize_t n;
+    int rc = 0;
+    while ((n = read(in, buf, sizeof buf)) > 0) {
+        if (write(out, buf, (size_t)n) != n) {
+            rc = -1;
+            break;
+        }
+    }
+    if (n < 0 || fsync(out) != 0) {
+        rc = -1;
+    }
+    close(in);
+    if (close(out) != 0 || rc != 0 || rename(tmp, dst) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    return 0;
+}
 
+static int save_locked(vault *v, const char *path) {
+    unsigned char cur[32], next[32];
+    int d = file_digest(path, cur);
+    if (d < 0) {
+        return -1;
+    }
+    if ((d == 0) != (v->has_loaded != 0) || (d == 0 && memcmp(cur, v->loaded, 32) != 0)) {
+        errno = EBUSY;
+        return -1;
+    }
     char tmp[544];
     snprintf(tmp, sizeof tmp, "%s.tmp", path);
     unlink(tmp);
@@ -370,11 +433,47 @@ int vault_save(const vault *v) {
     }
 
     int err = fflush(f) != 0 || ferror(f) || fsync(fd) != 0;
-    if (fclose(f) != 0 || err || rename(tmp, path) != 0) {
+    if (fclose(f) != 0 || err || file_digest(tmp, next) != 0) {
         unlink(tmp);
         return -1;
     }
+    if (d == 0) {
+        if (memcmp(cur, next, 32) == 0) {
+            unlink(tmp);
+            return 0;
+        }
+        char bak[520];
+        snprintf(bak, sizeof bak, "%s.bak", path);
+        if (copy_file(path, bak) != 0) {
+            unlink(tmp);
+            return -1;
+        }
+    }
+    if (rename(tmp, path) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    memcpy(v->loaded, next, 32);
+    v->has_loaded = 1;
     return 0;
+}
+
+int vault_save(vault *v) {
+    char path[512], dir[512];
+    if (vault_path(v->user, path, sizeof path) != 0 || vault_dir(v->user, dir, sizeof dir) != 0 ||
+        make_dirs(v->user) != 0) {
+        return -1;
+    }
+    int lock = open(dir, O_RDONLY);
+    if (lock < 0) {
+        return -1;
+    }
+    int rc = -1;
+    if (flock(lock, LOCK_EX) == 0) {
+        rc = save_locked(v, path);
+    }
+    close(lock);
+    return rc;
 }
 
 int vault_root_dir(char *buf, size_t buflen) {

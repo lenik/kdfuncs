@@ -19,11 +19,11 @@ kdp - 密钥派生密码管理器
 
 == Description
 
-*kdp* 使用 PBKDF2-HMAC-SHA256 或 Argon2id，再经 HKDF-Expand 和可配置的字符集，从主密钥派生站点密码。保险库位于 `~/.config/kdp/<USER>/`。成功 *login* 后，解锁口令保存在 `$XDG_RUNTIME_DIR/kdp/session`（tmpfs）中，直到 *logout*、过期或会话结束。
+*kdp* 使用 PBKDF2-HMAC-SHA256 或 Argon2id，再经 HKDF-Expand 和可配置的字符集，从主密钥派生站点密码。保险库位于 `~/.config/kdp/<USER>/`。成功 *login* 后，派生出的保险库密钥保存在 `$XDG_RUNTIME_DIR/kdp/session`（tmpfs）中，直到 *logout*、过期或会话结束。过期的会话由后台进程清除。
 
 未指定 _COMMAND_ 和 _SALT_ 时，*kdp* 启动 ncurses *TUI*（*-i* 启动 readline shell）。指定一个或多个 _SALT_ 时，为当前配置档派生密码后退出（默认复制到剪贴板；*-c* 输出到标准输出）。
 
-生成设置属于*配置档*：字符集、策略、类型、长度以及可选的年/月盐标记。新用户会自动获得一个主密码为空的 `default` 配置档。用户和配置档可附带可选的提示文本（*-r/--hint*），以明文保存。
+生成设置属于*配置档*：字符集、策略、类型、长度以及可选的年/月盐标记。新用户会自动获得一个以解锁口令为主密码的 `default` 配置档。之后修改解锁口令不会改变该主密码。用户和配置档可附带可选的提示文本（*-r/--hint*），以明文保存。
 
 == Options
 
@@ -90,6 +90,7 @@ kdp - 密钥派生密码管理器
   *-P, --passphrase* _PASSPHRASE_:: 本命令使用的解锁口令。
   *-Q, --master-password* _PASSWORD_:: 配置档主密码。
   *--legacy*:: 使用旧版 72 位派生。
+  *--kdf-version* _N_:: 派生版本 1、2 或 3（默认 3）。
   *-r, --hint* _TEXT_:: 主密码提示文本。
   策略标志 (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
@@ -105,7 +106,7 @@ kdp - 密钥派生密码管理器
 *generate* [_OPTIONS_] _SALT_...::
   从当前配置档派生密码（也可直接使用顶层 _SALT_ 参数）。
   *-c, --console*:: 输出到标准输出。
-  *-b, --copy*:: 复制到剪贴板（未指定输出选项时的默认行为）。只复制最近的一个密码，不带日期标签。
+  *-b, --copy*:: 复制到剪贴板（未指定输出选项时的默认行为）。只复制最近的一个密码，不带日期标签。剪贴板在 30 秒后清除。
   *-s, --selection*:: 复制到主选择区。
   *-n, --lookback* _N_:: 按年或按月向前回溯输出 _N_ 个结果（需要带 *-y* 和/或 *-m* 的配置档）。标签格式：`YYYY`、`MM` 或 `YYYY-MM`。
   *-u, --user* _USER_:: 使用此用户。
@@ -113,7 +114,7 @@ kdp - 密钥派生密码管理器
   *-p, --profile* _PROFILE_:: 使用此配置档。
   *-Q, --master-password* _PASSWORD_:: 使用此主密码。
   以上四个选项仅对本次运行生效，不改变登录会话和当前配置档。
-  实际盐示例： `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
+  实际盐示例： `example.com@2026`, `example.com@02`, `example.com@202603`.盐中的 `%` 和 `@` 会被转义。
 
 *decode* _MNEMONIC_...::
   规范化 BIP-39 词密码。
@@ -126,7 +127,7 @@ kdp - 密钥派生密码管理器
 
 == TUI
 
-左栏是树形结构：每个 *USER* 下有 *PROFILE* 子项，末尾是 `*new user*`。右栏显示保存在会话目录中的各用户盐列表。*Tab* 切换栏；左栏按 *Enter* 激活用户/配置档（不提示口令），或从 `*new user*` 创建用户。右栏按 *Enter* 生成密码、复制并保存到会话目录。
+左栏是树形结构：每个 *USER* 下有 *PROFILE* 子项，末尾是 `*new user*`。右栏显示保存在会话目录中的各用户盐列表。*Tab* 切换栏；左栏按 *Enter* 激活用户/配置档（不提示口令），或从 `*new user*` 创建用户。右栏按 *Enter* 生成并复制密码。
 
 *a* / *Insert* 添加配置档（左）或盐（右）；*d* / *Delete* 删除。*e* 编辑配置档参数（含主密码和提示）或用户提示；*L* 注销并忘记所有口令；*1* 切换密码显示；*0*/*2*-*9* 设置年/月回溯 _N_（*0*=10）；*?* 帮助；*q* 退出。Vim 风格的 *j*/*k*、*gg*/*G*、*Ctrl-d*/*Ctrl-u* 移动选择。颜色高亮由 *--color* 控制（默认 *auto*）。*-g/--gui* 打开具有相同操作流程的 wxWidgets 窗口。删除配置档和用户前会要求确认。
 
@@ -134,11 +135,12 @@ TUI、GUI 和 shell 会在内存中记住每个已解锁用户的口令，直到
 
 == Derivation
 
+. 转义盐中的 `%` 和 `@`，并附加日期标记。
 . `DK` = PBKDF2-HMAC-SHA256 (100000, 32 字节) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=32`).
-. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v2`).
-. 按配置档字符集编码；不满足策略时附加 `@seq` 重试。
+. `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v3:seq`).
+. 按配置档字符集编码；不满足策略时用下一个 `seq` 重新执行 HKDF。
 
-旧版本创建的配置档继续使用旧版派生（9 字节 `DK`，`info=kdp-password-v1`）。*ls* 会将其标记为 `legacy`。
+旧版本创建的配置档继续使用原来的派生方式（9 字节 `DK` 的 v1 或 v2）。*ls* 会将其标记为 `legacy` 或 `v2`。
 
 == Environment
 
@@ -146,21 +148,24 @@ TUI、GUI 和 shell 会在内存中记住每个已解锁用户的口令，直到
   候选解锁口令，相当于全局 *-P*。
 
 *KDP_MASTER_PASSWORD*::
-  本次运行使用的主密码，相当于全局 *-Q*。
+  仅用于生成的主密码。
 
 *KDP_TIMEOUT*::
   默认会话时长（默认 8h；`0` 表示不过期）。
 
+*KDP_CLIPBOARD_TIMEOUT*::
+  清除已复制密码前的等待时间（默认 30s；`0` 表示不清除）。
+
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  保险库数据。格式版本为 2；仍可读取旧版保险库。
+  保险库数据。格式版本为 3；仍可读取旧版保险库。
+
+`~/.config/kdp/<USER>/vault.bak`::
+  保险库的上一版本。
 
 `$XDG_RUNTIME_DIR/kdp/session`::
   运行时会话（*logout* 时清除）。
-
-`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  某个盐最近一次生成的密码（权限 0600；*logout* 时清除）。
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
   TUI 使用的各用户盐列表（*logout* 时清除）。

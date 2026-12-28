@@ -8,7 +8,7 @@
 
 typedef struct {
     char user[128];
-    char passphrase[512];
+    char passphrase[512]; /* passphrase, or the vault credential once saved */
     time_t expire; /* 0 = no expiry */
 } kdp_session;
 
@@ -22,7 +22,7 @@ int session_path(char *buf, size_t buflen);
 /* Load session; returns 0 if valid (not expired), -1 if missing/expired/error. */
 int session_load(kdp_session *sess);
 
-/* Save session (0600). */
+/* Save session (0600). Only the derived vault key is written. */
 int session_save(const kdp_session *sess);
 
 /* Remove session file. */
@@ -39,28 +39,30 @@ void session_memory_forget(const char *user);
 int session_memory_count(void);
 const char *session_memory_user(int i);
 
-/*
- * Save a derived password under $XDG_RUNTIME_DIR/kdp/passwords/<user>/<profile>/<salt>
- * (0600). Salt is sanitized for the filesystem. Returns 0 on success.
- */
-int session_save_password(const char *user, const char *profile, const char *salt,
-                          const char *text);
-
 /* Append one salt to USER's list if missing. */
 int session_add_salt(const char *user, const char *salt);
 
-/* Forget one salt for USER, including saved passwords for it. */
+/* Forget one salt for USER. */
 int session_remove_salt(const char *user, const char *salt);
 
-/* Remove saved passwords under the session directory. */
+/* Remove salt lists and any old cached passwords under the session directory. */
 int session_clear_passwords(void);
 
 /*
  * Per-user salt list under $XDG_RUNTIME_DIR/kdp/salts/<user> (one salt per line).
- * If no list exists yet, it is seeded from passwords/<user>/.
  */
 int session_load_salts(const char *user, char (*salts)[256], int max_salts, int *out_n);
 int session_save_salts(const char *user, char (*salts)[256], int nsalts);
+
+/* Enable background helpers (session expiry, clipboard clearing). */
+void session_enable_helpers(void);
+int session_helpers_enabled(void);
+
+/* Run the detached session-expiry watcher. */
+int session_watch_expiry(void);
+
+/* Start `kdp ARG` detached in the background, passing DATA on its stdin. */
+int spawn_helper(const char *arg, const char *data);
 
 /* Parse duration like 30s, 5m, 2h, 1d, or plain seconds. Returns -1 on error. */
 int parse_duration(const char *s, time_t *out_seconds);

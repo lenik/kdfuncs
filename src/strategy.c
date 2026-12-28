@@ -111,3 +111,12 @@ int strategy_check(int flags, const char *password) {
     }
     return 1;
 }
+
+unsigned strategy_min_length(int flags) {
+    unsigned upper = (flags & (STRAT_ALNUM | STRAT_UPPER)) ? 1 : 0;
+    unsigned digit = (flags & (STRAT_ALNUM | STRAT_NUMBER)) ? 1 : 0;
+    unsigned punct = (flags & STRAT_PUNCT) ? 1 : 0;
+    unsigned alpha = ((flags & STRAT_ALPHA) && !upper) ? 1 : 0;
+    unsigned n = upper + digit + punct + alpha;
+    return n ? n : 1;
+}

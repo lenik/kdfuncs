@@ -40,6 +40,7 @@ are stored under ~/.config/kdp with a runtime session under XDG_RUNTIME_DIR.
 meson setup build \
     --prefix=%{_prefix} \
     --bindir=%{_bindir} \
+    --libdir=%{_libdir} \
     --datadir=%{_datadir} \
     --mandir=%{_mandir} \
     --sysconfdir=%{_sysconfdir} \
@@ -52,6 +53,7 @@ meson install -C build --destdir=%{buildroot}
 
 %files
 %{_bindir}/kdp
+%{_libdir}/%{name}/
 %{_datadir}/bash-completion/completions/kdp
 %{_mandir}/man1/kdp.1*
 %{_mandir}/*/man1/kdp.1*

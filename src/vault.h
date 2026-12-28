@@ -12,7 +12,7 @@
 #define VAULT_HINT_MAX 256
 #define VAULT_DEFAULT_PROFILE "default"
 #define VAULT_DEFAULT_LENGTH 12
-#define VAULT_FORMAT_VERSION 2
+#define VAULT_FORMAT_VERSION 3
 
 typedef struct {
     char name[VAULT_PROFILE_NAME_MAX];
@@ -42,6 +42,8 @@ typedef struct {
     char hint[VAULT_HINT_MAX]; /* optional passphrase reminder (plaintext) */
     vault_profile profiles[VAULT_MAX_PROFILES];
     size_t nprofiles;
+    unsigned char loaded[32]; /* digest of the file as loaded or last saved */
+    int has_loaded;
 } vault;
 
 typedef struct {
@@ -62,16 +64,34 @@ int vault_dir(const char *user, char *buf, size_t buflen);
 int vault_path(const char *user, char *buf, size_t buflen);
 
 int vault_load(const char *user, vault *v);
-int vault_save(const vault *v);
+/*
+ * Save atomically under a lock, keeping the previous file as vault.bak.
+ * Fails if another process changed the vault since it was loaded.
+ */
+int vault_save(vault *v);
 void vault_free(vault *v);
 
 int vault_wrap_key(const vault *v, const char *passphrase, unsigned char key[32]);
+
+/*
+ * Turn a passphrase into a session credential holding the derived vault key.
+ * Vault functions accept this credential wherever they take a passphrase.
+ */
+int vault_make_credential(const vault *v, const char *passphrase, char *out, size_t out_cap);
+int vault_is_credential(const char *s);
+int vault_register_credential(const char *salt_hex, const char *key_hex, char *out,
+                              size_t out_cap);
+int vault_split_credential(const char *cred, char salt_hex[33], char key_hex[65]);
+void vault_forget_keys(void);
+
+/* Check charset, strategy, and length together. */
+int profile_settings_check(const profile_settings *s, char *err, size_t err_len);
 int vault_set_passphrase(vault *v, const char *old_pass, const char *new_pass);
 int vault_check_passphrase(const vault *v, const char *passphrase);
 
 /*
  * Initialize a new user's vault: set the passphrase and create the "default"
- * profile with an empty master password. Does not save.
+ * profile whose master password is the passphrase. Does not save.
  */
 int vault_create_user(vault *v, const char *passphrase, const char *hint);
 

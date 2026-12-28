@@ -113,10 +113,15 @@ out:
     return rc;
 }
 
+/* KDP_MASTER_PASSWORD applies to generation only. */
+const char *generate_master(void) {
+    return g_master ? g_master : getenv("KDP_MASTER_PASSWORD");
+}
+
 int cmd_generate(int argc, char **argv) {
     generate_opts opts;
     generate_opts_defaults(&opts);
-    opts.master = g_master;
+    opts.master = generate_master();
     const char *user = NULL, *passphrase = NULL, *profile = NULL;
 
     /* GNU getopt: 0 fully resets nextchar (shell frees argv between lines). */

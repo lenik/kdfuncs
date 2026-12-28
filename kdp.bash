@@ -104,7 +104,7 @@ _kdp()
 		opts='-N --new-passphrase --new-passphrase-fd -r --hint'
 		;;
 	add)
-		opts='-c --charset -t --type -l --length -y --year --no-year -m --month --no-month -0 --none -A --alnum -a --alpha -u --uppercase -n --number -p --punct -P --passphrase --passphrase-fd -Q --master-password --master-password-fd --legacy -r --hint'
+		opts='-c --charset -t --type -l --length -y --year --no-year -m --month --no-month -0 --none -A --alnum -a --alpha -u --uppercase -n --number -p --punct -P --passphrase --passphrase-fd -Q --master-password --master-password-fd --legacy --kdf-version -r --hint'
 		case $prev in
 		-c|--charset)
 			COMPREPLY=($(compgen -W 'base32 bip39 base58 base62 base85 owasp95 32 39 58 62 85 95' -- "$cur"))
@@ -115,6 +115,10 @@ _kdp()
 			return
 			;;
 		-l|--length) return ;;
+		--kdf-version)
+			COMPREPLY=($(compgen -W '1 2 3' -- "$cur"))
+			return
+			;;
 		esac
 		if [[ $cur != -* ]]; then
 			_kdp_reply "$(_kdp_profiles)"
