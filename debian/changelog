@@ -1,4 +1,4 @@
-kdfuncs (0.2.1) UNRELEASED; urgency=medium
+kdfuncs (0.3.0) UNRELEASED; urgency=medium
 
   * TUI user/profile tree with *new user*; a/Insert add, d/Delete remove
   * Persist generated passwords under $XDG_RUNTIME_DIR/kdp/passwords/
@@ -7,10 +7,19 @@ kdfuncs (0.2.1) UNRELEASED; urgency=medium
   * TUI Enter activates user/profile without passphrase prompt; per-user
     salts list
   * Allow empty unlock passphrase
-  * Add -p/--passphrase (repeatable) candidate unlock list
+  * Add -P/--passphrase (repeatable) candidate unlock list
   * Add -g/--gui wxWidgets UI (optional meson -Dgui=auto)
+  * Add per-command -h/--help and unique command prefixes
+  * Add status and users commands
+  * Default profile length is 12; new users get a default profile
+  * Add optional -r/--hint reminder text for users and profiles
+  * Remember passphrases for multiple users in TUI, GUI, and shell
+  * generate -u/-P/-p/-Q overrides that leave session state unchanged
+  * Use -P/--passphrase and -Q/--master-password across commands
+  * Complete GUI profile editing and fix TUI user/salt removal
+  * Update bash completion, docs, and translations
 
- -- Lenik <pub.lenik@bodz.net>  Mon, 14 Sep 2026 16:58:03 +0800
+ -- Lenik <pub.lenik@bodz.net>  Mon, 28 Dec 2026 17:57:56 +0800
 
 kdfuncs (0.2.0) unstable; urgency=medium
 

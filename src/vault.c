@@ -26,9 +26,41 @@ void profile_settings_defaults(profile_settings *s) {
     s->charset = CHARSET_BASE85;
     s->strategy = STRATEGY_DEFAULT;
     s->type = KDF_PBKDF2;
-    s->length = 20;
+    s->length = VAULT_DEFAULT_LENGTH;
     s->include_year = 0;
     s->include_month = 0;
+}
+
+void profile_settings_from(profile_settings *s, const vault_profile *p) {
+    s->charset = p->charset;
+    s->strategy = p->strategy;
+    s->type = p->type;
+    s->length = p->length;
+    s->include_year = p->include_year;
+    s->include_month = p->include_month;
+}
+
+void vault_set_hint(char *dst, const char *hint) {
+    size_t i = 0;
+    if (hint) {
+        for (; hint[i] && i + 1 < VAULT_HINT_MAX; i++) {
+            unsigned char c = (unsigned char)hint[i];
+            dst[i] = (c < 0x20 || c == 0x7f) ? ' ' : (char)c;
+        }
+    }
+    dst[i] = '\0';
+}
+
+int vault_valid_user(const char *user) {
+    if (!user || !user[0] || user[0] == '.' || strlen(user) >= 128) {
+        return 0;
+    }
+    for (const unsigned char *p = (const unsigned char *)user; *p; p++) {
+        if (*p == '/' || *p < 0x20 || *p == 0x7f) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 void vault_init_defaults(vault *v) {
@@ -61,7 +93,7 @@ static int ensure_parent_dir(const char *path) {
 
 int vault_dir(const char *user, char *buf, size_t buflen) {
     const char *home = getenv("HOME");
-    if (!home || !user || !user[0]) {
+    if (!home || !vault_valid_user(user)) {
         return -1;
     }
     if (snprintf(buf, buflen, "%s/.config/kdp/%s", home, user) >= (int)buflen) {
@@ -327,7 +359,10 @@ int vault_add_profile(vault *v, const char *passphrase, const char *name,
     if (v->nprofiles >= VAULT_MAX_PROFILES) {
         return -1;
     }
-    if (strlen(name) >= VAULT_PROFILE_NAME_MAX) {
+    if (strlen(name) >= VAULT_PROFILE_NAME_MAX || strpbrk(name, "]\n\r")) {
+        return -1;
+    }
+    if (strlen(password) >= VAULT_PASSWORD_MAX) {
         return -1;
     }
 
@@ -382,6 +417,9 @@ int vault_update_profile(vault *v, const char *passphrase, const char *name,
     if (charset_strategy_compatible(settings->charset, settings->strategy, err, sizeof err) != 0) {
         return -1;
     }
+    if (password && strlen(password) >= VAULT_PASSWORD_MAX) {
+        return -1;
+    }
     profile_apply_settings(vp, settings);
 
     if (password) {
@@ -405,6 +443,33 @@ int vault_update_profile(vault *v, const char *passphrase, const char *name,
         }
         vp->ct_len = plen;
         OPENSSL_cleanse(key, sizeof key);
+    }
+    return 0;
+}
+
+int vault_create_user(vault *v, const char *passphrase, const char *hint) {
+    if (!v || !passphrase || v->has_passphrase || v->nprofiles > 0) {
+        return -1;
+    }
+    if (vault_set_passphrase(v, NULL, passphrase) != 0) {
+        return -1;
+    }
+    vault_set_hint(v->hint, hint);
+    profile_settings settings;
+    profile_settings_defaults(&settings);
+    return vault_add_profile(v, passphrase, VAULT_DEFAULT_PROFILE, &settings, "");
+}
+
+int vault_delete_user(const char *user) {
+    char path[512], dir[512];
+    if (vault_path(user, path, sizeof path) != 0 || vault_dir(user, dir, sizeof dir) != 0) {
+        return -1;
+    }
+    if (unlink(path) != 0 && errno != ENOENT) {
+        return -1;
+    }
+    if (rmdir(dir) != 0 && errno != ENOENT) {
+        return -1;
     }
     return 0;
 }
@@ -470,6 +535,8 @@ int vault_load(const char *user, vault *v) {
     /* Legacy vault-level defaults applied to profiles missing fields */
     profile_settings legacy;
     profile_settings_defaults(&legacy);
+    /* Vaults written before per-profile lengths existed used 20. */
+    legacy.length = 20;
     int have_legacy = 0;
 
     char path[512];
@@ -564,6 +631,8 @@ int vault_load(const char *user, vault *v) {
                 legacy.length = L;
                 have_legacy = 1;
             }
+        } else if (strcmp(k, "hint") == 0) {
+            vault_set_hint(cur ? cur->hint : v->hint, val);
         } else if (strcmp(k, "active_profile") == 0 || strcmp(k, "active_key") == 0) {
             snprintf(v->active_profile, sizeof v->active_profile, "%s", val);
         } else if (cur && strcmp(k, "charset") == 0) {
@@ -650,6 +719,9 @@ int vault_save(const vault *v) {
     hex_encode(v->verifier_tag, sizeof v->verifier_tag, hex, sizeof hex);
     fprintf(f, "verifier_tag=%s\n", hex);
     fprintf(f, "active_profile=%s\n", v->active_profile);
+    if (v->hint[0]) {
+        fprintf(f, "hint=%s\n", v->hint);
+    }
 
     for (size_t i = 0; i < v->nprofiles; i++) {
         const vault_profile *vp = &v->profiles[i];
@@ -662,6 +734,9 @@ int vault_save(const vault *v) {
         fprintf(f, "length=%u\n", vp->length);
         fprintf(f, "include_year=%d\n", vp->include_year ? 1 : 0);
         fprintf(f, "include_month=%d\n", vp->include_month ? 1 : 0);
+        if (vp->hint[0]) {
+            fprintf(f, "hint=%s\n", vp->hint);
+        }
         hex_encode(vp->nonce, sizeof vp->nonce, hex, sizeof hex);
         fprintf(f, "nonce=%s\n", hex);
         hex_encode(vp->tag, sizeof vp->tag, hex, sizeof hex);
@@ -705,6 +780,10 @@ int vault_root_dir(char *buf, size_t buflen) {
     return 0;
 }
 
+static int cmp_names(const void *a, const void *b) {
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
 int vault_foreach_user(int (*cb)(const char *user, void *arg), void *arg) {
     char root[512];
     if (vault_root_dir(root, sizeof root) != 0) {
@@ -717,6 +796,8 @@ int vault_foreach_user(int (*cb)(const char *user, void *arg), void *arg) {
         }
         return -1;
     }
+    char **names = NULL;
+    size_t n = 0;
     struct dirent *ent;
     while ((ent = readdir(d)) != NULL) {
         if (ent->d_name[0] == '.') {
@@ -730,11 +811,27 @@ int vault_foreach_user(int (*cb)(const char *user, void *arg), void *arg) {
         if (stat(path, &st) != 0 || !S_ISDIR(st.st_mode)) {
             continue;
         }
-        if (cb(ent->d_name, arg) != 0) {
-            closedir(d);
-            return -1;
+        char **grown = realloc(names, (n + 1) * sizeof *names);
+        if (!grown) {
+            break;
+        }
+        names = grown;
+        names[n] = strdup(ent->d_name);
+        if (names[n]) {
+            n++;
         }
     }
     closedir(d);
-    return 0;
+    if (n > 1) {
+        qsort(names, n, sizeof *names, cmp_names);
+    }
+    int rc = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (rc == 0 && cb(names[i], arg) != 0) {
+            rc = -1;
+        }
+        free(names[i]);
+    }
+    free(names);
+    return rc;
 }

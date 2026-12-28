@@ -19,140 +19,137 @@ kdp - مدير كلمات المرور المشتقة من المفتاح
 
 == Description
 
-*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
-Argon2id, then HKDF-Expand and a configurable charset.
-Vaults live under `~/.config/kdp/<USER>/`.
-A successful *login* keeps the vault unlock passphrase in
-`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
+يشتق *kdp* كلمات مرور المواقع من مفتاح رئيسي باستخدام PBKDF2-HMAC-SHA256 أو Argon2id ثم HKDF-Expand ومجموعة محارف قابلة للضبط. تُحفظ الخزائن في `~/.config/kdp/<USER>/`. بعد نجاح *login* تبقى عبارة المرور في `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) حتى *logout* أو انتهاء الصلاحية أو انتهاء الجلسة.
 
-With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
-readline shell with *-i*).
-With one or more _SALT_ arguments, it derives passwords for the active
-profile and exits (clipboard by default; *-c* prints to stdout).
+بدون _COMMAND_ أو _SALT_ يشغّل *kdp* واجهة *TUI* المبنية على ncurses (أو صدفة readline مع *-i*). مع _SALT_ واحد أو أكثر يشتق كلمات المرور للملف الشخصي النشط ثم يخرج (الحافظة افتراضيًا، و*-c* للكتابة على المخرج القياسي).
 
-Generation settings belong to a *profile*: charset, strategy, type, length,
-and optional year/month salt tagging.
+تنتمي إعدادات التوليد إلى *ملف شخصي*: مجموعة المحارف والاستراتيجية والنوع والطول ووسم اختياري للسنة/الشهر في الملح. يحصل المستخدم الجديد تلقائيًا على ملف `default` بكلمة مرور رئيسية فارغة. يمكن للمستخدمين والملفات الشخصية حمل تلميح اختياري (*-r/--hint*) يُحفظ كنص واضح.
 
 == Options
 
 *-c, --console*::
-  Write derived passwords to stdout instead of the clipboard.
+  كتابة كلمات المرور المشتقة على المخرج القياسي بدلًا من الحافظة.
 
 *-i, --interactive*::
-  Start the readline shell instead of the TUI.
+  تشغيل صدفة readline بدلًا من TUI.
 
 *-t, --tui*::
-  Start the TUI (default when no command or salts are given).
+  تشغيل TUI (الافتراضي عند عدم وجود أمر أو ملح).
 
 *-g, --gui*::
-  Start the wxWidgets GUI (same behavior as the TUI).
+  تشغيل واجهة wxWidgets الرسومية (بنفس سلوك TUI).
 
-*-p, --passphrase* _PASSPHRASE_::
-  Candidate unlock passphrase (may be empty). Repeatable: each value is tried
-  against vaults before prompting. A match establishes the session.
+*-P, --passphrase* _PASSPHRASE_::
+  عبارة مرور مرشحة لفتح القفل (يمكن أن تكون فارغة). قابلة للتكرار: تُجرَّب كل قيمة قبل السؤال. التطابق يفتح الجلسة.
+
+*-Q, --master-password* _PASSWORD_::
+  استخدام كلمة المرور الرئيسية هذه لأملاح المستوى الأعلى أو *generate* أو *add*.
 
 *--color*[=_WHEN_]::
-  TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
-  *--color* alone means *always*.
+  تلوين TUI: *auto* (افتراضي) أو *always* أو *never*. الخيار *--color* وحده يعني *always*.
 
 *-v, --verbose* / *-q, --quiet*::
-  Adjust logging.
+  ضبط مستوى السجل.
 
 *-h, --help* / *--version*::
-  Help or version.
+  عرض المساعدة أو الإصدار.
 
 == Commands
 
-*login* [_USER_] [_PASSPHRASE_]::
-  Create a vault and set the unlock passphrase (new user), or unlock an
-  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
+تقبل الأوامر البادئات الفريدة (مثل *g* للأمر *generate* و*s* للأمر *status*). يدعم كل أمر *-h/--help*. استخدم `kdp -- SALT` لمعاملة كلمة تشبه أمرًا كملح. *-P/--passphrase* هو الخيار المشترك لعبارة المرور و*-Q/--master-password* لكلمة المرور الرئيسية للملف الشخصي.
+
+*login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
+  إنشاء خزنة وتعيين عبارة المرور (مستخدم جديد) أو فتح خزنة موجودة. يمكن أن تكون العبارة فارغة ويمكن إعطاؤها أيضًا عبر *-P/--passphrase*. يعيّن *-r/--hint* تلميحًا. يحدد *-e/--expire* _DATE_ و*-w/--timeout* _DURATION_ انتهاء الجلسة. تُجرَّب العبارات المحفوظة ومرشحات *-P* العامة قبل السؤال.
 
 *logout*::
-  Clear the runtime session.
+  مسح جلسة التشغيل ونسيان عبارات المرور المحفوظة.
 
-*passphrase* [_PASSPHRASE_]::
-  Change the vault unlock passphrase (requires an active login).
-  First-time setup is done by *login*, not *passphrase*.
+*status*::
+  عرض المستخدم الحالي وانتهاء الجلسة والملف الشخصي النشط.
+
+*users*::
+  سرد المستخدمين (المستخدم الحالي معلَّم بـ `*`).
+
+*passphrase* [_OPTIONS_] [_PASSPHRASE_]::
+  تغيير عبارة مرور الخزنة (يتطلب تسجيل الدخول). يمكن إعطاء العبارة الجديدة أيضًا عبر *-P/--passphrase*، ويحدّث *-r/--hint* التلميح. يتم الإعداد الأول عبر *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  Create or update a profile (master-key _PASSWORD_ prompted when creating).
-  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
-  *-l, --length* _NUM_:: output symbol count (default 20).
-  *-y, --year*:: include `@YYYY` in the effective salt.
-  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
-  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
-  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  Charset and strategy are checked for compatibility.
+  إنشاء ملف شخصي أو تحديثه (تُطلب _PASSWORD_ الرئيسية عند الإنشاء). يُتحقق من توافق مجموعة المحارف والاستراتيجية.
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`, `62`/`base62`, `85`/`base85`, `95`/`owasp95` (افتراضي `base85`).
+  *-t, --type* _TYPE_:: `pbkdf2`, `argon2` (افتراضي `pbkdf2`).
+  *-l, --length* _NUM_:: عدد رموز الخرج (افتراضي 12).
+  *-y, --year*:: تضمين `@YYYY` في الملح الفعلي.
+  *-m, --month*:: تضمين `@MM` في الملح (دورة 12 شهرًا). مع *-y* يُستخدم `@YYYYMM`.
+  *--no-year*, *--no-month*:: إيقاف تضمين السنة أو الشهر.
+  *-P, --passphrase* _PASSPHRASE_:: عبارة المرور لهذا الأمر.
+  *-Q, --master-password* _PASSWORD_:: كلمة المرور الرئيسية للملف الشخصي.
+  *-r, --hint* _TEXT_:: تلميح كلمة المرور الرئيسية.
+  خيارات الاستراتيجية (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* _PROFILE_::
-  Delete a profile.
+*remove* [*-P* _PASSPHRASE_] _PROFILE_::
+  حذف ملف شخصي.
 
-*ls*::
-  List profiles (active marked `*`).
+*ls* [*-P* _PASSPHRASE_]::
+  سرد الملفات الشخصية (النشط معلَّم بـ `*`).
 
-*use* [_PROFILE_]::
-  Select or show the active profile.
+*use* [*-P* _PASSPHRASE_] [_PROFILE_]::
+  اختيار الملف الشخصي النشط أو عرضه.
 
-*generate* [_OPTIONS_] _SALT_::
-  Derive a password from the active profile (also available as top-level
-  _SALT_ arguments).
-  *-c, --console*:: print to stdout.
-  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
-  *-s, --selection*:: copy to primary selection.
-  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
-  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
-  Effective salt examples: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2` (strategy retry).
+*generate* [_OPTIONS_] _SALT_...::
+  اشتقاق كلمة مرور من الملف الشخصي النشط (متاح أيضًا عبر وسائط _SALT_ في المستوى الأعلى).
+  *-c, --console*:: الكتابة على المخرج القياسي.
+  *-b, --copy*:: النسخ إلى الحافظة (الافتراضي عند عدم تحديد خيار خرج).
+  *-s, --selection*:: النسخ إلى التحديد الأساسي.
+  *-n, --lookback* _N_:: إصدار _N_ نتائج بالرجوع سنة أو شهرًا (يتطلب ملفًا شخصيًا مع *-y* أو *-m*). التسميات: `YYYY` أو `MM` أو `YYYY-MM`.
+  *-u, --user* _USER_:: استخدام هذا المستخدم.
+  *-P, --passphrase* _PASSPHRASE_:: استخدام عبارة المرور هذه.
+  *-p, --profile* _PROFILE_:: استخدام هذا الملف الشخصي.
+  *-Q, --master-password* _PASSWORD_:: استخدام كلمة المرور الرئيسية هذه.
+  تنطبق هذه الخيارات الأربعة على التشغيل الحالي فقط ولا تغيّر جلسة الدخول ولا الملف الشخصي النشط.
+  أمثلة على الملح الفعلي: `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
 
 *decode* _MNEMONIC_...::
-  Normalize a BIP-39 word password.
+  توحيد صيغة كلمة مرور من كلمات BIP-39.
 
-*help* / *exit* / *quit*::
-  Shell helpers.
+*help* [_COMMAND_]::
+  عرض مساعدة *kdp* أو مساعدة أمر.
+
+*exit* / *quit*::
+  مغادرة الصدفة.
 
 == TUI
 
-Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
-at the end.
-Right pane holds an in-memory salt list for this process.
-*Tab* switches panes; *Enter* on the left activates a user/profile (does not
-prompt for passphrase) or creates a user from `*new user*`; activating a user
-reloads that user's salt list on the right. On the right, *Enter* generates,
-copies, and saves under the session directory.
-*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
-*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
-lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
-Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
-Color highlights follow *--color* (*auto* by default).
+اللوحة اليسرى شجرة: كل *USER* وتحته صفوف *PROFILE* وفي النهاية `*new user*`. تعرض اللوحة اليمنى قائمة أملاح المستخدم المحفوظة في دليل الجلسة. يبدّل *Tab* اللوحة، و*Enter* في اليسار ينشّط مستخدمًا أو ملفًا شخصيًا (دون طلب عبارة المرور) أو ينشئ مستخدمًا من `*new user*`. في اليمين يولّد *Enter* كلمة المرور وينسخها ويحفظها في دليل الجلسة.
+
+يضيف *a* / *Insert* ملفًا شخصيًا (يسار) أو ملحًا (يمين)، ويحذف *d* / *Delete*. يحرر *e* إعدادات الملف الشخصي (بما فيها كلمة المرور الرئيسية والتلميح) أو تلميح المستخدم، ويسجّل *L* الخروج وينسى كل عبارات المرور، ويبدّل *1* عرض كلمات المرور، وتضبط *0*/*2*-*9* عدد السجل _N_ (*0*=10)، و*?* للمساعدة و*q* للخروج. تحرك *j*/*k* و*gg*/*G* و*Ctrl-d*/*Ctrl-u* التحديد بأسلوب Vim. تتبع الألوان *--color* (الافتراضي *auto*). يفتح *-g/--gui* نافذة wxWidgets بنفس أسلوب العمل.
+
+تتذكر TUI والواجهة الرسومية والصدفة عبارة مرور كل مستخدم مفتوح في الذاكرة حتى تسجيل الخروج أو الإنهاء. يُعلَّم المستخدمون المفتوحون بـ `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
-  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 بايت) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
 . `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
-. Encode in the profile charset; retry with `@seq` if strategy fails.
+. الترميز بمجموعة محارف الملف الشخصي، وإعادة المحاولة مع `@seq` إذا لم تتحقق الاستراتيجية.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Vault data.
+  بيانات الخزنة.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Runtime session (cleared by *logout*).
+  جلسة التشغيل (تُمسح بواسطة *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Last generated password text for a salt (mode 0600; cleared by *logout*).
+  آخر كلمة مرور مولدة لملح (الوضع 0600، تُمسح بواسطة *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
-  Per-user salt list for the TUI (cleared by *logout*).
+  قائمة الأملاح لكل مستخدم في TUI (تُمسح بواسطة *logout*).
 
 == Author
 
-Written by {project-author} <{project-email}>.
+كتبه {project-author} <{project-email}>.
 
 == Copyright
 
 Copyright (C) {project-year}.
-License AGPL-3.0-or-later.
+الرخصة AGPL-3.0-or-later.

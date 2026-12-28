@@ -19,140 +19,137 @@ kdp - gestionnaire de mots de passe dérivés d'une clé
 
 == Description
 
-*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
-Argon2id, then HKDF-Expand and a configurable charset.
-Vaults live under `~/.config/kdp/<USER>/`.
-A successful *login* keeps the vault unlock passphrase in
-`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
+*kdp* dérive des mots de passe de sites à partir d'une clé maîtresse avec PBKDF2-HMAC-SHA256 ou Argon2id, puis HKDF-Expand et un jeu de caractères configurable. Les coffres se trouvent sous `~/.config/kdp/<USER>/`. Un *login* réussi conserve la phrase secrète dans `$XDG_RUNTIME_DIR/kdp/session` (tmpfs) jusqu'à *logout*, l'expiration ou la fin de session.
 
-With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
-readline shell with *-i*).
-With one or more _SALT_ arguments, it derives passwords for the active
-profile and exits (clipboard by default; *-c* prints to stdout).
+Sans _COMMAND_ ni _SALT_, *kdp* lance la *TUI* ncurses (ou le shell readline avec *-i*). Avec un ou plusieurs _SALT_, il dérive les mots de passe du profil actif et se termine (presse-papiers par défaut ; *-c* écrit sur stdout).
 
-Generation settings belong to a *profile*: charset, strategy, type, length,
-and optional year/month salt tagging.
+Les paramètres de génération appartiennent à un *profil* : jeu de caractères, stratégie, type, longueur et marquage facultatif du sel par année/mois. Un nouvel utilisateur reçoit automatiquement un profil `default` avec un mot de passe maître vide. Utilisateurs et profils peuvent porter un indice facultatif (*-r/--hint*), stocké en clair.
 
 == Options
 
 *-c, --console*::
-  Write derived passwords to stdout instead of the clipboard.
+  Écrire les mots de passe dérivés sur stdout au lieu du presse-papiers.
 
 *-i, --interactive*::
-  Start the readline shell instead of the TUI.
+  Lancer le shell readline au lieu de la TUI.
 
 *-t, --tui*::
-  Start the TUI (default when no command or salts are given).
+  Lancer la TUI (par défaut sans commande ni sel).
 
 *-g, --gui*::
-  Start the wxWidgets GUI (same behavior as the TUI).
+  Lancer l'interface graphique wxWidgets (même comportement que la TUI).
 
-*-p, --passphrase* _PASSPHRASE_::
-  Candidate unlock passphrase (may be empty). Repeatable: each value is tried
-  against vaults before prompting. A match establishes the session.
+*-P, --passphrase* _PASSPHRASE_::
+  Phrase secrète de déverrouillage candidate (peut être vide). Répétable : chaque valeur est essayée avant la demande. Une correspondance ouvre la session.
+
+*-Q, --master-password* _PASSWORD_::
+  Utiliser ce mot de passe maître pour les sels de premier niveau, *generate* ou *add*.
 
 *--color*[=_WHEN_]::
-  TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
-  *--color* alone means *always*.
+  Mise en couleur de la TUI : *auto* (par défaut), *always* ou *never*. *--color* seul équivaut à *always*.
 
 *-v, --verbose* / *-q, --quiet*::
-  Adjust logging.
+  Ajuster la journalisation.
 
 *-h, --help* / *--version*::
-  Help or version.
+  Afficher l'aide ou la version.
 
 == Commands
 
-*login* [_USER_] [_PASSPHRASE_]::
-  Create a vault and set the unlock passphrase (new user), or unlock an
-  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
+Les commandes acceptent les préfixes uniques (par exemple *g* pour *generate* et *s* pour *status*). Chaque commande prend en charge *-h/--help*. Utilisez `kdp -- SALT` pour traiter comme sel un mot ressemblant à une commande. *-P/--passphrase* est l'option commune pour la phrase secrète et *-Q/--master-password* pour le mot de passe maître du profil.
+
+*login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
+  Créer un coffre et définir la phrase secrète (nouvel utilisateur), ou déverrouiller un coffre existant. La phrase secrète peut être vide et peut aussi être fournie avec *-P/--passphrase*. *-r/--hint* définit un indice. *-e/--expire* _DATE_ et *-w/--timeout* _DURATION_ fixent l'expiration de la session. Les phrases mémorisées et les candidates *-P* globales sont essayées avant la demande.
 
 *logout*::
-  Clear the runtime session.
+  Effacer la session et oublier les phrases secrètes mémorisées.
 
-*passphrase* [_PASSPHRASE_]::
-  Change the vault unlock passphrase (requires an active login).
-  First-time setup is done by *login*, not *passphrase*.
+*status*::
+  Afficher l'utilisateur courant, l'expiration de la session et le profil actif.
+
+*users*::
+  Lister les utilisateurs (l'utilisateur courant est marqué `*`).
+
+*passphrase* [_OPTIONS_] [_PASSPHRASE_]::
+  Changer la phrase secrète du coffre (connexion requise). La nouvelle phrase peut aussi être fournie avec *-P/--passphrase* ; *-r/--hint* met à jour l'indice. La configuration initiale se fait avec *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  Create or update a profile (master-key _PASSWORD_ prompted when creating).
-  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
-  *-l, --length* _NUM_:: output symbol count (default 20).
-  *-y, --year*:: include `@YYYY` in the effective salt.
-  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
-  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
-  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  Charset and strategy are checked for compatibility.
+  Créer ou mettre à jour un profil (le _PASSWORD_ maître est demandé à la création). La compatibilité entre jeu de caractères et stratégie est vérifiée.
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`, `62`/`base62`, `85`/`base85`, `95`/`owasp95` (par défaut `base85`).
+  *-t, --type* _TYPE_:: `pbkdf2`, `argon2` (par défaut `pbkdf2`).
+  *-l, --length* _NUM_:: nombre de symboles en sortie (par défaut 12).
+  *-y, --year*:: inclure `@YYYY` dans le sel effectif.
+  *-m, --month*:: inclure `@MM` dans le sel (cycle de 12 mois). Avec *-y*, utiliser `@YYYYMM`.
+  *--no-year*, *--no-month*:: ne plus inclure l'année ou le mois.
+  *-P, --passphrase* _PASSPHRASE_:: phrase secrète pour cette commande.
+  *-Q, --master-password* _PASSWORD_:: mot de passe maître du profil.
+  *-r, --hint* _TEXT_:: indice pour le mot de passe maître.
+  Options de stratégie (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* _PROFILE_::
-  Delete a profile.
+*remove* [*-P* _PASSPHRASE_] _PROFILE_::
+  Supprimer un profil.
 
-*ls*::
-  List profiles (active marked `*`).
+*ls* [*-P* _PASSPHRASE_]::
+  Lister les profils (le profil actif est marqué `*`).
 
-*use* [_PROFILE_]::
-  Select or show the active profile.
+*use* [*-P* _PASSPHRASE_] [_PROFILE_]::
+  Sélectionner ou afficher le profil actif.
 
-*generate* [_OPTIONS_] _SALT_::
-  Derive a password from the active profile (also available as top-level
-  _SALT_ arguments).
-  *-c, --console*:: print to stdout.
-  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
-  *-s, --selection*:: copy to primary selection.
-  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
-  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
-  Effective salt examples: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2` (strategy retry).
+*generate* [_OPTIONS_] _SALT_...::
+  Dériver un mot de passe depuis le profil actif (aussi disponible avec des arguments _SALT_ de premier niveau).
+  *-c, --console*:: écrire sur stdout.
+  *-b, --copy*:: copier dans le presse-papiers (par défaut sans option de sortie).
+  *-s, --selection*:: copier dans la sélection primaire.
+  *-n, --lookback* _N_:: produire _N_ résultats en remontant par année ou par mois (nécessite un profil avec *-y* et/ou *-m*). Libellés : `YYYY`, `MM` ou `YYYY-MM`.
+  *-u, --user* _USER_:: utiliser cet utilisateur.
+  *-P, --passphrase* _PASSPHRASE_:: utiliser cette phrase secrète.
+  *-p, --profile* _PROFILE_:: utiliser ce profil.
+  *-Q, --master-password* _PASSWORD_:: utiliser ce mot de passe maître.
+  Ces quatre options ne s'appliquent qu'à l'exécution en cours et ne modifient ni la session ni le profil actif.
+  Exemples de sels effectifs : `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
 
 *decode* _MNEMONIC_...::
-  Normalize a BIP-39 word password.
+  Normaliser un mot de passe en mots BIP-39.
 
-*help* / *exit* / *quit*::
-  Shell helpers.
+*help* [_COMMAND_]::
+  Afficher l'aide de *kdp* ou d'une commande.
+
+*exit* / *quit*::
+  Quitter le shell.
 
 == TUI
 
-Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
-at the end.
-Right pane holds an in-memory salt list for this process.
-*Tab* switches panes; *Enter* on the left activates a user/profile (does not
-prompt for passphrase) or creates a user from `*new user*`; activating a user
-reloads that user's salt list on the right. On the right, *Enter* generates,
-copies, and saves under the session directory.
-*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
-*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
-lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
-Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
-Color highlights follow *--color* (*auto* by default).
+Le volet gauche est une arborescence : chaque *USER* avec ses *PROFILE* et `*new user*` à la fin. Le volet droit affiche la liste de sels de l'utilisateur conservée dans le répertoire de session. *Tab* change de volet ; *Enter* à gauche active un utilisateur ou un profil (sans demander la phrase secrète) ou crée un utilisateur depuis `*new user*`. À droite, *Enter* génère, copie et enregistre le mot de passe dans le répertoire de session.
+
+*a* / *Insert* ajoute un profil (gauche) ou un sel (droite) ; *d* / *Delete* supprime. *e* modifie les paramètres du profil (dont le mot de passe maître et l'indice) ou l'indice d'un utilisateur ; *L* déconnecte et oublie toutes les phrases secrètes ; *1* bascule l'affichage des mots de passe ; *0*/*2*-*9* fixent l'historique _N_ (*0*=10) ; *?* aide ; *q* quitte. *j*/*k*, *gg*/*G* et *Ctrl-d*/*Ctrl-u* déplacent la sélection comme dans Vim. Les couleurs suivent *--color* (*auto* par défaut). *-g/--gui* ouvre une fenêtre wxWidgets au même fonctionnement.
+
+La TUI, l'interface graphique et le shell mémorisent en mémoire la phrase secrète de chaque utilisateur déverrouillé jusqu'à la déconnexion ou la sortie. Les utilisateurs déverrouillés sont marqués `+`.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
-  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 octets) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
 . `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
-. Encode in the profile charset; retry with `@seq` if strategy fails.
+. Encoder dans le jeu de caractères du profil ; réessayer avec `@seq` si la stratégie échoue.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Vault data.
+  Données du coffre.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Runtime session (cleared by *logout*).
+  Session d'exécution (effacée par *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Last generated password text for a salt (mode 0600; cleared by *logout*).
+  Dernier mot de passe généré pour un sel (mode 0600 ; effacé par *logout*).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
-  Per-user salt list for the TUI (cleared by *logout*).
+  Liste de sels par utilisateur pour la TUI (effacée par *logout*).
 
 == Author
 
-Written by {project-author} <{project-email}>.
+Écrit par {project-author} <{project-email}>.
 
 == Copyright
 
 Copyright (C) {project-year}.
-License AGPL-3.0-or-later.
+Licence AGPL-3.0-or-later.

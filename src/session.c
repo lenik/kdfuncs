@@ -8,6 +8,8 @@
 
 #include "session.h"
 
+#include <openssl/crypto.h>
+
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -17,6 +19,78 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+#define MEMORY_MAX 64
+static int g_memory_on;
+static kdp_session g_memory[MEMORY_MAX];
+static int g_nmemory;
+
+static void memory_put(const kdp_session *sess) {
+    if (!g_memory_on) {
+        return;
+    }
+    for (int i = 0; i < g_nmemory; i++) {
+        if (strcmp(g_memory[i].user, sess->user) == 0) {
+            g_memory[i] = *sess;
+            return;
+        }
+    }
+    if (g_nmemory < MEMORY_MAX) {
+        g_memory[g_nmemory++] = *sess;
+    }
+}
+
+static void memory_drop(int i) {
+    OPENSSL_cleanse(&g_memory[i], sizeof g_memory[i]);
+    for (; i + 1 < g_nmemory; i++) {
+        g_memory[i] = g_memory[i + 1];
+    }
+    g_nmemory--;
+    OPENSSL_cleanse(&g_memory[g_nmemory], sizeof g_memory[0]);
+}
+
+void session_memory_enable(void) {
+    g_memory_on = 1;
+    kdp_session cur;
+    if (session_load(&cur) == 0) {
+        memory_put(&cur);
+    }
+    OPENSSL_cleanse(&cur, sizeof cur);
+}
+
+int session_memory_get(const char *user, kdp_session *sess) {
+    if (!g_memory_on || !user || !sess) {
+        return -1;
+    }
+    for (int i = 0; i < g_nmemory; i++) {
+        if (strcmp(g_memory[i].user, user) == 0) {
+            if (g_memory[i].expire && time(NULL) >= g_memory[i].expire) {
+                memory_drop(i);
+                return -1;
+            }
+            *sess = g_memory[i];
+            return 0;
+        }
+    }
+    return -1;
+}
+
+void session_memory_forget(const char *user) {
+    for (int i = 0; user && i < g_nmemory; i++) {
+        if (strcmp(g_memory[i].user, user) == 0) {
+            memory_drop(i);
+            return;
+        }
+    }
+}
+
+int session_memory_count(void) {
+    return g_nmemory;
+}
+
+const char *session_memory_user(int i) {
+    return (i >= 0 && i < g_nmemory) ? g_memory[i].user : NULL;
+}
 
 /* Defined below; used by session_clear. */
 int session_clear_passwords(void);
@@ -125,10 +199,14 @@ int session_save(const kdp_session *sess) {
         unlink(tmp);
         return -1;
     }
+    memory_put(sess);
     return 0;
 }
 
 int session_clear(void) {
+    while (g_nmemory > 0) {
+        memory_drop(g_nmemory - 1);
+    }
     char path[512];
     if (session_path(path, sizeof path) != 0) {
         return -1;
@@ -435,6 +513,55 @@ int session_save_salts(const char *user, char (*salts)[256], int nsalts) {
         return -1;
     }
     return 0;
+}
+
+int session_remove_salt(const char *user, const char *salt) {
+    if (!user || !user[0] || !salt || !salt[0]) {
+        return -1;
+    }
+    char dir[512];
+    if (session_dir(dir, sizeof dir) != 0) {
+        return -1;
+    }
+    char user_s[128], salt_s[256];
+    sanitize_fs_name(user, user_s, sizeof user_s);
+    sanitize_fs_name(salt, salt_s, sizeof salt_s);
+
+    char pwdir[640];
+    if (snprintf(pwdir, sizeof pwdir, "%s/passwords/%s", dir, user_s) >= (int)sizeof pwdir) {
+        return -1;
+    }
+    DIR *d = opendir(pwdir);
+    if (d) {
+        struct dirent *de;
+        while ((de = readdir(d)) != NULL) {
+            if (de->d_name[0] == '.') {
+                continue;
+            }
+            char path[1200];
+            if (snprintf(path, sizeof path, "%s/%s/%s", pwdir, de->d_name, salt_s) <
+                (int)sizeof path) {
+                unlink(path);
+            }
+        }
+        closedir(d);
+    }
+
+    static char salts[256][256];
+    int n = 0;
+    if (session_load_salts(user, salts, 256, &n) != 0) {
+        return -1;
+    }
+    int out = 0;
+    for (int i = 0; i < n; i++) {
+        if (strcmp(salts[i], salt) != 0) {
+            if (out != i) {
+                memcpy(salts[out], salts[i], 256);
+            }
+            out++;
+        }
+    }
+    return session_save_salts(user, salts, out);
 }
 
 int parse_duration(const char *s, time_t *out_seconds) {

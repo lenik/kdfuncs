@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdfuncs 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 17:20+0800\n"
+"POT-Creation-Date: 2026-12-28 17:57+0800\n"
 "PO-Revision-Date: 2026-09-14 15:03+0800\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,7 +17,185 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/kdp.c:73
+#: src/kdp.c:131
+msgid "kdp: ambiguous command: %s ("
+msgstr "kdp: 命令有歧义：%s ("
+
+#: src/kdp.c:150
+msgid "create vault or unlock existing\n"
+msgstr "创建保险库或解锁已有保险库\n"
+
+#: src/kdp.c:153
+msgid "clear session\n"
+msgstr "清除会话\n"
+
+#: src/kdp.c:156
+msgid "show current login and profile"
+msgstr "显示当前登录和配置档"
+
+#: src/kdp.c:159
+msgid "list users"
+msgstr "列出用户"
+
+#: src/kdp.c:162
+msgid "change vault unlock passphrase (after login)\n"
+msgstr "更改保险库解锁口令（登录之后）\n"
+
+#: src/kdp.c:165
+msgid "create/update a profile\n"
+msgstr "创建/更新配置档\n"
+
+#: src/kdp.c:168
+msgid "remove a profile\n"
+msgstr "删除配置档\n"
+
+#: src/kdp.c:171
+msgid "list profiles\n"
+msgstr "列出配置档\n"
+
+#: src/kdp.c:174
+msgid "select / show active profile\n"
+msgstr "选择/显示当前配置档\n"
+
+#: src/kdp.c:177
+msgid "derive password from active profile\n"
+msgstr "用当前配置档派生密码\n"
+
+#: src/kdp.c:180
+msgid "normalize BIP-39 word password\n"
+msgstr "规范化 BIP-39 词密码\n"
+
+#: src/kdp.c:183
+msgid "show help for kdp or a command"
+msgstr "显示 kdp 或某个命令的帮助"
+
+#: src/kdp.c:185 src/kdp.c:270
+msgid "leave the shell\n"
+msgstr "退出 shell\n"
+
+#: src/kdp.c:190 src/kdp.c:211 src/kdp.c:215
+msgid "vault unlock passphrase"
+msgstr "保险库解锁口令"
+
+#: src/kdp.c:191 src/kdp.c:196
+msgid "passphrase reminder text"
+msgstr "口令提示文本"
+
+#: src/kdp.c:192
+msgid "session expiry date (YYYY-MM-DD[ HH:MM] or @EPOCH)"
+msgstr "会话过期日期（YYYY-MM-DD[ HH:MM] 或 @EPOCH）"
+
+#: src/kdp.c:193
+msgid "session lifetime (30s, 5m, 2h, 1d)"
+msgstr "会话有效时长（30s、5m、2h、1d）"
+
+#: src/kdp.c:195
+msgid "new vault unlock passphrase"
+msgstr "新的保险库解锁口令"
+
+#: src/kdp.c:200
+msgid "output symbol count (default 12)"
+msgstr "输出符号数量（默认 12）"
+
+#: src/kdp.c:201
+msgid "include @YYYY in salt\n"
+msgstr "盐中包含 @YYYY\n"
+
+#: src/kdp.c:202
+msgid "stop including the year in salt"
+msgstr "不再在盐中包含年份"
+
+#: src/kdp.c:203
+msgid "include @MM in salt (with -y: @YYYYMM)\n"
+msgstr "盐中包含 @MM（与 -y 合用则为 @YYYYMM）\n"
+
+#: src/kdp.c:204
+msgid "stop including the month in salt"
+msgstr "不再在盐中包含月份"
+
+#: src/kdp.c:205
+msgid "disable strategy"
+msgstr "关闭策略"
+
+#: src/kdp.c:206
+msgid "require an uppercase letter and a digit"
+msgstr "要求包含大写字母和数字"
+
+#: src/kdp.c:207
+msgid "require a letter"
+msgstr "要求包含字母"
+
+#: src/kdp.c:208
+msgid "require an uppercase letter"
+msgstr "要求包含大写字母"
+
+#: src/kdp.c:209
+msgid "require a digit"
+msgstr "要求包含数字"
+
+#: src/kdp.c:210
+msgid "require punctuation"
+msgstr "要求包含标点符号"
+
+#: src/kdp.c:212
+msgid "profile master password"
+msgstr "配置档主密码"
+
+#: src/kdp.c:213
+msgid "master password reminder text"
+msgstr "主密码提示文本"
+
+#: src/kdp.c:217
+msgid "print result to stdout\n"
+msgstr "将结果打印到标准输出\n"
+
+#: src/kdp.c:218
+msgid "copy to clipboard (default)\n"
+msgstr "复制到剪贴板（默认）\n"
+
+#: src/kdp.c:219
+msgid "copy to primary selection\n"
+msgstr "复制到主键选择区\n"
+
+#: src/kdp.c:220
+msgid "emit N dated results (year/month profiles)\n"
+msgstr "输出 N 个按年/月回溯的结果\n"
+
+#: src/kdp.c:221
+msgid "use this user for this run only"
+msgstr "仅本次运行使用此用户"
+
+#: src/kdp.c:222
+msgid "use this passphrase for this run only"
+msgstr "仅本次运行使用此口令"
+
+#: src/kdp.c:223
+msgid "use this profile for this run only"
+msgstr "仅本次运行使用此配置档"
+
+#: src/kdp.c:225 src/kdp.c:255
+msgid "use this master password for this run only"
+msgstr "仅本次运行使用此主密码"
+
+#: src/kdp.c:230
+msgid "Usage: kdp %s\n"
+msgstr "用法：kdp %s\n"
+
+#: src/kdp.c:233 src/kdp.c:248
+msgid "Options:\n"
+msgstr "选项：\n"
+
+#: src/kdp.c:235 src/kdp.c:259
+msgid "display this help and exit\n"
+msgstr "显示帮助并退出\n"
+
+#: src/kdp.c:237
+msgid ""
+"\n"
+"Default strategy: -Ap\n"
+msgstr "\n默认策略：-Ap\n"
+
+#: src/kdp.c:242
 msgid ""
 "Usage: kdp [OPTION]... [COMMAND [ARGS]...]\n"
 "       kdp [OPTION]... SALT...\n"
@@ -29,793 +207,802 @@ msgstr ""
 "密钥派生密码管理器。默认界面为 TUI；-i 启动 shell。\n"
 "带 SALT 参数时派生后退出（剪贴板，或 -c 输出到标准输出）。\n"
 
-#: src/kdp.c:79
-msgid "Options:\n"
-msgstr "选项：\n"
-
-#: src/kdp.c:81
+#: src/kdp.c:249
 msgid "write result to stdout instead of clipboard\n"
 msgstr "将结果打印到标准输出\n"
 
-#: src/kdp.c:83
+#: src/kdp.c:250
 msgid "readline shell mode\n"
 msgstr "readline shell 模式\n"
 
-#: src/kdp.c:85
+#: src/kdp.c:251
 msgid "TUI mode (default when no SALT/COMMAND)\n"
 msgstr "TUI 模式（无 SALT/COMMAND 时默认）\n"
 
-#: src/kdp.c:87
+#: src/kdp.c:252
 msgid "wxWidgets GUI (same behavior as TUI)\n"
 msgstr "wxWidgets GUI（与 TUI 行为相同）\n"
 
-#: src/kdp.c:89
+#: src/kdp.c:254
 msgid "candidate unlock passphrase (repeatable; empty allowed)\n"
 msgstr "候选解锁口令（可重复；允许为空）\n"
 
-#: src/kdp.c:91
+#: src/kdp.c:256
 msgid "TUI color highlights: auto (default), always, never\n"
 msgstr "TUI 颜色高亮：auto（默认）、always、never\n"
 
-#: src/kdp.c:93
+#: src/kdp.c:257
 msgid "more verbose logging\n"
 msgstr "增加日志详细程度\n"
 
-#: src/kdp.c:95
+#: src/kdp.c:258
 msgid "less logging\n"
 msgstr "减少日志输出\n"
 
-#: src/kdp.c:97
-msgid "display this help and exit\n"
-msgstr "显示帮助并退出\n"
-
-#: src/kdp.c:99
+#: src/kdp.c:260
 msgid "output version information and exit\n"
 msgstr "显示版本信息并退出\n"
 
-#: src/kdp.c:101
-msgid "Commands:\n"
-msgstr "命令：\n"
+#: src/kdp.c:262
+msgid "Commands (unique prefixes accepted):\n"
+msgstr "命令（可用无歧义前缀）：\n"
 
-#: src/kdp.c:104
-msgid "create vault or unlock existing\n"
-msgstr "创建保险库或解锁已有保险库\n"
+#: src/kdp.c:273
+msgid "Run 'kdp COMMAND --help' for command options.\n"
+msgstr "运行 'kdp COMMAND --help' 查看命令选项。\n"
 
-#: src/kdp.c:106
-msgid "clear session\n"
-msgstr "清除会话\n"
-
-#: src/kdp.c:108
-msgid "change vault unlock passphrase (after login)\n"
-msgstr "更改保险库解锁口令（登录之后）\n"
-
-#: src/kdp.c:111
-msgid "create/update a profile\n"
-msgstr "创建/更新配置档\n"
-
-#: src/kdp.c:113
-msgid "base32|bip39|base58|base62|base85|owasp95\n"
-msgstr "base32|bip39|base58|base62|base85|owasp95\n"
-
-#: src/kdp.c:115
-msgid "pbkdf2|argon2\n"
-msgstr "pbkdf2|argon2\n"
-
-#: src/kdp.c:117
-msgid "output symbol count\n"
-msgstr "输出符号数量\n"
-
-#: src/kdp.c:119
-msgid "include @YYYY in salt\n"
-msgstr "盐中包含 @YYYY\n"
-
-#: src/kdp.c:121
-msgid "include @MM in salt (with -y: @YYYYMM)\n"
-msgstr "盐中包含 @MM（与 -y 合用则为 @YYYYMM）\n"
-
-#: src/kdp.c:123
-msgid "strategy flags (default -Ap)\n"
-msgstr "策略标志（默认 -Ap）\n"
-
-#: src/kdp.c:125
-msgid "remove a profile\n"
-msgstr "删除配置档\n"
-
-#: src/kdp.c:127
-msgid "list profiles\n"
-msgstr "列出配置档\n"
-
-#: src/kdp.c:129
-msgid "select / show active profile\n"
-msgstr "选择/显示当前配置档\n"
-
-#: src/kdp.c:131
-msgid "derive password from active profile\n"
-msgstr "用当前配置档派生密码\n"
-
-#: src/kdp.c:133
-msgid "print result to stdout\n"
-msgstr "将结果打印到标准输出\n"
-
-#: src/kdp.c:135
-msgid "copy to clipboard (default)\n"
-msgstr "复制到剪贴板（默认）\n"
-
-#: src/kdp.c:137
-msgid "copy to primary selection\n"
-msgstr "复制到主键选择区\n"
-
-#: src/kdp.c:139
-msgid "emit N dated results (year/month profiles)\n"
-msgstr "输出 N 个按年/月回溯的结果\n"
-
-#: src/kdp.c:141
-msgid "normalize BIP-39 word password\n"
-msgstr "规范化 BIP-39 词密码\n"
-
-#: src/kdp.c:143
-msgid "show this help (shell)\n"
-msgstr "显示帮助（shell）\n"
-
-#: src/kdp.c:145
-msgid "leave the shell\n"
-msgstr "退出 shell\n"
-
-#: src/kdp.c:147
+#: src/kdp.c:274
 #, c-format
 msgid "Report bugs to: <%s>\n"
 msgstr "报告缺陷：<%s>\n"
 
-#: src/kdp.c:157
-#, c-format
-msgid "kdp: not logged in\n"
-msgstr "kdp: 尚未登录\n"
+#: src/kdp.c:279
+msgid "kdp: usage: kdp %s\n"
+msgstr "kdp: 用法：kdp %s\n"
 
-#: src/kdp.c:163 src/generate.c:319
+#: src/kdp.c:285
+msgid "kdp: unexpected argument: %s\n"
+msgstr "kdp: 多余的参数：%s\n"
+
+#: src/kdp.c:293
+msgid "kdp: invalid user name: %s\n"
+msgstr "kdp: 无效的用户名：%s\n"
+
+#: src/kdp.c:297
 #, c-format
 msgid "kdp: failed to load vault for %s\n"
 msgstr "kdp: 无法加载 %s 的保险库\n"
 
-#: src/kdp.c:191
-#, c-format
-msgid "kdp: invalid expire date: %s\n"
-msgstr "kdp: 无效的过期日期：%s\n"
-
-#: src/kdp.c:201
-#, c-format
-msgid "kdp: invalid timeout: %s\n"
-msgstr "kdp: 无效的超时：%s\n"
-
-#: src/kdp.c:223
-#, c-format
-msgid "kdp: USER required\n"
-msgstr "kdp: 需要 USER\n"
-
-#: src/kdp.c:235 src/tui.c:313 src/gui.cpp:419
-msgid "Passphrase:"
-msgstr "保护口令:"
-
-#: src/kdp.c:236 src/kdp.c:311
-#, c-format
-msgid "kdp: failed to read passphrase\n"
-msgstr "kdp: 读取口令失败\n"
-
-#: src/kdp.c:250 src/kdp.c:601 src/generate.c:191
-#, c-format
-msgid "kdp: invalid passphrase\n"
-msgstr "kdp: 保护口令无效\n"
-
-#: src/kdp.c:257
-#, c-format
-msgid "kdp: failed to set passphrase\n"
-msgstr "kdp: 无法生成密码\n"
-
-#: src/kdp.c:262 src/kdp.c:324 src/kdp.c:506 src/kdp.c:533 src/kdp.c:609
+#: src/kdp.c:305
 #, c-format
 msgid "kdp: failed to save vault\n"
 msgstr "kdp: 无法保存保险库\n"
 
-#: src/kdp.c:275
+#: src/kdp.c:318 src/kdp.c:1160
+#, c-format
+msgid "kdp: not logged in\n"
+msgstr "kdp: 尚未登录\n"
+
+#: src/kdp.c:339 src/kdp.c:349 src/kdp.c:464 src/kdp.c:1103 src/kdp.c:1157
+#: src/kdp.c:1179 src/kdp.c:1192 src/generate.c:194
+#, c-format
+msgid "kdp: invalid passphrase\n"
+msgstr "kdp: 保护口令无效\n"
+
+#: src/kdp.c:359 src/tui.c:343 src/tui.c:426 src/tui.c:712 src/tui.c:944
+#: src/gui.cpp:450 src/gui.cpp:723
+msgid "Hint (optional):"
+msgstr "提示（可选）："
+
+#: src/kdp.c:392
+#, c-format
+msgid "kdp: invalid expire date: %s\n"
+msgstr "kdp: 无效的过期日期：%s\n"
+
+#: src/kdp.c:399
+#, c-format
+msgid "kdp: invalid timeout: %s\n"
+msgstr "kdp: 无效的超时：%s\n"
+
+#: src/kdp.c:432
+#, c-format
+msgid "kdp: USER required\n"
+msgstr "kdp: 需要 USER\n"
+
+#: src/kdp.c:452 src/kdp.c:753 src/kdp.c:1187
+#, c-format
+msgid "kdp: failed to read passphrase\n"
+msgstr "kdp: 读取口令失败\n"
+
+#: src/kdp.c:466 src/auth.c:146
+#, c-format
+msgid "Hint: %s\n"
+msgstr "提示：%s\n"
+
+#: src/kdp.c:481
+#, c-format
+msgid "kdp: failed to set passphrase\n"
+msgstr "kdp: 无法生成密码\n"
+
+#: src/kdp.c:501 src/kdp.c:783
 #, c-format
 msgid "kdp: failed to save session\n"
 msgstr "kdp: 无法保存会话\n"
 
-#: src/kdp.c:302
+#: src/kdp.c:586
+msgid "Not logged in"
+msgstr "未登录"
+
+#: src/kdp.c:593
+#, c-format
+msgid "User:     %s\n"
+msgstr "用户：    %s\n"
+
+#: src/kdp.c:595
+#, c-format
+msgid "Hint:     %s\n"
+msgstr "提示：    %s\n"
+
+#: src/kdp.c:602 src/kdp.c:604
+#, c-format
+msgid "Expires:  %s\n"
+msgstr "过期：    %s\n"
+
+#: src/kdp.c:604
+msgid "never"
+msgstr "永不"
+
+#: src/kdp.c:609 src/kdp.c:613
+msgid "Profile:  %s\n"
+msgstr "配置档：  %s\n"
+
+#: src/kdp.c:613
+msgid "(none)"
+msgstr "（无）"
+
+#: src/kdp.c:615
+#, c-format
+msgid "Profiles: %zu\n"
+msgstr "配置档数：%zu\n"
+
+#: src/kdp.c:617
+msgid "Unlocked:"
+msgstr "已解锁："
+
+#: src/kdp.c:744
 #, c-format
 msgid "kdp: login first to create a vault passphrase\n"
 msgstr "kdp: 无法更新配置档（保护口令无效？）\n"
 
-#: src/kdp.c:310
+#: src/kdp.c:752
 msgid "New passphrase:"
 msgstr "新保护口令:"
 
-#: src/kdp.c:319
+#: src/kdp.c:767
 #, c-format
 msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
 msgstr "kdp: 无法设置保护口令（当前口令无效？）\n"
 
-#: src/kdp.c:367
+#: src/kdp.c:839
 #, c-format
 msgid "kdp: unknown charset: %s\n"
 msgstr "kdp: 未知字符集：%s\n"
 
-#: src/kdp.c:374
+#: src/kdp.c:846
 #, c-format
 msgid "kdp: unknown type: %s\n"
 msgstr "kdp: 未知类型：%s\n"
 
-#: src/kdp.c:382
+#: src/kdp.c:854
 #, c-format
 msgid "kdp: invalid length\n"
 msgstr "kdp: 无效长度\n"
 
-#: src/kdp.c:431
-#, c-format
-msgid "kdp: usage: kdp add [OPTIONS] PROFILE [PASSWORD]\n"
-msgstr "kdp: 用法: kdp add [选项] PROFILE [PASSWORD]\n"
-
-#: src/kdp.c:446
+#: src/kdp.c:939
 #, c-format
 msgid "kdp: login required\n"
 msgstr "kdp: 需要 USER\n"
 
-#: src/kdp.c:476
+#: src/kdp.c:969
 #, c-format
 msgid "kdp: %s\n"
 msgstr "kdp: %s\n"
 
-#: src/kdp.c:483 src/tui.c:371 src/gui.cpp:454
+#: src/kdp.c:977 src/tui.c:399 src/tui.c:938 src/gui.cpp:514
 msgid "Master key password:"
 msgstr "主密钥密码:"
 
-#: src/kdp.c:484
+#: src/kdp.c:978
 #, c-format
 msgid "kdp: password required\n"
 msgstr "kdp: 需要密码\n"
 
-#: src/kdp.c:493
+#: src/kdp.c:993
 #, c-format
 msgid "kdp: failed to add profile\n"
 msgstr "kdp: 无法添加配置档\n"
 
-#: src/kdp.c:499
+#: src/kdp.c:998
 #, c-format
 msgid "kdp: failed to update profile (invalid passphrase?)\n"
 msgstr "kdp: 无法更新配置档（保护口令无效？）\n"
 
-#: src/kdp.c:516
-#, c-format
-msgid "kdp: usage: kdp remove PROFILE\n"
-msgstr "kdp: 用法: kdp remove PROFILE\n"
-
-#: src/kdp.c:528 src/kdp.c:594
+#: src/kdp.c:1035 src/kdp.c:1101 src/kdp.c:1203
 #, c-format
 msgid "kdp: profile not found: %s\n"
 msgstr "kdp: 找不到配置档：%s\n"
 
-#: src/kdp.c:584
+#: src/kdp.c:1098
 #, c-format
 msgid "kdp: no active profile\n"
 msgstr "kdp: 没有当前配置档\n"
 
-#: src/kdp.c:648
+#: src/kdp.c:1173
+msgid "kdp: user not found: %s\n"
+msgstr "kdp: 找不到用户：%s\n"
+
+#: src/kdp.c:1253
 #, c-format
 msgid "kdp: invalid lookback\n"
 msgstr "kdp: 无效的 lookback\n"
 
-#: src/kdp.c:660
-#, c-format
-msgid "kdp: usage: kdp generate [OPTIONS] SALT\n"
-msgstr "kdp: 用法: kdp generate [选项] SALT\n"
-
-#: src/kdp.c:681
-#, c-format
-msgid "kdp: usage: kdp decode MNEMONIC...\n"
-msgstr "kdp: 用法: kdp decode MNEMONIC...\n"
-
-#: src/kdp.c:703
+#: src/kdp.c:1313
 #, c-format
 msgid "kdp: invalid BIP-39 mnemonic\n"
 msgstr "kdp: 无效的 BIP-39 助记词\n"
 
-#: src/kdp.c:753
+#: src/kdp.c:1329
 #, c-format
 msgid "kdp: unknown command: %s\n"
 msgstr "kdp: 未知命令：%s\n"
 
-#: src/kdp.c:1010
+#: src/kdp.c:1615
 #, c-format
 msgid "kdp shell - type 'help' for commands, 'exit' to quit.\n"
 msgstr "kdp shell - 输入 help 查看命令，exit 退出。\n"
 
-#: src/kdp.c:1088
+#: src/kdp.c:1735
 #, c-format
 msgid "kdp: too many --passphrase values\n"
 msgstr "kdp: --passphrase 值过多\n"
 
-#: src/kdp.c:1095
+#: src/kdp.c:1745
 #, c-format
 msgid "kdp: invalid --color value (use auto, always, never)\n"
 msgstr "kdp: 无效的 --color 值（使用 auto、always、never）\n"
 
-#: src/kdp.c:1112
+#: src/kdp.c:1762
 #, c-format
 msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
-#: src/kdp.c:1113
+#: src/kdp.c:1763
 msgid ""
 "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr ""
 "许可证 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/kdp.c:1115
+#: src/kdp.c:1765
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "这是自由软件：你可以自由修改和再分发。\n"
 
-#: src/kdp.c:1117
+#: src/kdp.c:1767
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本项目反对 AI 剥削与 AI 霸权。\n"
 
-#: src/kdp.c:1118
+#: src/kdp.c:1768
 msgid ""
 "This project rejects mindless MIT-style licensing and politically naive BSD-"
 "style licensing.\n"
 msgstr "本项目拒绝无脑的 MIT 式许可与政治幼稚的 BSD 式许可。\n"
 
-#: src/kdp.c:1121
+#: src/kdp.c:1771
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "在法律允许的范围内，不提供任何担保。\n"
 
-#: src/tui.c:175 src/tui.c:189
-msgid "logged in"
-msgstr "已登录"
-
-#: src/tui.c:186 src/gui.cpp:329
+#: src/tui.c:205 src/gui.cpp:368
 msgid "invalid passphrase"
 msgstr "保护口令无效"
 
-#: src/tui.c:195
+#: src/tui.c:208
+msgid "logged in"
+msgstr "已登录"
+
+#: src/tui.c:214
 msgid "no selection"
 msgstr "未选择"
 
-#: src/tui.c:217 src/tui.c:250 src/gui.cpp:373 src/gui.cpp:397
+#: src/tui.c:241 src/tui.c:274 src/gui.cpp:419 src/gui.cpp:444
 #, c-format
 msgid "active: %s - %s"
 msgstr "当前：%s - %s"
 
-#: src/tui.c:219 src/gui.cpp:371
+#: src/tui.c:243 src/gui.cpp:417
 #, c-format
 msgid "active: %s"
 msgstr "活动：%s"
 
-#: src/tui.c:231 src/tui.c:303 src/tui.c:378 src/tui.c:438 src/tui.c:460
-#: src/tui.c:543 src/tui.c:665 src/tui.c:764 src/gui.cpp:323 src/gui.cpp:384
-#: src/gui.cpp:411 src/gui.cpp:462 src/gui.cpp:508 src/gui.cpp:523
-#: src/gui.cpp:589 src/gui.cpp:635 src/gui.cpp:670
+#: src/tui.c:255 src/tui.c:328 src/tui.c:406 src/tui.c:469 src/tui.c:494
+#: src/tui.c:593 src/tui.c:718 src/tui.c:740 src/tui.c:845 src/gui.cpp:349
+#: src/gui.cpp:430 src/gui.cpp:470 src/gui.cpp:523 src/gui.cpp:574
+#: src/gui.cpp:590 src/gui.cpp:671 src/gui.cpp:720 src/gui.cpp:748
+#: src/gui.cpp:848
 msgid "failed to load vault"
 msgstr "无法加载保险库"
 
-#: src/tui.c:236 src/tui.c:443 src/tui.c:671 src/gui.cpp:389 src/gui.cpp:641
+#: src/tui.c:260 src/tui.c:474 src/tui.c:746 src/gui.cpp:435 src/gui.cpp:754
 msgid "profile not found"
 msgstr "找不到配置档"
 
-#: src/tui.c:242 src/tui.c:400 src/tui.c:448 src/tui.c:774
+#: src/tui.c:266 src/tui.c:431 src/tui.c:479 src/tui.c:725 src/tui.c:857
+#: src/gui.cpp:542 src/gui.cpp:728 src/gui.cpp:862
 msgid "failed to save vault"
 msgstr "无法保存保险库"
 
-#: src/tui.c:270 src/tui.c:283 src/gui.cpp:315 src/gui.cpp:405 src/gui.cpp:422
-#: src/gui.cpp:450 src/gui.cpp:456 src/gui.cpp:552
+#: src/tui.c:295 src/tui.c:308 src/tui.c:713 src/gui.cpp:361 src/gui.cpp:460
+#: src/gui.cpp:481 src/gui.cpp:510 src/gui.cpp:516 src/gui.cpp:630
 msgid "cancelled"
 msgstr "已取消"
 
-#: src/tui.c:291 src/gui.cpp:403
+#: src/tui.c:316 src/gui.cpp:458
 msgid "New user:"
 msgstr "新用户："
 
-#: src/tui.c:296
+#: src/tui.c:321 src/gui.cpp:465
 msgid "invalid user name"
 msgstr "无效的用户名"
 
-#: src/tui.c:308 src/gui.cpp:416
+#: src/tui.c:333 src/gui.cpp:475
 msgid "user already exists"
 msgstr "用户已存在"
 
-#: src/tui.c:320 src/gui.cpp:428
+#: src/tui.c:338 src/gui.cpp:478
+msgid "Passphrase:"
+msgstr "保护口令:"
+
+#: src/tui.c:347 src/gui.cpp:488
 msgid "failed to create user"
 msgstr "无法创建用户"
 
-#: src/tui.c:331 src/gui.cpp:344
+#: src/tui.c:358 src/gui.cpp:383
 msgid "failed to save session"
 msgstr "无法保存会话"
 
-#: src/tui.c:345 src/gui.cpp:440
+#: src/tui.c:372 src/gui.cpp:500
 msgid "user created"
 msgstr "已创建用户"
 
-#: src/tui.c:351 src/tui.c:483 src/gui.cpp:547
+#: src/tui.c:378 src/tui.c:531 src/gui.cpp:625
 msgid "select a user first"
 msgstr "请先选择用户"
 
-#: src/tui.c:366 src/gui.cpp:448
+#: src/tui.c:394 src/gui.cpp:508
 msgid "Profile name:"
 msgstr "配置档名称："
 
-#: src/tui.c:384 src/gui.cpp:467
+#: src/tui.c:412 src/gui.cpp:528
 msgid "profile already exists"
 msgstr "配置档已存在"
 
-#: src/tui.c:393 src/gui.cpp:474
+#: src/tui.c:421 src/gui.cpp:535
 msgid "failed to add profile"
 msgstr "无法添加配置档"
 
-#: src/tui.c:416 src/gui.cpp:484
+#: src/tui.c:447 src/gui.cpp:550
 msgid "profile added"
 msgstr "已添加配置档"
 
-#: src/tui.c:422 src/gui.cpp:494
+#: src/tui.c:453 src/gui.cpp:560
 msgid "nothing to remove"
 msgstr "没有可删除的项"
 
-#: src/tui.c:427 src/gui.cpp:498
+#: src/tui.c:458 src/gui.cpp:564
 msgid "cannot remove"
 msgstr "无法删除"
 
-#: src/tui.c:453 src/gui.cpp:518
+#: src/tui.c:487 src/gui.cpp:585
 msgid "profile removed"
 msgstr "已删除配置档"
 
-#: src/tui.c:465 src/gui.cpp:528
+#: src/tui.c:499 src/gui.cpp:595
 msgid "remove profiles first"
 msgstr "请先删除配置档"
 
-#: src/tui.c:472
-msgid "failed to resolve vault path"
-msgstr "无法解析保险库路径"
+#: src/tui.c:509 src/gui.cpp:604
+msgid "failed to remove user"
+msgstr "无法删除用户"
 
-#: src/tui.c:477 src/gui.cpp:542
+#: src/tui.c:525 src/gui.cpp:620
 msgid "user removed"
 msgstr "已删除用户"
 
-#: src/tui.c:487 src/gui.cpp:550
+#: src/tui.c:535 src/gui.cpp:628
 msgid "Salt:"
 msgstr "盐:"
 
-#: src/tui.c:491
+#: src/tui.c:539
 msgid "salt list full"
 msgstr "盐列表已满"
 
-#: src/tui.c:497
+#: src/tui.c:545
 msgid "salt already listed"
 msgstr "盐已在列表中"
 
-#: src/tui.c:505 src/gui.cpp:559
+#: src/tui.c:553 src/gui.cpp:640
 msgid "salt added"
 msgstr "已添加盐"
 
-#: src/tui.c:511 src/tui.c:528 src/gui.cpp:565 src/gui.cpp:576
+#: src/tui.c:559 src/tui.c:578 src/gui.cpp:646 src/gui.cpp:658
 msgid "no salt selected"
 msgstr "未选择盐"
 
-#: src/tui.c:522 src/gui.cpp:570
+#: src/tui.c:572 src/gui.cpp:652
 msgid "salt removed"
 msgstr "已删除盐"
 
-#: src/tui.c:532 src/gui.cpp:580
+#: src/tui.c:582 src/gui.cpp:662
 msgid "select a profile first"
 msgstr "请先选择配置档"
 
-#: src/tui.c:553 src/gui.cpp:598
+#: src/tui.c:603 src/gui.cpp:680
 msgid "generate failed"
 msgstr "生成失败"
 
-#: src/tui.c:570 src/gui.cpp:615
+#: src/tui.c:620 src/gui.cpp:698
 msgid "clipboard copy failed"
 msgstr "复制到剪贴板失败"
 
-#: src/tui.c:575 src/gui.cpp:611 src/gui.cpp:613
+#: src/tui.c:625 src/gui.cpp:694 src/gui.cpp:696
 msgid "copied to clipboard"
 msgstr "已复制到剪贴板"
 
-#: src/tui.c:583
+#: src/tui.c:633
 msgid "kdp TUI help"
 msgstr "kdp TUI 帮助"
 
-#: src/tui.c:586
+#: src/tui.c:636
 msgid "Tab / h / l     switch left/right pane"
 msgstr "Tab / h / l     切换左右栏"
 
-#: src/tui.c:587
+#: src/tui.c:637
 msgid "j/k / arrows    move selection"
 msgstr "j/k / 方向键    移动选择"
 
-#: src/tui.c:588
+#: src/tui.c:638
 msgid "gg / G          top / bottom"
 msgstr "gg / G          顶 / 底"
 
-#: src/tui.c:589
+#: src/tui.c:639
 msgid "Ctrl-d / Ctrl-u page down / up"
 msgstr "Ctrl-d / Ctrl-u 向下 / 向上翻页"
 
-#: src/tui.c:590
+#: src/tui.c:640
 msgid "Enter (left)    activate user/profile (no login); create *new user*"
 msgstr "Enter（左）      激活用户/配置档（不登录）；创建 *新用户*"
 
-#: src/tui.c:591
-msgid "e (left)        edit profile parameters"
-msgstr "e（左）          编辑配置档参数"
+#: src/tui.c:641
+msgid "e (left)        edit profile parameters or user hint"
+msgstr "e（左）         编辑配置档参数或用户提示"
 
-#: src/tui.c:592
+#: src/tui.c:642
 msgid "a / Insert      add profile (left) or salt (right)"
 msgstr "a / Insert      添加配置档（左）或盐（右）"
 
-#: src/tui.c:593
+#: src/tui.c:643
 msgid "d / Delete      remove profile/user (left) or salt (right)"
 msgstr "d / Delete      删除配置档/用户（左）或盐（右）"
 
-#: src/tui.c:594
+#: src/tui.c:644
 msgid "Enter (right)   generate password, copy, save under session"
 msgstr "Enter（右）      生成密码、复制，并保存到会话目录"
 
-#: src/tui.c:595
+#: src/tui.c:645
 msgid "1 (right)       toggle password display"
 msgstr "1（右）          切换密码显示"
 
-#: src/tui.c:596
+#: src/tui.c:646
 msgid "0,2-9 (right)   lookback N history (0=10; year/month)"
 msgstr "0,2-9（右）      lookback N 历史（0=10；年/月）"
 
-#: src/tui.c:597
+#: src/tui.c:647
 msgid "r               reload user/profile tree"
 msgstr "r               重新加载用户/配置档树"
 
-#: src/tui.c:598
+#: src/tui.c:648
+msgid "L               log out and forget all passphrases"
+msgstr "L               注销并忘记所有口令"
+
+#: src/tui.c:649
 msgid "? / H           this help (q to close)"
 msgstr "? / H           本帮助（q 关闭）"
 
-#: src/tui.c:599
+#: src/tui.c:650
 msgid "q / Esc         quit"
 msgstr "q / Esc         退出"
 
-#: src/tui.c:600
+#: src/tui.c:651
 msgid "Press any key..."
 msgstr "按任意键…"
 
-#: src/tui.c:649
+#: src/tui.c:702
 msgid "no profile selected"
 msgstr "未选择配置档"
 
-#: src/tui.c:654 src/gui.cpp:626
+#: src/tui.c:725 src/gui.cpp:727
+msgid "user saved"
+msgstr "用户已保存"
+
+#: src/tui.c:729 src/gui.cpp:739
 msgid "select a profile to edit"
 msgstr "请选择要编辑的配置档"
 
-#: src/tui.c:691 src/gui.cpp:659
+#: src/tui.c:765 src/gui.cpp:763 src/gui.cpp:842
 msgid "Edit profile"
 msgstr "编辑配置档"
 
-#: src/tui.c:698
+#: src/tui.c:772 src/gui.cpp:780
 msgid "charset"
 msgstr "字符集"
 
-#: src/tui.c:699
+#: src/tui.c:773 src/gui.cpp:785
 msgid "type"
 msgstr "类型"
 
-#: src/tui.c:700
+#: src/tui.c:774 src/gui.cpp:788
 msgid "length"
 msgstr "长度"
 
-#: src/tui.c:701
+#: src/tui.c:775 src/gui.cpp:797
 msgid "year (@YYYY)"
 msgstr "年 (@YYYY)"
 
-#: src/tui.c:702
+#: src/tui.c:776 src/gui.cpp:798
 msgid "month (@MM)"
 msgstr "月 (@MM)"
 
-#: src/tui.c:703
+#: src/tui.c:777 src/gui.cpp:800
 msgid "strategy -A/--alnum"
 msgstr "策略 -A/--alnum"
 
-#: src/tui.c:704
+#: src/tui.c:778 src/gui.cpp:800
 msgid "strategy -a/--alpha"
 msgstr "策略 -a/--alpha"
 
-#: src/tui.c:705
+#: src/tui.c:779 src/gui.cpp:801
 msgid "strategy -u/--uppercase"
 msgstr "策略 -u/--uppercase"
 
-#: src/tui.c:706
+#: src/tui.c:780 src/gui.cpp:801
 msgid "strategy -n/--number"
 msgstr "策略 -n/--number"
 
-#: src/tui.c:707
+#: src/tui.c:781 src/gui.cpp:802
 msgid "strategy -p/--punct"
 msgstr "策略 -p/--punct"
 
-#: src/tui.c:713 src/tui.c:715
+#: src/tui.c:782 src/gui.cpp:812
+msgid "master password"
+msgstr "主密码"
+
+#: src/tui.c:783 src/tui.c:1169 src/gui.cpp:355 src/gui.cpp:814
+msgid "hint"
+msgstr "提示"
+
+#: src/tui.c:789 src/tui.c:791
 msgid "yes"
 msgstr "是"
 
-#: src/tui.c:713 src/tui.c:715
+#: src/tui.c:789 src/tui.c:791
 msgid "no"
 msgstr "否"
 
-#: src/tui.c:717 src/tui.c:719 src/tui.c:721 src/tui.c:723 src/tui.c:725
+#: src/tui.c:793 src/tui.c:795 src/tui.c:797 src/tui.c:799 src/tui.c:801
 msgid "on"
 msgstr "开"
 
-#: src/tui.c:717 src/tui.c:719 src/tui.c:721 src/tui.c:723 src/tui.c:725
+#: src/tui.c:793 src/tui.c:795 src/tui.c:797 src/tui.c:799 src/tui.c:801
 msgid "off"
 msgstr "关"
 
-#: src/tui.c:738
+#: src/tui.c:804
+msgid "(changed)"
+msgstr "（已更改）"
+
+#: src/tui.c:804
+msgid "(unchanged)"
+msgstr "（未更改）"
+
+#: src/tui.c:818
 msgid "strategy"
 msgstr "策略"
 
-#: src/tui.c:740
+#: src/tui.c:820
 msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
 msgstr "j/k: 字段  Enter/空格/h/l: 更改  +/-: 长度  s: 保存  Esc: 取消"
 
-#: src/tui.c:752 src/gui.cpp:661
+#: src/tui.c:833 src/gui.cpp:730 src/gui.cpp:823
 msgid "edit cancelled"
 msgstr "已取消编辑"
 
-#: src/tui.c:769 src/gui.cpp:677
+#: src/tui.c:851 src/gui.cpp:855
 msgid "failed to update profile"
 msgstr "无法更新配置档"
 
-#: src/tui.c:778 src/gui.cpp:681
+#: src/tui.c:863 src/gui.cpp:867
 msgid "profile saved"
 msgstr "配置档已保存"
 
-#: src/tui.c:821
+#: src/tui.c:906
 msgid "Length:"
 msgstr "长度:"
 
-#: src/tui.c:826
+#: src/tui.c:911
 msgid "invalid length"
 msgstr "无效长度"
 
-#: src/tui.c:900
+#: src/tui.c:997
 msgid "Users"
 msgstr "用户"
 
-#: src/tui.c:904 src/tui.c:906
+#: src/tui.c:1001 src/tui.c:1003
 msgid "Salts"
 msgstr "盐"
 
-#: src/tui.c:904
+#: src/tui.c:1001
 msgid "show"
 msgstr "显"
 
-#: src/tui.c:940 src/gui.cpp:244
+#: src/tui.c:1041 src/gui.cpp:277
 msgid "*new user*"
 msgstr "*新用户*"
 
-#: src/tui.c:1031
+#: src/tui.c:1141 src/gui.cpp:314
 msgid "(generate failed)"
 msgstr "（生成失败）"
 
-#: src/tui.c:1059
+#: src/tui.c:1173
 msgid ""
 "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
 msgstr ""
 "Tab: 切换栏  Enter: 激活/复制  a/Ins: 添加  d/Del: 删除  e: 编辑  ?: 帮助"
 
-#: src/tui.c:1170 src/gui.cpp:735
+#: src/tui.c:1284 src/gui.cpp:924
 msgid "reloaded"
 msgstr "已重新加载"
 
-#: src/tui.c:1232 src/gui.cpp:741
+#: src/tui.c:1349 src/gui.cpp:958
+msgid "logged out"
+msgstr "已注销"
+
+#: src/tui.c:1363 src/gui.cpp:930
 msgid "password display on"
 msgstr "密码显示已开启"
 
-#: src/tui.c:1232 src/gui.cpp:742
+#: src/tui.c:1363 src/gui.cpp:931
 msgid "password display off"
 msgstr "密码显示已关闭"
 
-#: src/tui.c:1243
+#: src/tui.c:1374 src/gui.cpp:950
 #, c-format
 msgid "lookback N=%d"
-msgstr "lookback N=%d"
+msgstr "回溯 N=%d"
 
-#: src/gui.cpp:143
+#: src/gui.cpp:161
+msgid "&New user"
+msgstr "新用户(&N)"
+
+#: src/gui.cpp:162
+msgid "&Log out"
+msgstr "注销(&L)"
+
+#: src/gui.cpp:163
 msgid "&Reload"
 msgstr "重新加载(&R)"
 
-#: src/gui.cpp:145
+#: src/gui.cpp:165
 msgid "&Quit"
 msgstr "退出(&Q)"
 
-#: src/gui.cpp:146
+#: src/gui.cpp:166
 msgid "&File"
 msgstr "文件(&F)"
 
-#: src/gui.cpp:149
+#: src/gui.cpp:169
 msgid "&Add"
 msgstr "添加(&A)"
 
-#: src/gui.cpp:150
+#: src/gui.cpp:170
+msgid "Add &salt"
+msgstr "添加盐(&S)"
+
+#: src/gui.cpp:171
 msgid "&Remove"
 msgstr "删除(&R)"
 
-#: src/gui.cpp:151
+#: src/gui.cpp:172
 msgid "&Edit profile"
 msgstr "编辑配置档(&E)"
 
-#: src/gui.cpp:153
+#: src/gui.cpp:174
 msgid "&Generate"
 msgstr "生成(&G)"
 
-#: src/gui.cpp:154
+#: src/gui.cpp:175
 msgid "Toggle &password display"
 msgstr "切换密码显示(&P)"
 
-#: src/gui.cpp:155
+#: src/gui.cpp:176
+msgid "&Lookback..."
+msgstr "回溯(&L)..."
+
+#: src/gui.cpp:177
 msgid "&Edit"
 msgstr "编辑(&E)"
 
-#: src/gui.cpp:164
+#: src/gui.cpp:186
 msgid "Salt"
 msgstr "盐"
 
-#: src/gui.cpp:165
+#: src/gui.cpp:187
 msgid "Password"
 msgstr "密码"
 
-#: src/gui.cpp:169
+#: src/gui.cpp:191
 msgid "Enter activates user/profile; Insert adds; Delete removes"
 msgstr "Enter 激活用户/配置档；Insert 添加；Delete 删除"
 
-#: src/gui.cpp:311 src/auth.c:128
+#: src/gui.cpp:352 src/auth.c:148
 #, c-format
 msgid "Passphrase for %s:"
 msgstr "保护口令（%s）:"
 
-#: src/gui.cpp:335
+#: src/gui.cpp:374
 msgid "failed to create vault passphrase"
 msgstr "无法创建保险库口令"
 
-#: src/gui.cpp:655
-msgid "Edit via TUI for full controls, or confirm to keep current settings."
-msgstr "完整编辑请用 TUI，或确认以保留当前设置。"
+#: src/gui.cpp:807
+msgid "Change master password"
+msgstr "更改主密码"
 
-#: src/gui.cpp:658
-msgid "Toggle year/month?"
-msgstr "切换年/月？"
+#: src/gui.cpp:943
+msgid "Number of results for year/month profiles"
+msgstr "年/月配置档的结果数量"
+
+#: src/gui.cpp:944
+msgid "Lookback"
+msgstr "回溯"
 
 #: src/gui_stub.c:14
 #, c-format
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
 msgstr "kdp: 构建时未启用 GUI 支持（需要 wxWidgets）\n"
 
-#: src/generate.c:173
+#: src/generate.c:174
 #, c-format
 msgid "kdp: no active profile; use `kdp use PROFILE`\n"
 msgstr "kdp: 没有当前配置档；请使用 `kdp use PROFILE`\n"
 
-#: src/generate.c:179
+#: src/generate.c:180
 #, c-format
 msgid "kdp: active profile missing\n"
 msgstr "kdp: 当前配置档缺失\n"
 
-#: src/generate.c:184
+#: src/generate.c:185
 #, c-format
 msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
 msgstr "kdp: --lookback 需要带 -y/--year 或 -m/--month 的配置档\n"
 
-#: src/generate.c:236
+#: src/generate.c:239
 #, c-format
 msgid "kdp: failed to generate password\n"
 msgstr "kdp: 无法生成密码\n"
 
-#: src/generate.c:292
+#: src/generate.c:297
 #, c-format
 msgid "kdp: failed to copy to clipboard\n"
 msgstr "kdp: 无法复制到剪贴板\n"
 
-#: src/generate.c:300
+#: src/generate.c:305
 #, c-format
 msgid "kdp: failed to copy to primary selection\n"
 msgstr "kdp: 无法复制到主键选择区\n"

@@ -19,140 +19,137 @@ kdp - 키 파생 비밀번호 관리자
 
 == Description
 
-*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
-Argon2id, then HKDF-Expand and a configurable charset.
-Vaults live under `~/.config/kdp/<USER>/`.
-A successful *login* keeps the vault unlock passphrase in
-`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
+*kdp*는 PBKDF2-HMAC-SHA256 또는 Argon2id와 HKDF-Expand, 설정 가능한 문자 집합을 사용해 마스터 키에서 사이트 비밀번호를 파생합니다. 보관함은 `~/.config/kdp/<USER>/`에 있습니다. *login*에 성공하면 잠금 해제 암호 문구가 *logout*, 만료 또는 세션 종료 때까지 `$XDG_RUNTIME_DIR/kdp/session`(tmpfs)에 보관됩니다.
 
-With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
-readline shell with *-i*).
-With one or more _SALT_ arguments, it derives passwords for the active
-profile and exits (clipboard by default; *-c* prints to stdout).
+_COMMAND_와 _SALT_가 없으면 *kdp*는 ncurses *TUI*를 시작합니다(*-i*는 readline 셸). 하나 이상의 _SALT_를 주면 활성 프로필로 비밀번호를 파생하고 종료합니다(기본은 클립보드, *-c*는 표준 출력).
 
-Generation settings belong to a *profile*: charset, strategy, type, length,
-and optional year/month salt tagging.
+생성 설정은 *프로필*에 속합니다. 문자 집합, 전략, 유형, 길이, 선택적 연/월 솔트 태그가 있습니다. 새 사용자에게는 마스터 비밀번호가 빈 `default` 프로필이 자동으로 만들어집니다. 사용자와 프로필에는 선택적 힌트(*-r/--hint*)를 평문으로 저장할 수 있습니다.
 
 == Options
 
 *-c, --console*::
-  Write derived passwords to stdout instead of the clipboard.
+  파생된 비밀번호를 클립보드 대신 표준 출력에 씁니다.
 
 *-i, --interactive*::
-  Start the readline shell instead of the TUI.
+  TUI 대신 readline 셸을 시작합니다.
 
 *-t, --tui*::
-  Start the TUI (default when no command or salts are given).
+  TUI를 시작합니다(명령이나 솔트가 없을 때 기본값).
 
 *-g, --gui*::
-  Start the wxWidgets GUI (same behavior as the TUI).
+  wxWidgets GUI를 시작합니다(TUI와 같은 동작).
 
-*-p, --passphrase* _PASSPHRASE_::
-  Candidate unlock passphrase (may be empty). Repeatable: each value is tried
-  against vaults before prompting. A match establishes the session.
+*-P, --passphrase* _PASSPHRASE_::
+  잠금 해제 암호 문구 후보(비어 있어도 됨). 반복할 수 있으며 입력 요청 전에 차례로 시도합니다. 일치하면 세션을 엽니다.
+
+*-Q, --master-password* _PASSWORD_::
+  최상위 솔트, *generate* 또는 *add*에 이 마스터 비밀번호를 사용합니다.
 
 *--color*[=_WHEN_]::
-  TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
-  *--color* alone means *always*.
+  TUI 색상 강조: *auto*(기본값), *always*, *never*. *--color*만 쓰면 *always*입니다.
 
 *-v, --verbose* / *-q, --quiet*::
-  Adjust logging.
+  로그 수준을 조정합니다.
 
 *-h, --help* / *--version*::
-  Help or version.
+  도움말 또는 버전을 표시합니다.
 
 == Commands
 
-*login* [_USER_] [_PASSPHRASE_]::
-  Create a vault and set the unlock passphrase (new user), or unlock an
-  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
+명령은 고유한 접두사로 줄여 쓸 수 있습니다(예: *generate*는 *g*, *status*는 *s*). 모든 명령은 *-h/--help*를 지원합니다. 명령과 비슷한 단어를 솔트로 쓰려면 `kdp -- SALT`를 사용합니다. *-P/--passphrase*는 잠금 해제 암호 문구, *-Q/--master-password*는 프로필 마스터 비밀번호의 공통 옵션입니다.
+
+*login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
+  보관함을 만들고 잠금 해제 암호 문구를 설정하거나(새 사용자) 기존 보관함을 엽니다. 암호 문구는 비어 있어도 되며 *-P/--passphrase*로도 줄 수 있습니다. *-r/--hint*는 힌트를 설정합니다. *-e/--expire* _DATE_와 *-w/--timeout* _DURATION_은 세션 만료를 정합니다. 입력 요청 전에 기억된 암호 문구와 전역 *-P* 후보를 먼저 시도합니다.
 
 *logout*::
-  Clear the runtime session.
+  실행 세션을 지우고 기억된 암호 문구를 잊습니다.
 
-*passphrase* [_PASSPHRASE_]::
-  Change the vault unlock passphrase (requires an active login).
-  First-time setup is done by *login*, not *passphrase*.
+*status*::
+  현재 사용자, 세션 만료, 활성 프로필을 표시합니다.
+
+*users*::
+  사용자를 나열합니다(현재 사용자는 `*`로 표시).
+
+*passphrase* [_OPTIONS_] [_PASSPHRASE_]::
+  보관함 잠금 해제 암호 문구를 변경합니다(로그인 필요). 새 암호 문구는 *-P/--passphrase*로도 줄 수 있고 *-r/--hint*는 힌트를 갱신합니다. 최초 설정은 *login*으로 합니다.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  Create or update a profile (master-key _PASSWORD_ prompted when creating).
-  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
-  *-l, --length* _NUM_:: output symbol count (default 20).
-  *-y, --year*:: include `@YYYY` in the effective salt.
-  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
-  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
-  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  Charset and strategy are checked for compatibility.
+  프로필을 만들거나 갱신합니다(만들 때 마스터 _PASSWORD_를 묻습니다). 문자 집합과 전략의 호환성을 확인합니다.
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`, `62`/`base62`, `85`/`base85`, `95`/`owasp95` (기본값 `base85`).
+  *-t, --type* _TYPE_:: `pbkdf2`, `argon2` (기본값 `pbkdf2`).
+  *-l, --length* _NUM_:: 출력 기호 수 (기본값 12).
+  *-y, --year*:: 실제 솔트에 `@YYYY`를 포함합니다.
+  *-m, --month*:: 솔트에 `@MM`을 포함합니다(12개월 주기). *-y*와 함께 쓰면 `@YYYYMM`입니다.
+  *--no-year*, *--no-month*:: 연도 또는 월을 포함하지 않습니다.
+  *-P, --passphrase* _PASSPHRASE_:: 이 명령에 사용할 잠금 해제 암호 문구.
+  *-Q, --master-password* _PASSWORD_:: 프로필 마스터 비밀번호.
+  *-r, --hint* _TEXT_:: 마스터 비밀번호 힌트.
+  전략 플래그 (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* _PROFILE_::
-  Delete a profile.
+*remove* [*-P* _PASSPHRASE_] _PROFILE_::
+  프로필을 삭제합니다.
 
-*ls*::
-  List profiles (active marked `*`).
+*ls* [*-P* _PASSPHRASE_]::
+  프로필을 나열합니다(활성 프로필은 `*`로 표시).
 
-*use* [_PROFILE_]::
-  Select or show the active profile.
+*use* [*-P* _PASSPHRASE_] [_PROFILE_]::
+  활성 프로필을 선택하거나 표시합니다.
 
-*generate* [_OPTIONS_] _SALT_::
-  Derive a password from the active profile (also available as top-level
-  _SALT_ arguments).
-  *-c, --console*:: print to stdout.
-  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
-  *-s, --selection*:: copy to primary selection.
-  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
-  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
-  Effective salt examples: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2` (strategy retry).
+*generate* [_OPTIONS_] _SALT_...::
+  활성 프로필에서 비밀번호를 파생합니다(최상위 _SALT_ 인수로도 가능).
+  *-c, --console*:: 표준 출력에 씁니다.
+  *-b, --copy*:: 클립보드에 복사합니다(출력 옵션이 없을 때 기본값).
+  *-s, --selection*:: 기본 선택 영역에 복사합니다.
+  *-n, --lookback* _N_:: 연도 또는 월을 거슬러 _N_개의 결과를 출력합니다(*-y* 또는 *-m*이 있는 프로필 필요). 레이블: `YYYY`, `MM`, `YYYY-MM`.
+  *-u, --user* _USER_:: 이 사용자를 사용합니다.
+  *-P, --passphrase* _PASSPHRASE_:: 이 잠금 해제 암호 문구를 사용합니다.
+  *-p, --profile* _PROFILE_:: 이 프로필을 사용합니다.
+  *-Q, --master-password* _PASSWORD_:: 이 마스터 비밀번호를 사용합니다.
+  이 네 옵션은 현재 실행에만 적용되며 로그인 세션과 활성 프로필을 바꾸지 않습니다.
+  실제 솔트 예: `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
 
 *decode* _MNEMONIC_...::
-  Normalize a BIP-39 word password.
+  BIP-39 단어 비밀번호를 정규화합니다.
 
-*help* / *exit* / *quit*::
-  Shell helpers.
+*help* [_COMMAND_]::
+  *kdp* 또는 명령의 도움말을 표시합니다.
+
+*exit* / *quit*::
+  셸을 종료합니다.
 
 == TUI
 
-Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
-at the end.
-Right pane holds an in-memory salt list for this process.
-*Tab* switches panes; *Enter* on the left activates a user/profile (does not
-prompt for passphrase) or creates a user from `*new user*`; activating a user
-reloads that user's salt list on the right. On the right, *Enter* generates,
-copies, and saves under the session directory.
-*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
-*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
-lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
-Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
-Color highlights follow *--color* (*auto* by default).
+왼쪽 창은 트리입니다. 각 *USER* 아래에 *PROFILE* 행이 있고 끝에 `*new user*`가 있습니다. 오른쪽 창에는 세션 디렉터리에 보관된 사용자별 솔트 목록이 표시됩니다. *Tab*으로 창을 전환합니다. 왼쪽에서 *Enter*는 사용자/프로필을 활성화하거나(암호 문구를 묻지 않음) `*new user*`에서 사용자를 만듭니다. 오른쪽에서 *Enter*는 비밀번호를 생성해 복사하고 세션 디렉터리에 저장합니다.
+
+*a* / *Insert*는 프로필(왼쪽) 또는 솔트(오른쪽)를 추가하고 *d* / *Delete*는 삭제합니다. *e*는 프로필 설정(마스터 비밀번호와 힌트 포함) 또는 사용자 힌트를 편집합니다. *L*은 로그아웃하고 모든 암호 문구를 잊습니다. *1*은 비밀번호 표시를 전환하고 *0*/*2*-*9*는 기록 수 _N_을 설정합니다(*0*=10). *?*는 도움말, *q*는 종료입니다. Vim 방식의 *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u*로 선택을 이동합니다. 색상은 *--color*를 따릅니다(기본 *auto*). *-g/--gui*는 같은 방식의 wxWidgets 창을 엽니다.
+
+TUI, GUI, 셸은 잠금 해제한 각 사용자의 암호 문구를 로그아웃하거나 종료할 때까지 메모리에 기억합니다. 잠금 해제된 사용자는 `+`로 표시됩니다.
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
-  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 바이트) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
 . `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
-. Encode in the profile charset; retry with `@seq` if strategy fails.
+. 프로필 문자 집합으로 인코딩하고 전략을 만족하지 않으면 `@seq`를 붙여 다시 시도합니다.
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Vault data.
+  보관함 데이터.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Runtime session (cleared by *logout*).
+  실행 세션(*logout*으로 지워짐).
 
 `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Last generated password text for a salt (mode 0600; cleared by *logout*).
+  솔트별로 마지막에 생성한 비밀번호(모드 0600, *logout*으로 지워짐).
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
-  Per-user salt list for the TUI (cleared by *logout*).
+  TUI용 사용자별 솔트 목록(*logout*으로 지워짐).
 
 == Author
 
-Written by {project-author} <{project-email}>.
+작성자: {project-author} <{project-email}>.
 
 == Copyright
 
 Copyright (C) {project-year}.
-License AGPL-3.0-or-later.
+라이선스 AGPL-3.0-or-later.

@@ -19,140 +19,137 @@ kdp - 鍵導出パスワードマネージャ
 
 == Description
 
-*kdp* derives site passwords from a master key using PBKDF2-HMAC-SHA256 or
-Argon2id, then HKDF-Expand and a configurable charset.
-Vaults live under `~/.config/kdp/<USER>/`.
-A successful *login* keeps the vault unlock passphrase in
-`$XDG_RUNTIME_DIR/kdp/session` (tmpfs) until *logout*, expiry, or session teardown.
+*kdp* は PBKDF2-HMAC-SHA256 または Argon2id、続いて HKDF-Expand と設定可能な文字セットを使って、マスター鍵からサイト用パスワードを導出します。保管庫は `~/.config/kdp/<USER>/` にあります。*login* に成功すると、解除用パスフレーズは *logout*、期限切れ、またはセッション終了まで `$XDG_RUNTIME_DIR/kdp/session`（tmpfs）に保持されます。
 
-With no _COMMAND_ and no _SALT_, *kdp* starts the ncurses *TUI* (or the
-readline shell with *-i*).
-With one or more _SALT_ arguments, it derives passwords for the active
-profile and exits (clipboard by default; *-c* prints to stdout).
+_COMMAND_ も _SALT_ もない場合、*kdp* は ncurses の *TUI* を起動します（*-i* で readline シェル）。1 つ以上の _SALT_ を指定すると、有効なプロファイルでパスワードを導出して終了します（既定はクリップボード、*-c* で標準出力）。
 
-Generation settings belong to a *profile*: charset, strategy, type, length,
-and optional year/month salt tagging.
+生成設定は*プロファイル*に属します。文字セット、戦略、種類、長さ、任意の年/月ソルトタグです。新しいユーザーにはマスターパスワードが空の `default` プロファイルが自動作成されます。ユーザーとプロファイルには任意のヒント（*-r/--hint*）を平文で保存できます。
 
 == Options
 
 *-c, --console*::
-  Write derived passwords to stdout instead of the clipboard.
+  導出したパスワードをクリップボードではなく標準出力に書き出します。
 
 *-i, --interactive*::
-  Start the readline shell instead of the TUI.
+  TUI の代わりに readline シェルを起動します。
 
 *-t, --tui*::
-  Start the TUI (default when no command or salts are given).
+  TUI を起動します（コマンドもソルトもない場合の既定）。
 
 *-g, --gui*::
-  Start the wxWidgets GUI (same behavior as the TUI).
+  wxWidgets GUI を起動します（動作は TUI と同じ）。
 
-*-p, --passphrase* _PASSPHRASE_::
-  Candidate unlock passphrase (may be empty). Repeatable: each value is tried
-  against vaults before prompting. A match establishes the session.
+*-P, --passphrase* _PASSPHRASE_::
+  解除用パスフレーズの候補（空も可）。繰り返し指定でき、入力を求める前に順に試します。一致するとセッションを確立します。
+
+*-Q, --master-password* _PASSWORD_::
+  トップレベルのソルト、*generate*、*add* でこのマスターパスワードを使います。
 
 *--color*[=_WHEN_]::
-  TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
-  *--color* alone means *always*.
+  TUI の色表示: *auto*（既定）、*always*、*never*。*--color* 単独では *always* です。
 
 *-v, --verbose* / *-q, --quiet*::
-  Adjust logging.
+  ログの詳細度を調整します。
 
 *-h, --help* / *--version*::
-  Help or version.
+  ヘルプまたはバージョンを表示します。
 
 == Commands
 
-*login* [_USER_] [_PASSPHRASE_]::
-  Create a vault and set the unlock passphrase (new user), or unlock an
-  existing vault. *-e/--expire*, *-w/--timeout* set session expiry.
+コマンドは一意な接頭辞で指定できます（例: *generate* は *g*、*status* は *s*）。すべてのコマンドが *-h/--help* に対応します。コマンドに似た語をソルトとして扱うには `kdp -- SALT` を使います。*-P/--passphrase* は解除用パスフレーズ、*-Q/--master-password* はプロファイルのマスターパスワードの共通オプションです。
+
+*login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
+  保管庫を作成して解除用パスフレーズを設定するか（新規ユーザー）、既存の保管庫を解除します。パスフレーズは空でもよく、*-P/--passphrase* でも指定できます。*-r/--hint* でヒントを設定します。*-e/--expire* _DATE_ と *-w/--timeout* _DURATION_ でセッションの期限を設定します。入力を求める前に、記憶済みのパスフレーズとグローバルな *-P* 候補を試します。
 
 *logout*::
-  Clear the runtime session.
+  実行時セッションを消去し、記憶したパスフレーズを忘れます。
 
-*passphrase* [_PASSPHRASE_]::
-  Change the vault unlock passphrase (requires an active login).
-  First-time setup is done by *login*, not *passphrase*.
+*status*::
+  現在のユーザー、セッションの期限、有効なプロファイルを表示します。
+
+*users*::
+  ユーザーを一覧表示します（現在のユーザーには `*`）。
+
+*passphrase* [_OPTIONS_] [_PASSPHRASE_]::
+  保管庫の解除用パスフレーズを変更します（ログインが必要）。新しいパスフレーズは *-P/--passphrase* でも指定でき、*-r/--hint* でヒントを更新します。初期設定は *login* で行います。
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
-  Create or update a profile (master-key _PASSWORD_ prompted when creating).
-  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
-  `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
-  *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
-  *-l, --length* _NUM_:: output symbol count (default 20).
-  *-y, --year*:: include `@YYYY` in the effective salt.
-  *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
-  Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
-  *-u/--uppercase*, *-n/--number*, *-p/--punct*.
-  Charset and strategy are checked for compatibility.
+  プロファイルを作成または更新します（作成時にマスター _PASSWORD_ を尋ねます）。文字セットと戦略の互換性を確認します。
+  *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`, `62`/`base62`, `85`/`base85`, `95`/`owasp95` (既定 `base85`).
+  *-t, --type* _TYPE_:: `pbkdf2`, `argon2` (既定 `pbkdf2`).
+  *-l, --length* _NUM_:: 出力シンボル数 (既定 12).
+  *-y, --year*:: 実際のソルトに `@YYYY` を含めます。
+  *-m, --month*:: ソルトに `@MM` を含めます（12 か月周期）。*-y* と併用すると `@YYYYMM` になります。
+  *--no-year*, *--no-month*:: 年または月を含めないようにします。
+  *-P, --passphrase* _PASSPHRASE_:: このコマンドで使う解除用パスフレーズ。
+  *-Q, --master-password* _PASSWORD_:: プロファイルのマスターパスワード。
+  *-r, --hint* _TEXT_:: マスターパスワードのヒント。
+  戦略フラグ (*-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*, *-u/--uppercase*, *-n/--number*, *-p/--punct*.
 
-*remove* _PROFILE_::
-  Delete a profile.
+*remove* [*-P* _PASSPHRASE_] _PROFILE_::
+  プロファイルを削除します。
 
-*ls*::
-  List profiles (active marked `*`).
+*ls* [*-P* _PASSPHRASE_]::
+  プロファイルを一覧表示します（有効なものには `*`）。
 
-*use* [_PROFILE_]::
-  Select or show the active profile.
+*use* [*-P* _PASSPHRASE_] [_PROFILE_]::
+  有効なプロファイルを選択または表示します。
 
-*generate* [_OPTIONS_] _SALT_::
-  Derive a password from the active profile (also available as top-level
-  _SALT_ arguments).
-  *-c, --console*:: print to stdout.
-  *-b, --copy*:: copy to clipboard (**default** if no output flag given).
-  *-s, --selection*:: copy to primary selection.
-  *-n, --lookback* _N_:: emit _N_ results walking back by year or month
-  (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
-  Effective salt examples: `example.com@2026`, `example.com@02`,
-  `example.com@202603`, `example.com@202603@2` (strategy retry).
+*generate* [_OPTIONS_] _SALT_...::
+  有効なプロファイルからパスワードを導出します（トップレベルの _SALT_ 引数でも可能）。
+  *-c, --console*:: 標準出力に表示します。
+  *-b, --copy*:: クリップボードにコピーします（出力指定がない場合の既定）。
+  *-s, --selection*:: プライマリ選択にコピーします。
+  *-n, --lookback* _N_:: 年または月をさかのぼって _N_ 件の結果を出力します（*-y* または *-m* 付きのプロファイルが必要）。ラベル: `YYYY`、`MM`、`YYYY-MM`。
+  *-u, --user* _USER_:: このユーザーを使います。
+  *-P, --passphrase* _PASSPHRASE_:: この解除用パスフレーズを使います。
+  *-p, --profile* _PROFILE_:: このプロファイルを使います。
+  *-Q, --master-password* _PASSWORD_:: このマスターパスワードを使います。
+  これら 4 つのオプションは今回の実行にのみ適用され、ログイン状態と有効なプロファイルは変更しません。
+  実際のソルトの例: `example.com@2026`, `example.com@02`, `example.com@202603`, `example.com@202603@2`.
 
 *decode* _MNEMONIC_...::
-  Normalize a BIP-39 word password.
+  BIP-39 単語パスワードを正規化します。
 
-*help* / *exit* / *quit*::
-  Shell helpers.
+*help* [_COMMAND_]::
+  *kdp* またはコマンドのヘルプを表示します。
+
+*exit* / *quit*::
+  シェルを終了します。
 
 == TUI
 
-Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
-at the end.
-Right pane holds an in-memory salt list for this process.
-*Tab* switches panes; *Enter* on the left activates a user/profile (does not
-prompt for passphrase) or creates a user from `*new user*`; activating a user
-reloads that user's salt list on the right. On the right, *Enter* generates,
-copies, and saves under the session directory.
-*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
-*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
-lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
-Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
-Color highlights follow *--color* (*auto* by default).
+左ペインはツリーで、各 *USER* の下に *PROFILE* が並び、末尾に `*new user*` があります。右ペインにはセッションディレクトリに保存されたユーザーごとのソルト一覧が表示されます。*Tab* でペインを切り替えます。左で *Enter* を押すとユーザー/プロファイルを有効にするか（パスフレーズは尋ねません）、`*new user*` からユーザーを作成します。右で *Enter* を押すとパスワードを生成してコピーし、セッションディレクトリに保存します。
+
+*a* / *Insert* でプロファイル（左）またはソルト（右）を追加し、*d* / *Delete* で削除します。*e* でプロファイル設定（マスターパスワードとヒントを含む）またはユーザーのヒントを編集します。*L* でログアウトしてすべてのパスフレーズを忘れます。*1* でパスワード表示を切り替え、*0*/*2*-*9* で履歴数 _N_ を設定します（*0*=10）。*?* でヘルプ、*q* で終了します。Vim 風の *j*/*k*、*gg*/*G*、*Ctrl-d*/*Ctrl-u* で選択を移動します。色表示は *--color* に従います（既定は *auto*）。*-g/--gui* は同じ操作の wxWidgets ウィンドウを開きます。
+
+TUI、GUI、シェルは、解除した各ユーザーのパスフレーズをログアウトまたは終了までメモリに記憶します。解除済みのユーザーには `+` が付きます。
 
 == Derivation
 
-. `DK` = PBKDF2-HMAC-SHA256 (100000 iter, 9 bytes) or Argon2id
-  (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
+. `DK` = PBKDF2-HMAC-SHA256 (100000, 9 バイト) / Argon2id (`time_cost=3`, `memory_cost=65536`, `parallelism=4`, `hash_len=9`).
 . `OKM` = HKDF-Expand-SHA256 (`PRK=DK`, `info=kdp-password-v1`).
-. Encode in the profile charset; retry with `@seq` if strategy fails.
+. プロファイルの文字セットで符号化し、戦略を満たさなければ `@seq` を付けて再試行します。
 
 == Files
 
 `~/.config/kdp/<USER>/vault`::
-  Vault data.
+  保管庫データ。
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Runtime session (cleared by *logout*).
+  実行時セッション（*logout* で消去）。
 
 `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
-  Last generated password text for a salt (mode 0600; cleared by *logout*).
+  ソルトごとに最後に生成したパスワード（モード 0600、*logout* で消去）。
 
 `$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
-  Per-user salt list for the TUI (cleared by *logout*).
+  TUI 用のユーザーごとのソルト一覧（*logout* で消去）。
 
 == Author
 
-Written by {project-author} <{project-email}>.
+作者: {project-author} <{project-email}>.
 
 == Copyright
 
 Copyright (C) {project-year}.
-License AGPL-3.0-or-later.
+ライセンス AGPL-3.0-or-later.

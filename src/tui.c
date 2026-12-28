@@ -54,6 +54,7 @@ typedef struct {
     tui_row_kind kind;
     char user[128];
     char profile[VAULT_PROFILE_NAME_MAX];
+    char hint[VAULT_HINT_MAX];
 } tui_row;
 
 typedef struct {
@@ -77,6 +78,9 @@ typedef struct {
 
     char active_user[128];
     char active_profile[VAULT_PROFILE_NAME_MAX];
+
+    char *cache[MAX_SALTS]; /* derived text per salt for the current view */
+    char cache_key[256];
 } tui_state;
 
 typedef struct {
@@ -117,18 +121,32 @@ static int add_user_profiles(const char *user, void *arg) {
         r->kind = TUI_ROW_USER;
         snprintf(r->user, sizeof r->user, "%s", user);
         r->profile[0] = '\0';
+        snprintf(r->hint, sizeof r->hint, "%s", v.hint);
     }
     for (size_t i = 0; i < v.nprofiles && st->nrows < MAX_ROWS; i++) {
         tui_row *r = &st->rows[st->nrows++];
         r->kind = TUI_ROW_PROFILE;
         snprintf(r->user, sizeof r->user, "%s", user);
         snprintf(r->profile, sizeof r->profile, "%s", v.profiles[i].name);
+        snprintf(r->hint, sizeof r->hint, "%s", v.profiles[i].hint);
     }
     vault_free(&v);
     return 0;
 }
 
+static void cache_clear(tui_state *st) {
+    for (int i = 0; i < MAX_SALTS; i++) {
+        if (st->cache[i]) {
+            OPENSSL_cleanse(st->cache[i], strlen(st->cache[i]));
+            free(st->cache[i]);
+            st->cache[i] = NULL;
+        }
+    }
+    st->cache_key[0] = '\0';
+}
+
 static void tui_reload_rows(tui_state *st) {
+    cache_clear(st);
     st->nrows = 0;
     scan_arg sa = {.st = st};
     vault_foreach_user(add_user_profiles, &sa);
@@ -137,6 +155,7 @@ static void tui_reload_rows(tui_state *st) {
         r->kind = TUI_ROW_NEW_USER;
         r->user[0] = '\0';
         r->profile[0] = '\0';
+        r->hint[0] = '\0';
     }
     if (st->left_sel >= st->nrows) {
         st->left_sel = st->nrows > 0 ? st->nrows - 1 : 0;
@@ -148,6 +167,7 @@ static void set_status(tui_state *st, const char *msg) {
 }
 
 static void load_salts_for_active_user(tui_state *st) {
+    cache_clear(st);
     st->nsalts = 0;
     st->right_sel = 0;
     st->right_top = 0;
@@ -172,7 +192,6 @@ static int ensure_session_for_user(tui_state *st, const char *user, kdp_session 
         return 0;
     }
     if (auth_try_unlock(user, sess) == 0) {
-        set_status(st, _("logged in"));
         return 0;
     }
 
@@ -200,6 +219,11 @@ static int select_left_row(tui_state *st) {
     if (r->kind == TUI_ROW_NEW_USER) {
         return add_new_user(st);
     }
+
+    /* Reuse a remembered passphrase without prompting. */
+    kdp_session sess;
+    (void)auth_try_unlock(r->user, &sess);
+    OPENSSL_cleanse(&sess, sizeof sess);
 
     if (r->kind == TUI_ROW_USER) {
         snprintf(st->active_user, sizeof st->active_user, "%s", r->user);
@@ -252,11 +276,7 @@ static int select_left_row(tui_state *st) {
     return 0;
 }
 
-static int prompt_line(tui_state *st, const char *title, char *buf, size_t buflen) {
-    int h, w;
-    getmaxyx(stdscr, h, w);
-    (void)h;
-    (void)w;
+static int prompt_text(const char *title, char *buf, size_t buflen) {
     echo();
     curs_set(1);
     move(LINES - 2, 0);
@@ -266,7 +286,12 @@ static int prompt_line(tui_state *st, const char *title, char *buf, size_t bufle
     int rc = getnstr(buf, (int)buflen - 1);
     noecho();
     curs_set(0);
-    if (rc == ERR || buf[0] == '\0') {
+    return rc == ERR ? -1 : 0;
+}
+
+static int prompt_line(tui_state *st, const char *title, char *buf, size_t buflen) {
+    int rc = prompt_text(title, buf, buflen);
+    if (rc != 0 || buf[0] == '\0') {
         set_status(st, _("cancelled"));
         return -1;
     }
@@ -314,7 +339,9 @@ static int add_new_user(tui_state *st) {
         vault_free(&v);
         return -1;
     }
-    if (vault_set_passphrase(&v, NULL, ppbuf) != 0 || vault_save(&v) != 0) {
+    char hint[VAULT_HINT_MAX];
+    (void)prompt_text(_("Hint (optional):"), hint, sizeof hint);
+    if (vault_create_user(&v, ppbuf, hint) != 0 || vault_save(&v) != 0) {
         vault_free(&v);
         OPENSSL_cleanse(ppbuf, sizeof ppbuf);
         set_status(st, _("failed to create user"));
@@ -334,7 +361,7 @@ static int add_new_user(tui_state *st) {
 
     tui_reload_rows(st);
     snprintf(st->active_user, sizeof st->active_user, "%s", user);
-    st->active_profile[0] = '\0';
+    snprintf(st->active_profile, sizeof st->active_profile, "%s", VAULT_DEFAULT_PROFILE);
     load_salts_for_active_user(st);
     for (int i = 0; i < st->nrows; i++) {
         if (st->rows[i].kind == TUI_ROW_USER && strcmp(st->rows[i].user, user) == 0) {
@@ -356,7 +383,8 @@ static int add_profile_row(tui_state *st) {
         return add_new_user(st);
     }
 
-    const char *user = r->user;
+    char user[128];
+    snprintf(user, sizeof user, "%s", r->user);
     kdp_session sess;
     if (ensure_session_for_user(st, user, &sess) != 0) {
         return -1;
@@ -394,6 +422,9 @@ static int add_profile_row(tui_state *st) {
         return -1;
     }
     OPENSSL_cleanse(pwbuf, sizeof pwbuf);
+    char hint[VAULT_HINT_MAX];
+    (void)prompt_text(_("Hint (optional):"), hint, sizeof hint);
+    vault_set_hint(vault_get_profile(&v, name)->hint, hint);
     snprintf(v.active_profile, sizeof v.active_profile, "%s", name);
     if (vault_save(&v) != 0) {
         vault_free(&v);
@@ -448,6 +479,9 @@ static int remove_left_row(tui_state *st) {
             set_status(st, _("failed to save vault"));
             return -1;
         }
+        if (strcmp(st->active_user, r->user) == 0 && strcmp(st->active_profile, r->profile) == 0) {
+            snprintf(st->active_profile, sizeof st->active_profile, "%s", v.active_profile);
+        }
         vault_free(&v);
         tui_reload_rows(st);
         set_status(st, _("profile removed"));
@@ -467,12 +501,26 @@ static int remove_left_row(tui_state *st) {
     }
     vault_free(&v);
 
-    char path[512];
-    if (vault_path(r->user, path, sizeof path) != 0) {
-        set_status(st, _("failed to resolve vault path"));
+    kdp_session sess;
+    if (v.has_passphrase && ensure_session_for_user(st, r->user, &sess) != 0) {
         return -1;
     }
-    unlink(path);
+    if (vault_delete_user(r->user) != 0) {
+        set_status(st, _("failed to remove user"));
+        return -1;
+    }
+    if (session_load(&sess) == 0 && strcmp(sess.user, r->user) == 0) {
+        char path[512];
+        if (session_path(path, sizeof path) == 0) {
+            unlink(path);
+        }
+    }
+    session_memory_forget(r->user);
+    if (strcmp(st->active_user, r->user) == 0) {
+        st->active_user[0] = '\0';
+        st->active_profile[0] = '\0';
+        load_salts_for_active_user(st);
+    }
     tui_reload_rows(st);
     set_status(st, _("user removed"));
     return 0;
@@ -511,6 +559,8 @@ static int remove_salt(tui_state *st) {
         set_status(st, _("no salt selected"));
         return -1;
     }
+    (void)session_remove_salt(st->active_user, st->salts[st->right_sel]);
+    cache_clear(st);
     for (int i = st->right_sel; i < st->nsalts - 1; i++) {
         memcpy(st->salts[i], st->salts[i + 1], SALT_MAX);
     }
@@ -588,13 +638,14 @@ static void draw_help(tui_state *st) {
     mvprintw(y++, 2, "%s", _("gg / G          top / bottom"));
     mvprintw(y++, 2, "%s", _("Ctrl-d / Ctrl-u page down / up"));
     mvprintw(y++, 2, "%s", _("Enter (left)    activate user/profile (no login); create *new user*"));
-    mvprintw(y++, 2, "%s", _("e (left)        edit profile parameters"));
+    mvprintw(y++, 2, "%s", _("e (left)        edit profile parameters or user hint"));
     mvprintw(y++, 2, "%s", _("a / Insert      add profile (left) or salt (right)"));
     mvprintw(y++, 2, "%s", _("d / Delete      remove profile/user (left) or salt (right)"));
     mvprintw(y++, 2, "%s", _("Enter (right)   generate password, copy, save under session"));
     mvprintw(y++, 2, "%s", _("1 (right)       toggle password display"));
     mvprintw(y++, 2, "%s", _("0,2-9 (right)   lookback N history (0=10; year/month)"));
     mvprintw(y++, 2, "%s", _("r               reload user/profile tree"));
+    mvprintw(y++, 2, "%s", _("L               log out and forget all passphrases"));
     mvprintw(y++, 2, "%s", _("? / H           this help (q to close)"));
     mvprintw(y++, 2, "%s", _("q / Esc         quit"));
     mvprintw(LINES - 1, 2, "%s", _("Press any key..."));
@@ -618,6 +669,8 @@ enum {
     EF_STRAT_UPPER,
     EF_STRAT_NUMBER,
     EF_STRAT_PUNCT,
+    EF_MASTER,
+    EF_HINT,
     EF_COUNT
 };
 
@@ -650,6 +703,28 @@ static int edit_profile_screen(tui_state *st) {
         return -1;
     }
     tui_row *r = &st->rows[st->left_sel];
+    if (r->kind == TUI_ROW_USER) {
+        kdp_session us;
+        if (ensure_session_for_user(st, r->user, &us) != 0) {
+            return -1;
+        }
+        char hint[VAULT_HINT_MAX];
+        if (prompt_text(_("Hint (optional):"), hint, sizeof hint) != 0) {
+            set_status(st, _("cancelled"));
+            return -1;
+        }
+        vault uv;
+        if (vault_load(r->user, &uv) != 0) {
+            set_status(st, _("failed to load vault"));
+            return -1;
+        }
+        vault_set_hint(uv.hint, hint);
+        int rc = vault_save(&uv);
+        vault_free(&uv);
+        tui_reload_rows(st);
+        set_status(st, rc == 0 ? _("user saved") : _("failed to save vault"));
+        return rc;
+    }
     if (r->kind != TUI_ROW_PROFILE) {
         set_status(st, _("select a profile to edit"));
         return -1;
@@ -673,12 +748,11 @@ static int edit_profile_screen(tui_state *st) {
     }
 
     profile_settings settings;
-    settings.charset = cur->charset;
-    settings.strategy = cur->strategy;
-    settings.type = cur->type;
-    settings.length = cur->length;
-    settings.include_year = cur->include_year;
-    settings.include_month = cur->include_month;
+    profile_settings_from(&settings, cur);
+    char hint[VAULT_HINT_MAX];
+    snprintf(hint, sizeof hint, "%s", cur->hint);
+    char master[VAULT_PASSWORD_MAX] = "";
+    int new_master = 0;
     vault_free(&v);
 
     int field = 0;
@@ -705,8 +779,10 @@ static int edit_profile_screen(tui_state *st) {
             _("strategy -u/--uppercase"),
             _("strategy -n/--number"),
             _("strategy -p/--punct"),
+            _("master password"),
+            _("hint"),
         };
-        char values[EF_COUNT][64];
+        char values[EF_COUNT][VAULT_HINT_MAX];
         snprintf(values[EF_CHARSET], sizeof values[0], "%s", charset_name(settings.charset));
         snprintf(values[EF_TYPE], sizeof values[0], "%s", kdf_type_name(settings.type));
         snprintf(values[EF_LENGTH], sizeof values[0], "%u", settings.length);
@@ -723,6 +799,10 @@ static int edit_profile_screen(tui_state *st) {
                  (settings.strategy & STRAT_NUMBER) ? _("on") : _("off"));
         snprintf(values[EF_STRAT_PUNCT], sizeof values[0], "%s",
                  (settings.strategy & STRAT_PUNCT) ? _("on") : _("off"));
+
+        snprintf(values[EF_MASTER], sizeof values[0], "%s",
+                 new_master ? _("(changed)") : _("(unchanged)"));
+        snprintf(values[EF_HINT], sizeof values[0], "%s", hint[0] ? hint : "-");
 
         for (int i = 0; i < EF_COUNT; i++) {
             int y = 2 + i;
@@ -749,6 +829,7 @@ static int edit_profile_screen(tui_state *st) {
         edit_status[0] = '\0';
 
         if (ch == 27 || ch == 'q') {
+            OPENSSL_cleanse(master, sizeof master);
             set_status(st, _("edit cancelled"));
             return 0;
         }
@@ -764,17 +845,21 @@ static int edit_profile_screen(tui_state *st) {
                 snprintf(edit_status, sizeof edit_status, "%s", _("failed to load vault"));
                 continue;
             }
-            if (vault_update_profile(&vv, sess.passphrase, r->profile, &settings, NULL) != 0) {
+            if (vault_update_profile(&vv, sess.passphrase, r->profile, &settings,
+                                     new_master ? master : NULL) != 0) {
                 vault_free(&vv);
                 snprintf(edit_status, sizeof edit_status, "%s", _("failed to update profile"));
                 continue;
             }
+            vault_set_hint(vault_get_profile(&vv, r->profile)->hint, hint);
             if (vault_save(&vv) != 0) {
                 vault_free(&vv);
                 snprintf(edit_status, sizeof edit_status, "%s", _("failed to save vault"));
                 continue;
             }
             vault_free(&vv);
+            OPENSSL_cleanse(master, sizeof master);
+            tui_reload_rows(st);
             set_status(st, _("profile saved"));
             return 0;
         }
@@ -849,6 +934,18 @@ static int edit_profile_screen(tui_state *st) {
         case EF_STRAT_PUNCT:
             toggle_strat(&settings, STRAT_PUNCT);
             break;
+        case EF_MASTER:
+            if (prompt_secret(st, _("Master key password:"), master, sizeof master) == 0) {
+                new_master = 1;
+            }
+            break;
+        case EF_HINT: {
+            char buf[VAULT_HINT_MAX];
+            if (prompt_text(_("Hint (optional):"), buf, sizeof buf) == 0) {
+                vault_set_hint(hint, buf);
+            }
+            break;
+        }
         default:
             break;
         }
@@ -927,14 +1024,18 @@ static void draw(tui_state *st) {
         int is_active = 0;
         if (r->kind == TUI_ROW_USER) {
             is_active = (st->active_user[0] && strcmp(st->active_user, r->user) == 0);
-            snprintf(line, sizeof line, "%s%s", is_active ? "* " : "  ", r->user);
+            kdp_session mem;
+            int unlocked = session_memory_get(r->user, &mem) == 0;
+            OPENSSL_cleanse(&mem, sizeof mem);
+            snprintf(line, sizeof line, "%s%s%s", is_active ? "* " : "  ", r->user,
+                     unlocked ? " +" : "");
             pair = CP_USER;
             extra = A_BOLD;
         } else if (r->kind == TUI_ROW_PROFILE) {
             is_active = (st->active_user[0] && st->active_profile[0] &&
                          strcmp(st->active_user, r->user) == 0 &&
                          strcmp(st->active_profile, r->profile) == 0);
-            snprintf(line, sizeof line, "%s%s", is_active ? "* " : "  ", r->profile);
+            snprintf(line, sizeof line, "%s  %s", is_active ? "* " : "  ", r->profile);
             pair = CP_PROFILE;
         } else {
             snprintf(line, sizeof line, "  %s", _("*new user*"));
@@ -967,8 +1068,13 @@ static void draw(tui_state *st) {
     vault v;
     int have_vault = 0;
     if (st->show_passwords && st->active_user[0] && st->active_profile[0] &&
-        session_load(&sess) == 0 && strcmp(sess.user, st->active_user) == 0 &&
-        vault_load(st->active_user, &v) == 0) {
+        session_memory_get(st->active_user, &sess) == 0 && vault_load(st->active_user, &v) == 0) {
+        char key[256];
+        snprintf(key, sizeof key, "%s\n%s\n%d", st->active_user, st->active_profile, st->lookback);
+        if (strcmp(key, st->cache_key) != 0) {
+            cache_clear(st);
+            snprintf(st->cache_key, sizeof st->cache_key, "%s", key);
+        }
         snprintf(v.active_profile, sizeof v.active_profile, "%s", st->active_profile);
         have_vault = 1;
     }
@@ -1002,8 +1108,12 @@ static void draw(tui_state *st) {
 
         if (st->show_passwords && have_vault && y < h - 1) {
             char blob[8192];
-            if (generate_lookback_text(&sess, &v, st->salts[idx], st->lookback, blob,
-                                      sizeof blob) == 0) {
+            if (!st->cache[idx] && generate_lookback_text(&sess, &v, st->salts[idx], st->lookback,
+                                                          blob, sizeof blob) == 0) {
+                st->cache[idx] = strdup(blob);
+            }
+            if (st->cache[idx]) {
+                snprintf(blob, sizeof blob, "%s", st->cache[idx]);
                 char *p = blob;
                 while (*p && y < h - 1) {
                     char *nl = strchr(p, '\n');
@@ -1054,6 +1164,10 @@ static void draw(tui_state *st) {
     on_attr(st, CP_STATUS, 0);
     if (st->status[0]) {
         mvprintw(h - 1, 1, "%.*s", w - 2, st->status);
+    } else if (st->focus == 0 && st->nrows > 0 && st->rows[st->left_sel].hint[0]) {
+        char msg[VAULT_HINT_MAX + 64];
+        snprintf(msg, sizeof msg, "%s: %s", _("hint"), st->rows[st->left_sel].hint);
+        mvprintw(h - 1, 1, "%.*s", w - 2, msg);
     } else {
         mvprintw(h - 1, 1, "%s",
                  _("Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"));
@@ -1227,6 +1341,23 @@ int run_tui(int color_mode) {
             continue;
         }
 
+        if (ch == 'L') {
+            session_clear();
+            cache_clear(&st);
+            load_salts_for_active_user(&st);
+            st.show_passwords = 0;
+            set_status(&st, _("logged out"));
+            continue;
+        }
+
+        if (st.focus == 1 && ch >= '0' && ch <= '9' && st.active_user[0] &&
+            !(ch == '1' && st.show_passwords)) {
+            kdp_session s2;
+            if (ensure_session_for_user(&st, st.active_user, &s2) != 0) {
+                continue;
+            }
+            OPENSSL_cleanse(&s2, sizeof s2);
+        }
         if (st.focus == 1 && ch == '1') {
             st.show_passwords = !st.show_passwords;
             set_status(&st, st.show_passwords ? _("password display on") : _("password display off"));
@@ -1263,6 +1394,7 @@ int run_tui(int color_mode) {
         }
     }
 
+    cache_clear(&st);
     endwin();
     return 0;
 }

@@ -15,3 +15,5 @@ kdf_test = executable(
 )
 
 test('kdf', kdf_test)
+
+test('cli', find_program('sh'), args: [files('cli_test.sh'), kdp_exe], timeout: 120)

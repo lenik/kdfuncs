@@ -9,6 +9,9 @@
 #define VAULT_MAX_PROFILES 64
 #define VAULT_PROFILE_NAME_MAX 64
 #define VAULT_PASSWORD_MAX 512
+#define VAULT_HINT_MAX 256
+#define VAULT_DEFAULT_PROFILE "default"
+#define VAULT_DEFAULT_LENGTH 12
 
 typedef struct {
     char name[VAULT_PROFILE_NAME_MAX];
@@ -18,6 +21,7 @@ typedef struct {
     unsigned length;
     int include_year;  /* append @YYYY to salt */
     int include_month; /* append @MM, or @YYYYMM if include_year too */
+    char hint[VAULT_HINT_MAX]; /* optional master-password reminder (plaintext) */
     unsigned char nonce[12];
     unsigned char tag[16];
     unsigned char *ct;
@@ -33,6 +37,7 @@ typedef struct {
     size_t verifier_ct_len;
     unsigned char verifier_tag[16];
     char active_profile[VAULT_PROFILE_NAME_MAX];
+    char hint[VAULT_HINT_MAX]; /* optional passphrase reminder (plaintext) */
     vault_profile profiles[VAULT_MAX_PROFILES];
     size_t nprofiles;
 } vault;
@@ -60,6 +65,24 @@ void vault_free(vault *v);
 int vault_wrap_key(const vault *v, const char *passphrase, unsigned char key[32]);
 int vault_set_passphrase(vault *v, const char *old_pass, const char *new_pass);
 int vault_check_passphrase(const vault *v, const char *passphrase);
+
+/*
+ * Initialize a new user's vault: set the passphrase and create the "default"
+ * profile with an empty master password. Does not save.
+ */
+int vault_create_user(vault *v, const char *passphrase, const char *hint);
+
+/* Delete a user's vault file and directory. */
+int vault_delete_user(const char *user);
+
+/* Return 1 if USER is usable as a vault directory name. */
+int vault_valid_user(const char *user);
+
+/* Store a single-line reminder text (NULL or "" clears). */
+void vault_set_hint(char *dst, const char *hint);
+
+/* Copy settings out of a profile. */
+void profile_settings_from(profile_settings *s, const vault_profile *p);
 
 int vault_find_profile(const vault *v, const char *name);
 vault_profile *vault_get_profile(vault *v, const char *name);

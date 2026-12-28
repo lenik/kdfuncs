@@ -11,15 +11,21 @@
 
 默认界面为 **TUI**（`kdp` / `kdp -t`）。`kdp -g` 打开 wxWidgets GUI，`kdp -i` 进入 readline shell。
 `kdp SALT...` 派生后退出（默认剪贴板；`-c` 输出到标准输出）。
-可重复的 `-p/--passphrase` 提供解锁候选（允许空口令）。
+可重复的 `-P/--passphrase` 提供解锁候选（允许空口令）。
+`-P/--passphrase` 与 `-Q/--master-password` 分别是解锁口令和配置档主密码的通用选项。
+
+新用户会自动创建一个主密码为空的 `default` 配置档。
+可用 `kdp add -Q PASSWORD default` 设置自己的主密码。
+用户和配置档都可以附带可选的提示文本（`-r/--hint`），以明文保存，并在解锁或列出时显示。
+TUI、GUI 和 shell 会记住每个已解锁用户的口令，直到注销或退出。
 
 ## 快速开始
 
 ```bash
-kdp login alice                 # 新用户：设置解锁口令
-kdp add personal                # 默认：base85、-Ap、pbkdf2、长度 20
-kdp use personal
+kdp login alice                 # 新用户：设置解锁口令并创建 "default"
+kdp add -Q masterpass default   # 设置主密码（base85、-Ap、pbkdf2、12）
 kdp -c example.com              # 一次派生到 stdout
+kdp g -c example.com            # 支持无歧义的命令前缀
 kdp                             # TUI
 kdp -i                          # shell
 ```
@@ -54,9 +60,11 @@ kdp generate -c -n 3 example.com
 ### 首次设置
 
 ```bash
-kdp login alice                  # 创建保险库并设置解锁口令
-kdp add personal
+kdp login alice -r "my hint"     # 创建保险库并设置解锁口令
+kdp add -Q masterpass -r "key hint" default
 kdp ls
+kdp status                       # 当前登录和配置档
+kdp users                        # 所有用户
 ```
 
 ### 日常派生
@@ -68,13 +76,23 @@ kdp -c example.com other.org     # stdout，每盐一行
 kdp logout
 ```
 
+### 自动化
+
+`generate` 可以为单次运行指定用户、口令、配置档和主密码，而不改变登录会话或当前配置档：
+
+```bash
+kdp generate -c -u alice -P unlock -p default example.com
+kdp generate -c -u alice -p default -Q masterpass example.com
+```
+
 ### TUI
 
 左栏：用户树（配置档为子节点），末尾为 `*新用户*` / `*new user*`。  
 `Enter` 激活用户/配置档（不提示口令），并加载该用户的盐列表到右栏。  
 右栏：按用户保存的盐列表（`a`/`Insert` 添加，`d`/`Delete` 删除，`Enter` 复制）。  
 左栏 `a`/`Insert` 添加配置档（在 `*new user*` 上则创建用户）。  
-`e` 编辑配置档参数。  
+`e` 编辑配置档参数（含主密码和提示）或用户提示。  
+`L` 注销并忘记所有已记住的口令。`+` 表示已解锁的用户。  
 `1` 切换显示派生密码；`0`/`2`–`9` 设置 lookback _N_（`0`=10）。  
 `--color=auto`（默认）在终端支持时启用 CSI 高亮。  
 `Tab` 切换栏；`?` 帮助；`q` 退出。
@@ -128,17 +146,24 @@ kdp> exit
 | （无参数） | TUI（`-i` 进入 shell） |
 | `kdp SALT...` | 派生并退出 |
 | `login` / `logout` / `passphrase` | 会话 / 保险库解锁 |
+| `status` | 显示当前登录和配置档 |
+| `users` | 列出用户 |
 | `add [OPTIONS] PROFILE [PASSWORD]` | 创建/更新配置档 |
 | `remove` / `ls` / `use` | 配置档管理 |
-| `generate SALT` | 派生站点密码 |
+| `generate [OPTIONS] SALT...` | 派生站点密码 |
 | `decode MNEMONIC...` | 规范化 BIP-39 |
 
-**全局选项：** `-c/--console`、`-i/--interactive`、`-t/--tui`。
+命令可使用无歧义的前缀（`g` 即 `generate`，`s` 即 `status`）。
+每个命令都支持 `-h/--help`，也可用 `kdp help COMMAND`。
+若盐与命令名相似，请使用 `kdp -- SALT`。
 
-**`add` 选项：** `-c/--charset`、`-t/--type`、`-l/--length`、`-y/--year`、`-m/--month`，  
+**全局选项：** `-c/--console`、`-i/--interactive`、`-t/--tui`、`-g/--gui`、`-P/--passphrase`、`-Q/--master-password`、`--color[=WHEN]`。
+
+**`add` 选项：** `-c/--charset`、`-t/--type`、`-l/--length`、`-y/--year`、`-m/--month`、`--no-year`、`--no-month`、  
+`-P/--passphrase`、`-Q/--master-password`、`-r/--hint`，  
 策略标志 `-0/-A/-a/-u/-n/-p`（默认 **-Ap**）。
 
-默认配置档：字符集 **base85**，策略 **Ap**，类型 **pbkdf2**，长度 **20**。
+默认配置档：字符集 **base85**，策略 **Ap**，类型 **pbkdf2**，长度 **12**。
 
 ## 构建
 

@@ -31,4 +31,4 @@ Description: Key-derived password manager (kdp)
  PBKDF2-HMAC-SHA256 or Argon2id, HKDF-Expand, and configurable charsets
  (including BIP-39 words). Vaults are stored under ~/.config/kdp with a
  runtime session under XDG_RUNTIME_DIR. Unlock passphrases may be empty;
- -p/--passphrase may be repeated as unlock candidates.
+ -P/--passphrase may be repeated as unlock candidates.

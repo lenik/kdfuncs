@@ -24,6 +24,8 @@ extern "C" {
 
 #include <wx/clipbrd.h>
 #include <wx/listctrl.h>
+#include <wx/numdlg.h>
+#include <wx/spinctrl.h>
 #include <wx/splitter.h>
 #include <wx/textdlg.h>
 #include <wx/treectrl.h>
@@ -49,6 +51,10 @@ enum {
     ID_EDIT,
     ID_RELOAD,
     ID_TOGGLE_SHOW,
+    ID_NEW_USER,
+    ID_ADD_SALT,
+    ID_LOOKBACK,
+    ID_LOGOUT,
 };
 
 enum NodeKind { NODE_USER = 1, NODE_PROFILE = 2, NODE_NEW_USER = 3 };
@@ -74,6 +80,7 @@ class KdpFrame : public wxFrame {
     std::string active_profile_;
     int lookback_ = 1;
     bool show_passwords_ = false;
+    bool salts_focus_ = false;
 
     void OnClose(wxCloseEvent &);
     void OnTreeActivate(wxTreeEvent &);
@@ -86,6 +93,11 @@ class KdpFrame : public wxFrame {
     void OnReload(wxCommandEvent &);
     void OnToggleShow(wxCommandEvent &);
     void OnQuit(wxCommandEvent &);
+    void OnNewUser(wxCommandEvent &);
+    void OnAddSalt(wxCommandEvent &);
+    void OnLookback(wxCommandEvent &);
+    void OnLogout(wxCommandEvent &);
+    void OnFocus(wxChildFocusEvent &);
 
     void SetStatusMsg(const wxString &s);
     void ReloadTree();
@@ -102,6 +114,7 @@ class KdpFrame : public wxFrame {
     void RemoveSalt();
     void GenerateSelected();
     void EditProfile();
+    std::string AskHint();
 
     wxDECLARE_EVENT_TABLE();
 };
@@ -117,6 +130,11 @@ wxBEGIN_EVENT_TABLE(KdpFrame, wxFrame)
     EVT_MENU(ID_EDIT, KdpFrame::OnEdit)
     EVT_MENU(ID_RELOAD, KdpFrame::OnReload)
     EVT_MENU(ID_TOGGLE_SHOW, KdpFrame::OnToggleShow)
+    EVT_MENU(ID_NEW_USER, KdpFrame::OnNewUser)
+    EVT_MENU(ID_ADD_SALT, KdpFrame::OnAddSalt)
+    EVT_MENU(ID_LOOKBACK, KdpFrame::OnLookback)
+    EVT_MENU(ID_LOGOUT, KdpFrame::OnLogout)
+    EVT_CHILD_FOCUS(KdpFrame::OnFocus)
     EVT_MENU(wxID_EXIT, KdpFrame::OnQuit)
 wxEND_EVENT_TABLE()
 
@@ -140,6 +158,8 @@ KdpFrame::KdpFrame()
     : wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("kdp"), wxDefaultPosition, wxSize(900, 560)) {
     auto *menubar = new wxMenuBar();
     auto *file = new wxMenu();
+    file->Append(ID_NEW_USER, wxString::FromUTF8(_("&New user")) + "\tCtrl-N");
+    file->Append(ID_LOGOUT, wxString::FromUTF8(_("&Log out")) + "\tCtrl-L");
     file->Append(ID_RELOAD, wxString::FromUTF8(_("&Reload")) + "\tCtrl-R");
     file->AppendSeparator();
     file->Append(wxID_EXIT, wxString::FromUTF8(_("&Quit")) + "\tCtrl-Q");
@@ -147,11 +167,13 @@ KdpFrame::KdpFrame()
 
     auto *edit = new wxMenu();
     edit->Append(ID_ADD, wxString::FromUTF8(_("&Add")) + "\tInsert");
+    edit->Append(ID_ADD_SALT, wxString::FromUTF8(_("Add &salt")) + "\tCtrl-S");
     edit->Append(ID_REMOVE, wxString::FromUTF8(_("&Remove")) + "\tDelete");
     edit->Append(ID_EDIT, wxString::FromUTF8(_("&Edit profile")) + "\tCtrl-E");
     edit->AppendSeparator();
     edit->Append(ID_GENERATE, wxString::FromUTF8(_("&Generate")) + "\tCtrl-G");
     edit->Append(ID_TOGGLE_SHOW, wxString::FromUTF8(_("Toggle &password display")) + "\tCtrl-1");
+    edit->Append(ID_LOOKBACK, wxString::FromUTF8(_("&Lookback...")) + "\tCtrl-B");
     menubar->Append(edit, wxString::FromUTF8(_("&Edit")));
     SetMenuBar(menubar);
 
@@ -214,6 +236,14 @@ static int fill_user(const char *user, void *arg) {
         return 0;
     }
     wxString label = wxString::FromUTF8(user);
+    kdp_session mem;
+    if (session_memory_get(user, &mem) == 0) {
+        label += " +";
+    }
+    OPENSSL_cleanse(&mem, sizeof mem);
+    if (v.hint[0]) {
+        label += " (" + wxString::FromUTF8(v.hint) + ")";
+    }
     if (f->active_user == user) {
         label = wxString::FromUTF8("* ") + label;
     }
@@ -224,6 +254,9 @@ static int fill_user(const char *user, void *arg) {
     for (size_t i = 0; i < v.nprofiles; i++) {
         const char *pn = v.profiles[i].name;
         wxString plabel = wxString::FromUTF8(pn);
+        if (v.profiles[i].hint[0]) {
+            plabel += " (" + wxString::FromUTF8(v.profiles[i].hint) + ")";
+        }
         if (f->active_user == user && f->active_profile == pn) {
             plabel = wxString::FromUTF8("* ") + plabel;
             f->select = f->tree->AppendItem(uid, plabel, -1, -1, new NodeData(NODE_PROFILE, user, pn));
@@ -259,30 +292,33 @@ void KdpFrame::LoadSalts() {
     if (session_load_salts(active_user_.c_str(), buf, 256, &n) != 0) {
         return;
     }
+    kdp_session sess;
+    vault v;
+    bool have = false;
+    if (show_passwords_ && n > 0 && !active_profile_.empty() && EnsureSession(active_user_, &sess) &&
+        vault_load(active_user_.c_str(), &v) == 0) {
+        snprintf(v.active_profile, sizeof v.active_profile, "%s", active_profile_.c_str());
+        have = true;
+    }
     for (int i = 0; i < n; i++) {
         long idx = salts_->InsertItem(i, wxString::FromUTF8(buf[i]));
-        if (show_passwords_ && !active_profile_.empty()) {
-            kdp_session sess;
-            if (EnsureSession(active_user_, &sess)) {
-                vault v;
-                if (vault_load(active_user_.c_str(), &v) == 0) {
-                    snprintf(v.active_profile, sizeof v.active_profile, "%s",
-                             active_profile_.c_str());
-                    char blob[8192];
-                    if (generate_lookback_text(&sess, &v, buf[i], lookback_, blob, sizeof blob) ==
-                        0) {
-                        char *nl = strchr(blob, '\n');
-                        if (nl) {
-                            *nl = '\0';
-                        }
-                        salts_->SetItem(idx, 1, wxString::FromUTF8(blob));
-                        OPENSSL_cleanse(blob, sizeof blob);
-                    }
-                    vault_free(&v);
-                }
+        if (have) {
+            char blob[8192];
+            if (generate_lookback_text(&sess, &v, buf[i], lookback_, blob, sizeof blob) == 0) {
+                wxString text = wxString::FromUTF8(blob);
+                text.Trim();
+                text.Replace("\n", " | ");
+                salts_->SetItem(idx, 1, text);
+                OPENSSL_cleanse(blob, sizeof blob);
+            } else {
+                salts_->SetItem(idx, 1, wxString::FromUTF8(_("(generate failed)")));
             }
         }
     }
+    if (have) {
+        vault_free(&v);
+    }
+    OPENSSL_cleanse(&sess, sizeof sess);
 }
 
 void KdpFrame::PersistSalts() {
@@ -308,21 +344,24 @@ bool KdpFrame::EnsureSession(const std::string &user, kdp_session *sess) {
     if (auth_try_unlock(user.c_str(), sess) == 0) {
         return true;
     }
-    wxPasswordEntryDialog dlg(this, wxString::Format(wxString::FromUTF8(_("Passphrase for %s:")),
-                                                     wxString::FromUTF8(user.c_str())));
-    dlg.SetValue(wxEmptyString);
-    if (dlg.ShowModal() != wxID_OK) {
-        SetStatusMsg(wxString::FromUTF8(_("cancelled")));
-        return false;
-    }
-    wxString pp = dlg.GetValue();
-    std::string pps(pp.utf8_str());
-
     vault v;
     if (vault_load(user.c_str(), &v) != 0) {
         SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
         return false;
     }
+    wxString prompt = wxString::Format(wxString::FromUTF8(_("Passphrase for %s:")),
+                                       wxString::FromUTF8(user.c_str()));
+    if (v.hint[0]) {
+        prompt = wxString::FromUTF8(_("hint")) + ": " + wxString::FromUTF8(v.hint) + "\n" + prompt;
+    }
+    wxPasswordEntryDialog dlg(this, prompt);
+    dlg.SetValue(wxEmptyString);
+    if (dlg.ShowModal() != wxID_OK) {
+        vault_free(&v);
+        SetStatusMsg(wxString::FromUTF8(_("cancelled")));
+        return false;
+    }
+    std::string pps(dlg.GetValue().utf8_str());
     if (v.has_passphrase) {
         if (vault_check_passphrase(&v, pps.c_str()) != 0) {
             vault_free(&v);
@@ -330,7 +369,7 @@ bool KdpFrame::EnsureSession(const std::string &user, kdp_session *sess) {
             return false;
         }
     } else {
-        if (vault_set_passphrase(&v, nullptr, pps.c_str()) != 0 || vault_save(&v) != 0) {
+        if (vault_create_user(&v, pps.c_str(), nullptr) != 0 || vault_save(&v) != 0) {
             vault_free(&v);
             SetStatusMsg(wxString::FromUTF8(_("failed to create vault passphrase")));
             return false;
@@ -355,7 +394,14 @@ NodeData *KdpFrame::SelectedNode() {
     return dynamic_cast<NodeData *>(tree_->GetItemData(id));
 }
 
+static void ReuseSession(const std::string &user) {
+    kdp_session sess;
+    (void)auth_try_unlock(user.c_str(), &sess);
+    OPENSSL_cleanse(&sess, sizeof sess);
+}
+
 void KdpFrame::ActivateUser(const std::string &user) {
+    ReuseSession(user);
     active_user_ = user;
     active_profile_.clear();
     vault v;
@@ -392,11 +438,20 @@ void KdpFrame::ActivateProfile(const std::string &user, const std::string &profi
     snprintf(v.active_profile, sizeof v.active_profile, "%s", profile.c_str());
     vault_save(&v);
     vault_free(&v);
+    ReuseSession(user);
     LoadSalts();
     ReloadTree();
     SetStatusMsg(wxString::Format(wxString::FromUTF8(_("active: %s - %s")),
                                   wxString::FromUTF8(user.c_str()),
                                   wxString::FromUTF8(profile.c_str())));
+}
+
+std::string KdpFrame::AskHint() {
+    wxTextEntryDialog dlg(this, wxString::FromUTF8(_("Hint (optional):")));
+    if (dlg.ShowModal() != wxID_OK) {
+        return "";
+    }
+    return std::string(dlg.GetValue().utf8_str());
 }
 
 void KdpFrame::AddNewUser() {
@@ -406,6 +461,10 @@ void KdpFrame::AddNewUser() {
         return;
     }
     std::string user(name_dlg.GetValue().utf8_str());
+    if (!vault_valid_user(user.c_str())) {
+        SetStatusMsg(wxString::FromUTF8(_("invalid user name")));
+        return;
+    }
     vault v;
     if (vault_load(user.c_str(), &v) != 0) {
         SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
@@ -423,7 +482,8 @@ void KdpFrame::AddNewUser() {
         return;
     }
     std::string pp(pp_dlg.GetValue().utf8_str());
-    if (vault_set_passphrase(&v, nullptr, pp.c_str()) != 0 || vault_save(&v) != 0) {
+    std::string hint = AskHint();
+    if (vault_create_user(&v, pp.c_str(), hint.c_str()) != 0 || vault_save(&v) != 0) {
         vault_free(&v);
         SetStatusMsg(wxString::FromUTF8(_("failed to create user")));
         return;
@@ -434,7 +494,7 @@ void KdpFrame::AddNewUser() {
     snprintf(sess.passphrase, sizeof sess.passphrase, "%s", pp.c_str());
     session_save(&sess);
     active_user_ = user;
-    active_profile_.clear();
+    active_profile_ = VAULT_DEFAULT_PROFILE;
     ReloadTree();
     LoadSalts();
     SetStatusMsg(wxString::FromUTF8(_("user created")));
@@ -457,6 +517,7 @@ void KdpFrame::AddProfile(const std::string &user) {
         return;
     }
     std::string pw(pw_dlg.GetValue().utf8_str());
+    std::string hint = AskHint();
     vault v;
     if (vault_load(user.c_str(), &v) != 0) {
         SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
@@ -474,8 +535,13 @@ void KdpFrame::AddProfile(const std::string &user) {
         SetStatusMsg(wxString::FromUTF8(_("failed to add profile")));
         return;
     }
+    vault_set_hint(vault_get_profile(&v, name.c_str())->hint, hint.c_str());
     snprintf(v.active_profile, sizeof v.active_profile, "%s", name.c_str());
-    vault_save(&v);
+    if (vault_save(&v) != 0) {
+        vault_free(&v);
+        SetStatusMsg(wxString::FromUTF8(_("failed to save vault")));
+        return;
+    }
     vault_free(&v);
     active_user_ = user;
     active_profile_ = name;
@@ -485,7 +551,7 @@ void KdpFrame::AddProfile(const std::string &user) {
 }
 
 void KdpFrame::RemoveSelection() {
-    if (salts_->HasFocus() || FindFocus() == salts_) {
+    if (salts_focus_) {
         RemoveSalt();
         return;
     }
@@ -510,11 +576,12 @@ void KdpFrame::RemoveSelection() {
         }
         vault_remove_profile(&v, n->profile.c_str());
         vault_save(&v);
-        vault_free(&v);
         if (active_profile_ == n->profile && active_user_ == n->user) {
-            active_profile_.clear();
+            active_profile_ = v.active_profile;
         }
+        vault_free(&v);
         ReloadTree();
+        LoadSalts();
         SetStatusMsg(wxString::FromUTF8(_("profile removed")));
         return;
     }
@@ -529,10 +596,21 @@ void KdpFrame::RemoveSelection() {
         return;
     }
     vault_free(&v);
-    char path[512];
-    if (vault_path(n->user.c_str(), path, sizeof path) == 0) {
-        unlink(path);
+    kdp_session sess;
+    if (v.has_passphrase && !EnsureSession(n->user, &sess)) {
+        return;
     }
+    if (vault_delete_user(n->user.c_str()) != 0) {
+        SetStatusMsg(wxString::FromUTF8(_("failed to remove user")));
+        return;
+    }
+    if (session_load(&sess) == 0 && n->user == sess.user) {
+        char path[512];
+        if (session_path(path, sizeof path) == 0) {
+            unlink(path);
+        }
+    }
+    session_memory_forget(n->user.c_str());
     if (active_user_ == n->user) {
         active_user_.clear();
         active_profile_.clear();
@@ -556,6 +634,9 @@ void KdpFrame::AddSalt() {
     long idx = salts_->InsertItem(salts_->GetItemCount(), salt);
     salts_->SetItemState(idx, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
     PersistSalts();
+    if (show_passwords_) {
+        LoadSalts();
+    }
     SetStatusMsg(wxString::FromUTF8(_("salt added")));
 }
 
@@ -565,6 +646,7 @@ void KdpFrame::RemoveSalt() {
         SetStatusMsg(wxString::FromUTF8(_("no salt selected")));
         return;
     }
+    session_remove_salt(active_user_.c_str(), salts_->GetItemText(i, 0).utf8_str());
     salts_->DeleteItem(i);
     PersistSalts();
     SetStatusMsg(wxString::FromUTF8(_("salt removed")));
@@ -607,6 +689,7 @@ void KdpFrame::GenerateSelected() {
     }
     if (wxTheClipboard->Open()) {
         wxTheClipboard->SetData(new wxTextDataObject(wxString::FromUTF8(blob)));
+        wxTheClipboard->Flush();
         wxTheClipboard->Close();
         SetStatusMsg(wxString::FromUTF8(_("copied to clipboard")));
     } else if (copy_to_clipboard(blob, 0) == 0) {
@@ -621,63 +704,166 @@ void KdpFrame::GenerateSelected() {
     }
 }
 
+static const charset_id GUI_CHARSETS[] = {CHARSET_BASE32, CHARSET_BIP39,  CHARSET_BASE58,
+                                          CHARSET_BASE62, CHARSET_BASE85, CHARSET_OWASP95};
+
 void KdpFrame::EditProfile() {
-    if (active_user_.empty() || active_profile_.empty()) {
+    NodeData *n = SelectedNode();
+    if (n && n->kind == NODE_USER) {
+        std::string user = n->user;
+        kdp_session sess;
+        if (!EnsureSession(user, &sess)) {
+            return;
+        }
+        vault v;
+        if (vault_load(user.c_str(), &v) != 0) {
+            SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
+            return;
+        }
+        wxTextEntryDialog dlg(this, wxString::FromUTF8(_("Hint (optional):")),
+                              wxString::FromUTF8(user.c_str()), wxString::FromUTF8(v.hint));
+        if (dlg.ShowModal() == wxID_OK) {
+            vault_set_hint(v.hint, dlg.GetValue().utf8_str());
+            SetStatusMsg(wxString::FromUTF8(vault_save(&v) == 0 ? _("user saved")
+                                                                : _("failed to save vault")));
+        } else {
+            SetStatusMsg(wxString::FromUTF8(_("edit cancelled")));
+        }
+        vault_free(&v);
+        ReloadTree();
+        return;
+    }
+    std::string user = (n && n->kind == NODE_PROFILE) ? n->user : active_user_;
+    std::string profile = (n && n->kind == NODE_PROFILE) ? n->profile : active_profile_;
+    if (user.empty() || profile.empty()) {
         SetStatusMsg(wxString::FromUTF8(_("select a profile to edit")));
         return;
     }
     kdp_session sess;
-    if (!EnsureSession(active_user_, &sess)) {
+    if (!EnsureSession(user, &sess)) {
         return;
     }
     vault v;
-    if (vault_load(active_user_.c_str(), &v) != 0) {
+    if (vault_load(user.c_str(), &v) != 0) {
         SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
         return;
     }
-    const vault_profile *cur = vault_get_profile_const(&v, active_profile_.c_str());
+    const vault_profile *cur = vault_get_profile_const(&v, profile.c_str());
     if (!cur) {
         vault_free(&v);
         SetStatusMsg(wxString::FromUTF8(_("profile not found")));
         return;
     }
     profile_settings settings;
-    settings.charset = cur->charset;
-    settings.strategy = cur->strategy;
-    settings.type = cur->type;
-    settings.length = cur->length;
-    settings.include_year = cur->include_year;
-    settings.include_month = cur->include_month;
+    profile_settings_from(&settings, cur);
+    wxString hint0 = wxString::FromUTF8(cur->hint);
     vault_free(&v);
 
-    wxString msg = wxString::Format(
-        wxString::FromUTF8("%s\ncharset=%s type=%s length=%u year=%d month=%d\n%s"),
-        wxString::FromUTF8(_("Edit via TUI for full controls, or confirm to keep current settings.")),
-        wxString::FromUTF8(charset_name(settings.charset)),
-        wxString::FromUTF8(kdf_type_name(settings.type)), settings.length, settings.include_year,
-        settings.include_month, wxString::FromUTF8(_("Toggle year/month?")));
-    int ans = wxMessageBox(msg, wxString::FromUTF8(_("Edit profile")), wxYES_NO | wxCANCEL | wxYES_DEFAULT, this);
-    if (ans == wxCANCEL) {
-        SetStatusMsg(wxString::FromUTF8(_("edit cancelled")));
-        return;
+    wxDialog dlg(this, wxID_ANY,
+                 wxString::FromUTF8(_("Edit profile")) + ": " +
+                     wxString::FromUTF8((user + " - " + profile).c_str()));
+    auto *grid = new wxFlexGridSizer(2, 6, 10);
+    grid->AddGrowableCol(1);
+    auto row = [&](const char *label, wxWindow *w) {
+        grid->Add(new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8(label)), 0,
+                  wxALIGN_CENTER_VERTICAL);
+        grid->Add(w, 1, wxEXPAND);
+    };
+
+    auto *cs = new wxChoice(&dlg, wxID_ANY);
+    for (int i = 0; i < 6; i++) {
+        cs->Append(wxString::FromUTF8(charset_name(GUI_CHARSETS[i])));
+        if (GUI_CHARSETS[i] == settings.charset) {
+            cs->SetSelection(i);
+        }
     }
-    if (ans == wxYES) {
-        settings.include_year = !settings.include_year;
-        settings.include_month = !settings.include_month;
+    row(_("charset"), cs);
+    auto *ty = new wxChoice(&dlg, wxID_ANY);
+    ty->Append("pbkdf2");
+    ty->Append("argon2");
+    ty->SetSelection(settings.type == KDF_ARGON2 ? 1 : 0);
+    row(_("type"), ty);
+    auto *len = new wxSpinCtrl(&dlg, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                               wxSP_ARROW_KEYS, 1, 256, (int)settings.length);
+    row(_("length"), len);
+
+    auto check = [&](const char *label, bool on) {
+        auto *c = new wxCheckBox(&dlg, wxID_ANY, wxString::FromUTF8(label));
+        c->SetValue(on);
+        grid->AddSpacer(0);
+        grid->Add(c);
+        return c;
+    };
+    auto *yr = check(_("year (@YYYY)"), settings.include_year);
+    auto *mo = check(_("month (@MM)"), settings.include_month);
+    const int flags[] = {STRAT_ALNUM, STRAT_ALPHA, STRAT_UPPER, STRAT_NUMBER, STRAT_PUNCT};
+    const char *flabels[] = {_("strategy -A/--alnum"), _("strategy -a/--alpha"),
+                             _("strategy -u/--uppercase"), _("strategy -n/--number"),
+                             _("strategy -p/--punct")};
+    wxCheckBox *st[5];
+    for (int i = 0; i < 5; i++) {
+        st[i] = check(flabels[i], (settings.strategy & flags[i]) != 0);
     }
+    auto *chg = check(_("Change master password"), false);
+    auto *pw = new wxTextCtrl(&dlg, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(220, -1),
+                              wxTE_PASSWORD);
+    pw->Enable(false);
+    chg->Bind(wxEVT_CHECKBOX, [pw](wxCommandEvent &e) { pw->Enable(e.IsChecked()); });
+    row(_("master password"), pw);
+    auto *hint = new wxTextCtrl(&dlg, wxID_ANY, hint0);
+    row(_("hint"), hint);
+
+    auto *top = new wxBoxSizer(wxVERTICAL);
+    top->Add(grid, 1, wxEXPAND | wxALL, 12);
+    top->Add(dlg.CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 8);
+    dlg.SetSizerAndFit(top);
+
+    for (;;) {
+        if (dlg.ShowModal() != wxID_OK) {
+            SetStatusMsg(wxString::FromUTF8(_("edit cancelled")));
+            return;
+        }
+        settings.charset = GUI_CHARSETS[cs->GetSelection() < 0 ? 4 : cs->GetSelection()];
+        settings.type = ty->GetSelection() == 1 ? KDF_ARGON2 : KDF_PBKDF2;
+        settings.length = (unsigned)len->GetValue();
+        settings.include_year = yr->GetValue();
+        settings.include_month = mo->GetValue();
+        settings.strategy = 0;
+        for (int i = 0; i < 5; i++) {
+            if (st[i]->GetValue()) {
+                settings.strategy |= flags[i];
+            }
+        }
+        char err[256];
+        if (charset_strategy_compatible(settings.charset, settings.strategy, err, sizeof err) ==
+            0) {
+            break;
+        }
+        wxMessageBox(wxString::FromUTF8(err), wxString::FromUTF8(_("Edit profile")),
+                     wxOK | wxICON_ERROR, &dlg);
+    }
+
     vault vv;
-    if (vault_load(active_user_.c_str(), &vv) != 0) {
+    if (vault_load(user.c_str(), &vv) != 0) {
         SetStatusMsg(wxString::FromUTF8(_("failed to load vault")));
         return;
     }
-    if (vault_update_profile(&vv, sess.passphrase, active_profile_.c_str(), &settings, nullptr) !=
-            0 ||
-        vault_save(&vv) != 0) {
+    std::string master(pw->GetValue().utf8_str());
+    if (vault_update_profile(&vv, sess.passphrase, profile.c_str(), &settings,
+                             chg->GetValue() ? master.c_str() : nullptr) != 0) {
         vault_free(&vv);
         SetStatusMsg(wxString::FromUTF8(_("failed to update profile")));
         return;
     }
+    vault_set_hint(vault_get_profile(&vv, profile.c_str())->hint, hint->GetValue().utf8_str());
+    int rc = vault_save(&vv);
     vault_free(&vv);
+    if (rc != 0) {
+        SetStatusMsg(wxString::FromUTF8(_("failed to save vault")));
+        return;
+    }
+    ReloadTree();
+    LoadSalts();
     SetStatusMsg(wxString::FromUTF8(_("profile saved")));
 }
 
@@ -687,12 +873,14 @@ void KdpFrame::OnTreeActivate(wxTreeEvent &e) {
     if (!n) {
         return;
     }
+    /* ReloadTree() frees n, so work on copies. */
+    std::string user = n->user, profile = n->profile;
     if (n->kind == NODE_NEW_USER) {
         AddNewUser();
     } else if (n->kind == NODE_USER) {
-        ActivateUser(n->user);
+        ActivateUser(user);
     } else if (n->kind == NODE_PROFILE) {
-        ActivateProfile(n->user, n->profile);
+        ActivateProfile(user, profile);
     }
 }
 
@@ -705,7 +893,7 @@ void KdpFrame::OnSaltActivate(wxListEvent &) {
 }
 
 void KdpFrame::OnAdd(wxCommandEvent &) {
-    if (salts_->HasFocus() || FindFocus() == salts_) {
+    if (salts_focus_) {
         AddSalt();
         return;
     }
@@ -713,7 +901,8 @@ void KdpFrame::OnAdd(wxCommandEvent &) {
     if (!n || n->kind == NODE_NEW_USER) {
         AddNewUser();
     } else {
-        AddProfile(n->user);
+        std::string user = n->user;
+        AddProfile(user);
     }
 }
 
@@ -740,6 +929,47 @@ void KdpFrame::OnToggleShow(wxCommandEvent &) {
     LoadSalts();
     SetStatusMsg(wxString::FromUTF8(show_passwords_ ? _("password display on")
                                                     : _("password display off")));
+}
+
+void KdpFrame::OnNewUser(wxCommandEvent &) {
+    AddNewUser();
+}
+
+void KdpFrame::OnAddSalt(wxCommandEvent &) {
+    AddSalt();
+}
+
+void KdpFrame::OnLookback(wxCommandEvent &) {
+    long n = wxGetNumberFromUser(wxString::FromUTF8(_("Number of results for year/month profiles")),
+                                 "N:", wxString::FromUTF8(_("Lookback")), lookback_, 1, 120, this);
+    if (n < 0) {
+        return;
+    }
+    lookback_ = (int)n;
+    LoadSalts();
+    SetStatusMsg(wxString::Format(wxString::FromUTF8(_("lookback N=%d")), lookback_));
+}
+
+void KdpFrame::OnLogout(wxCommandEvent &) {
+    session_clear();
+    show_passwords_ = false;
+    ReloadTree();
+    LoadSalts();
+    SetStatusMsg(wxString::FromUTF8(_("logged out")));
+}
+
+void KdpFrame::OnFocus(wxChildFocusEvent &e) {
+    for (wxWindow *w = e.GetWindow(); w; w = w->GetParent()) {
+        if (w == salts_) {
+            salts_focus_ = true;
+            break;
+        }
+        if (w == tree_) {
+            salts_focus_ = false;
+            break;
+        }
+    }
+    e.Skip();
 }
 
 extern "C" int run_gui(void) {

@@ -23,11 +23,25 @@ int session_save(const kdp_session *sess);
 int session_clear(void);
 
 /*
+ * In-memory per-user passphrase memory for interactive tools. When enabled,
+ * every saved session is remembered for the lifetime of the process.
+ * session_clear() forgets everything.
+ */
+void session_memory_enable(void);
+int session_memory_get(const char *user, kdp_session *sess);
+void session_memory_forget(const char *user);
+int session_memory_count(void);
+const char *session_memory_user(int i);
+
+/*
  * Save a derived password under $XDG_RUNTIME_DIR/kdp/passwords/<user>/<profile>/<salt>
  * (0600). Salt is sanitized for the filesystem. Returns 0 on success.
  */
 int session_save_password(const char *user, const char *profile, const char *salt,
                           const char *text);
+
+/* Forget one salt for USER, including saved passwords for it. */
+int session_remove_salt(const char *user, const char *salt);
 
 /* Remove saved passwords under the session directory. */
 int session_clear_passwords(void);

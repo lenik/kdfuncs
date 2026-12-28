@@ -13,15 +13,24 @@ charset (**base85** by default, or BIP-39 words).
 Default UI is the **TUI** (`kdp` / `kdp -t`). Use `kdp -g` for the wxWidgets GUI,
 or `kdp -i` for a readline shell.
 `kdp SALT...` derives and exits (clipboard; `-c` → stdout).
-Repeatable `-p/--passphrase` supplies unlock candidates (empty allowed).
+Repeatable `-P/--passphrase` supplies unlock candidates (empty allowed).
+`-P/--passphrase` and `-Q/--master-password` are the common options for the
+unlock passphrase and the profile master password.
+
+A new user automatically gets a `default` profile with an empty master password.
+Set your own with `kdp add -Q PASSWORD default`.
+Users and profiles can carry an optional reminder text (`-r/--hint`), stored in
+plain text and shown when unlocking or listing.
+The TUI, GUI, and shell remember the passphrase of every user you unlock until
+logout or exit.
 
 ## Quick start
 
 ```bash
-kdp login alice                 # new user: sets unlock passphrase
-kdp add personal                # defaults: base85, -Ap, pbkdf2, length 20
-kdp use personal
+kdp login alice                 # new user: sets unlock passphrase, adds "default"
+kdp add -Q masterpass default   # set the master password (base85, -Ap, pbkdf2, 12)
 kdp -c example.com              # generate once to stdout
+kdp g -c example.com            # unique command prefixes work
 kdp                             # TUI
 kdp -i                          # shell
 ```
@@ -73,10 +82,12 @@ kdp generate -c -n 3 example.com
 ### First-time setup
 
 ```bash
-kdp login alice                  # creates vault + unlock passphrase
-kdp add personal
+kdp login alice -r "my hint"     # creates vault + unlock passphrase
+kdp add -Q masterpass -r "key hint" default
 kdp ls
-# * personal  charset=base85  strategy=Ap  type=pbkdf2  length=20 date=-
+# * default  charset=base85  strategy=Ap  type=pbkdf2  length=12 date=- hint=key hint
+kdp status                       # current login and profile
+kdp users                        # all users
 ```
 
 ### Daily generate
@@ -88,13 +99,24 @@ kdp -c example.com other.org     # stdout, one line each
 kdp logout
 ```
 
+### Automation
+
+`generate` can pick a user, passphrase, profile, and master password for one
+run without changing the login session or the active profile:
+
+```bash
+kdp generate -c -u alice -P unlock -p default example.com
+kdp generate -c -u alice -p default -Q masterpass example.com
+```
+
 ### TUI
 
 Left pane: user tree with profile children, plus `*new user*` at the end.  
 `Enter` activates a user/profile (no passphrase prompt) and loads that user's salts on the right.  
 Right pane: per-user salts (`a`/`Insert` add, `d`/`Delete` remove, `Enter` copy).  
 `a`/`Insert` on the left adds a profile (or creates a user on `*new user*`).  
-`e` edits profile parameters.  
+`e` edits profile parameters (including master password and hint) or a user's hint.  
+`L` logs out and forgets all remembered passphrases. A `+` marks unlocked users.  
 `1` toggles showing derived passwords; `0`/`2`–`9` set lookback _N_ (`0`=10).  
 `--color=auto` (default) enables CSI highlights when the terminal supports color.  
 `Tab` switches panes; `?` help; `q` quit.
@@ -155,17 +177,25 @@ kdp> exit
 | *(no args)* | TUI (use `-i` for shell) |
 | `kdp SALT...` | Derive and exit |
 | `login` / `logout` / `passphrase` | Session / vault unlock |
+| `status` | Show current login and profile |
+| `users` | List users |
 | `add [OPTIONS] PROFILE [PASSWORD]` | Create/update profile |
 | `remove` / `ls` / `use` | Profile management |
-| `generate SALT` | Derive site password |
+| `generate [OPTIONS] SALT...` | Derive site passwords |
 | `decode MNEMONIC...` | Normalize BIP-39 |
 
-**Global options:** `-c/--console`, `-i/--interactive`, `-t/--tui`.
+Commands accept unique prefixes (`g` for `generate`, `s` for `status`).
+Every command supports `-h/--help`; `kdp help COMMAND` works too.
+Use `kdp -- SALT` for a salt that looks like a command.
+
+**Global options:** `-c/--console`, `-i/--interactive`, `-t/--tui`, `-g/--gui`,
+`-P/--passphrase`, `-Q/--master-password`, `--color[=WHEN]`.
 
 **`add` options:** `-c/--charset`, `-t/--type`, `-l/--length`, `-y/--year`, `-m/--month`,  
+`--no-year`, `--no-month`, `-P/--passphrase`, `-Q/--master-password`, `-r/--hint`,  
 strategy flags `-0/-A/-a/-u/-n/-p` (default **-Ap**). No separate `-s/--strategy`.
 
-Default profile: charset **base85**, strategy **Ap**, type **pbkdf2**, length **20**.
+Default profile: charset **base85**, strategy **Ap**, type **pbkdf2**, length **12**.
 
 ## Build
 

@@ -55,7 +55,10 @@ bas_c_dep = dependency('bas-c', required: true)
 libcrypto_dep = dependency('libcrypto', required: true)
 libargon2_dep = dependency('libargon2', required: true)
 readline_dep = dependency('readline', required: true)
-ncurses_dep = dependency('ncurses', required: true)
+ncurses_dep = dependency('ncursesw', required: false)
+if not ncurses_dep.found()
+    ncurses_dep = dependency('ncurses', required: true)
+endif
 
 wx_dep = dependency(
     'wxwidgets',
@@ -99,7 +102,7 @@ else
     kdp_sources += ['src/gui_stub.c']
 endif
 
-executable(
+kdp_exe = executable(
     'kdp',
     kdp_sources,
     include_directories: inc,

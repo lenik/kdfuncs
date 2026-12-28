@@ -33,6 +33,7 @@ static void date_shift_months(int *year, int *month, int back) {
 }
 
 void generate_opts_defaults(generate_opts *o) {
+    memset(o, 0, sizeof *o);
     o->out_console = 0;
     o->out_copy = 0;
     o->out_selection = 0;
@@ -162,7 +163,7 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         generate_opts_defaults(&o);
         o.out_copy = 1;
     }
-    if (!o.out_console && !o.out_copy && !o.out_selection) {
+    if (!o.quiet && !o.out_console && !o.out_copy && !o.out_selection) {
         o.out_copy = 1;
     }
     if (o.lookback < 1) {
@@ -186,8 +187,10 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
     }
 
     char master[VAULT_PASSWORD_MAX];
-    if (vault_get_profile_password(v, sess->passphrase, v->active_profile, master, sizeof master) !=
-        0) {
+    if (o.master) {
+        snprintf(master, sizeof master, "%s", o.master);
+    } else if (vault_get_profile_password(v, sess->passphrase, v->active_profile, master,
+                                          sizeof master) != 0) {
         fprintf(stderr, _("kdp: invalid passphrase\n"));
         return 1;
     }
@@ -279,7 +282,9 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         copy_text = single_buf;
     }
 
-    (void)session_save_password(sess->user, v->active_profile, salt, blob);
+    if (!o.no_store && !o.master) {
+        (void)session_save_password(sess->user, v->active_profile, salt, blob);
+    }
 
     if (o.out_console) {
         fputs(blob, stdout);
@@ -309,42 +314,33 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
     return 0;
 }
 
-int generate_salts(const kdp_session *sess, char *const *salts, int nsalt, int console) {
-    if (!sess || !salts || nsalt <= 0) {
+int generate_salts(const kdp_session *sess, const vault *v, char *const *salts, int nsalt,
+                   const generate_opts *opts) {
+    if (!sess || !v || !salts || nsalt <= 0) {
         return 1;
     }
 
-    vault v;
-    if (vault_load(sess->user, &v) != 0) {
-        fprintf(stderr, _("kdp: failed to load vault for %s\n"), sess->user);
-        return 1;
-    }
-
-    generate_opts opts;
-    generate_opts_defaults(&opts);
-    if (console) {
-        opts.out_console = 1;
+    generate_opts o;
+    if (opts) {
+        o = *opts;
     } else {
-        opts.out_copy = 1;
+        generate_opts_defaults(&o);
+    }
+    if (!o.out_console && !o.out_copy && !o.out_selection) {
+        o.out_copy = 1;
     }
 
-    int rc = 0;
     for (int i = 0; i < nsalt; i++) {
-        generate_opts one = opts;
-        /* Multi-salt: print all to console when -c; clipboard only last. */
-        if (!console) {
-            one.out_copy = (i == nsalt - 1);
-            one.out_console = 0;
-        } else {
-            one.out_console = 1;
+        generate_opts one = o;
+        /* Multi-salt: print all to console; clipboard/selection get the last. */
+        if (i != nsalt - 1) {
             one.out_copy = 0;
+            one.out_selection = 0;
+            one.quiet = !one.out_console;
         }
-        if (generate_one(sess, &v, salts[i], &one) != 0) {
-            rc = 1;
-            break;
+        if (generate_one(sess, v, salts[i], &one) != 0) {
+            return 1;
         }
     }
-
-    vault_free(&v);
-    return rc;
+    return 0;
 }

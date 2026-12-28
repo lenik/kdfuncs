@@ -16,6 +16,9 @@ typedef struct {
     int out_copy;
     int out_selection;
     int lookback; /* >= 1 */
+    const char *master; /* optional master-password override */
+    int no_store;       /* do not cache the result in the session directory */
+    int quiet;          /* derive only; no output */
 } generate_opts;
 
 void generate_opts_defaults(generate_opts *o);
@@ -24,7 +27,8 @@ void generate_opts_defaults(generate_opts *o);
 int generate_one(const kdp_session *sess, const vault *v, const char *salt, const generate_opts *opts);
 
 /* Derive for each salt; clipboard gets the last password; console prints all. */
-int generate_salts(const kdp_session *sess, char *const *salts, int nsalt, int console);
+int generate_salts(const kdp_session *sess, const vault *v, char *const *salts, int nsalt,
+                   const generate_opts *opts);
 
 /*
  * Derive a single unlabeled password into out (NUL-terminated).

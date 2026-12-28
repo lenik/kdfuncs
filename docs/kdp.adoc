@@ -32,6 +32,9 @@ profile and exits (clipboard by default; *-c* prints to stdout).
 
 Generation settings belong to a *profile*: charset, strategy, type, length,
 and optional year/month salt tagging.
+A new user automatically gets a `default` profile with an empty master password.
+Users and profiles may carry an optional reminder text (*-r/--hint*), stored in
+plain text.
 
 == Options
 
@@ -47,9 +50,12 @@ and optional year/month salt tagging.
 *-g, --gui*::
   Start the wxWidgets GUI (same behavior as the TUI).
 
-*-p, --passphrase* _PASSPHRASE_::
+*-P, --passphrase* _PASSPHRASE_::
   Candidate unlock passphrase (may be empty). Repeatable: each value is tried
   against vaults before prompting. A match establishes the session.
+
+*-Q, --master-password* _PASSWORD_::
+  Use this master password for top-level salts, *generate*, or *add*.
 
 *--color*[=_WHEN_]::
   TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
@@ -63,40 +69,60 @@ and optional year/month salt tagging.
 
 == Commands
 
-*login* [_USER_] [_PASSPHRASE_]::
+Commands accept unique prefixes (for example *g* for *generate* and *s* for
+*status*). Every command supports *-h/--help*. Use `kdp -- SALT` to treat a
+command-like word as a salt.
+*-P/--passphrase* is the common option for the unlock passphrase and
+*-Q/--master-password* for the profile master password.
+
+*login* [_OPTIONS_] [_USER_] [_PASSPHRASE_]::
   Create a vault and set the unlock passphrase (new user), or unlock an
-  existing vault. The passphrase may be empty. *-e/--expire*, *-w/--timeout*
-  set session expiry. Global *-p* candidates are tried before prompting.
+  existing vault. The passphrase may be empty and can also be given with
+  *-P/--passphrase*. *-r/--hint* sets a reminder text.
+  *-e/--expire* _DATE_ and *-w/--timeout* _DURATION_ set session expiry.
+  Remembered passphrases and global *-P* candidates are tried before prompting.
 
 *logout*::
-  Clear the runtime session.
+  Clear the runtime session and forget remembered passphrases.
 
-*passphrase* [_PASSPHRASE_]::
+*status*::
+  Show the current user, session expiry, and active profile.
+
+*users*::
+  List users (current user marked `*`).
+
+*passphrase* [_OPTIONS_] [_PASSPHRASE_]::
   Change the vault unlock passphrase (requires an active login).
-  First-time setup is done by *login*, not *passphrase*.
+  The new passphrase can also be given with *-P/--passphrase*;
+  *-r/--hint* updates the reminder text.
+  First-time setup is done by *login*.
 
 *add* [_OPTIONS_] _PROFILE_ [_PASSWORD_]::
   Create or update a profile (master-key _PASSWORD_ prompted when creating).
   *-c, --charset* _NAME_:: `32`/`base32`, `39`/`bip39`, `58`/`base58`,
   `62`/`base62`, `85`/`base85` (**default**), `95`/`owasp95`.
   *-t, --type* _TYPE_:: `pbkdf2` (default) or `argon2`.
-  *-l, --length* _NUM_:: output symbol count (default 20).
+  *-l, --length* _NUM_:: output symbol count (default 12).
   *-y, --year*:: include `@YYYY` in the effective salt.
   *-m, --month*:: include `@MM` in the salt (12-month cycle). With *-y*, use `@YYYYMM`.
+  *--no-year*, *--no-month*:: stop including the year or month.
+  *-P, --passphrase* _PASSPHRASE_:: unlock passphrase for this command.
+  *-Q, --master-password* _PASSWORD_:: profile master password.
+  *-r, --hint* _TEXT_:: master password reminder text.
   Strategy flags (default *-Ap*):: *-0/--none*, *-A/--alnum*, *-a/--alpha*,
   *-u/--uppercase*, *-n/--number*, *-p/--punct*.
   Charset and strategy are checked for compatibility.
 
-*remove* _PROFILE_::
+*remove* [*-P* _PASSPHRASE_] _PROFILE_::
   Delete a profile.
 
-*ls*::
+*ls* [*-P* _PASSPHRASE_]::
   List profiles (active marked `*`).
 
-*use* [_PROFILE_]::
+*use* [*-P* _PASSPHRASE_] [_PROFILE_]::
   Select or show the active profile.
 
-*generate* [_OPTIONS_] _SALT_::
+*generate* [_OPTIONS_] _SALT_...::
   Derive a password from the active profile (also available as top-level
   _SALT_ arguments).
   *-c, --console*:: print to stdout.
@@ -104,30 +130,43 @@ and optional year/month salt tagging.
   *-s, --selection*:: copy to primary selection.
   *-n, --lookback* _N_:: emit _N_ results walking back by year or month
   (requires a profile with *-y* and/or *-m*). Labels: `YYYY`, `MM`, or `YYYY-MM`.
+  *-u, --user* _USER_:: use this user.
+  *-P, --passphrase* _PASSPHRASE_:: use this unlock passphrase.
+  *-p, --profile* _PROFILE_:: use this profile.
+  *-Q, --master-password* _PASSWORD_:: use this master password.
+  These four options apply to the current run only and leave the login
+  session and active profile unchanged.
   Effective salt examples: `example.com@2026`, `example.com@02`,
   `example.com@202603`, `example.com@202603@2` (strategy retry).
 
 *decode* _MNEMONIC_...::
   Normalize a BIP-39 word password.
 
-*help* / *exit* / *quit*::
-  Shell helpers.
+*help* [_COMMAND_]::
+  Show help for *kdp* or for a command.
+
+*exit* / *quit*::
+  Leave the shell.
 
 == TUI
 
 Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
 at the end.
-Right pane holds an in-memory salt list for this process.
+Right pane holds the per-user salt list kept in the session directory.
 *Tab* switches panes; *Enter* on the left activates a user/profile (does not
 prompt for passphrase) or creates a user from `*new user*`; activating a user
 reloads that user's salt list on the right. On the right, *Enter* generates,
 copies, and saves under the session directory.
 *a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
-*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
+*e* edits profile parameters (including master password and hint) or a user's hint;
+*L* logs out and forgets all passphrases; *1* toggles password display; *0*/*2*-*9* set
 lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
 Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
 Color highlights follow *--color* (*auto* by default).
 *-g/--gui* opens a wxWidgets window with the same tree/salts workflow.
+
+The TUI, GUI, and shell remember the passphrase of each unlocked user in
+memory until logout or exit. Unlocked users are marked `+`.
 
 == Derivation
 
