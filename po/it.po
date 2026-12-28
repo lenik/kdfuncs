@@ -193,7 +193,9 @@ msgstr "mostra questo aiuto ed esci\n"
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
-msgstr "\nStrategia predefinita: -Ap\n"
+msgstr ""
+"\n"
+"Strategia predefinita: -Ap\n"
 
 #: src/kdp.c:242
 msgid ""
@@ -204,8 +206,7 @@ msgid ""
 msgstr ""
 "Uso: kdp [OPTION]... [COMMAND [ARGS]...]\n"
 "       kdp [OPTION]... SALT...\n"
-"Gestore di password derivate. L'UI predefinita è il TUI; -i avvia una "
-"shell.\n"
+"Gestore di password derivate. L'UI predefinita è il TUI; -i avvia una shell.\n"
 "Con argomenti SALT, deriva ed esce (appunti, o -c stdout).\n"
 
 #: src/kdp.c:249
@@ -382,9 +383,7 @@ msgstr "Nuova passphrase:"
 #: src/kdp.c:767
 #, c-format
 msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr ""
-"kdp: impostazione della passphrase non riuscita (passphrase attuale non "
-"valida?)\n"
+msgstr "kdp: impostazione della passphrase non riuscita (passphrase attuale non valida?)\n"
 
 #: src/kdp.c:839
 #, c-format
@@ -480,27 +479,20 @@ msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
 #: src/kdp.c:1763
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"Licenza AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "Licenza AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
 #: src/kdp.c:1765
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr ""
-"Questo è software libero: siete liberi di modificarlo e ridistribuirlo.\n"
+msgstr "Questo è software libero: siete liberi di modificarlo e ridistribuirlo.\n"
 
 #: src/kdp.c:1767
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Questo progetto si oppone allo sfruttamento e all'egemonia dell'IA.\n"
 
 #: src/kdp.c:1768
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"Questo progetto rifiuta le licenze stile MIT senza riflessione e quelle "
-"stile BSD politicamente ingenue.\n"
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "Questo progetto rifiuta le licenze stile MIT senza riflessione e quelle stile BSD politicamente ingenue.\n"
 
 #: src/kdp.c:1771
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
@@ -684,8 +676,7 @@ msgstr "Ctrl-d / Ctrl-u pagina giù / su"
 
 #: src/tui.c:640
 msgid "Enter (left)    activate user/profile (no login); create *new user*"
-msgstr ""
-"Invio (sinistra) attiva utente/profilo (senza login); crea *nuovo utente*"
+msgstr "Invio (sinistra) attiva utente/profilo (senza login); crea *nuovo utente*"
 
 #: src/tui.c:641
 msgid "e (left)        edit profile parameters or user hint"
@@ -825,8 +816,7 @@ msgstr "strategia"
 
 #: src/tui.c:820
 msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
-msgstr ""
-"j/k: campo  Invio/Spazio/h/l: cambia  +/-: lunghezza  s: salva  Esc: annulla"
+msgstr "j/k: campo  Invio/Spazio/h/l: cambia  +/-: lunghezza  s: salva  Esc: annulla"
 
 #: src/tui.c:833 src/gui.cpp:730 src/gui.cpp:823
 msgid "edit cancelled"
@@ -869,11 +859,8 @@ msgid "(generate failed)"
 msgstr "(generazione non riuscita)"
 
 #: src/tui.c:1173
-msgid ""
-"Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
-msgstr ""
-"Tab: riquadro  Invio: attiva/copia  a/Ins: aggiungi  d/Canc: rimuovi  e: "
-"modifica  ?: aiuto"
+msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
+msgstr "Tab: riquadro  Invio: attiva/copia  a/Ins: aggiungi  d/Canc: rimuovi  e: modifica  ?: aiuto"
 
 #: src/tui.c:1284 src/gui.cpp:924
 msgid "reloaded"
@@ -914,7 +901,7 @@ msgstr "&Esci"
 
 #: src/gui.cpp:166
 msgid "&File"
-msgstr "&File"
+msgstr "&Archivio"
 
 #: src/gui.cpp:169
 msgid "&Add"
@@ -954,7 +941,7 @@ msgstr "Sale"
 
 #: src/gui.cpp:187
 msgid "Password"
-msgstr "Password"
+msgstr "Parola d'ordine"
 
 #: src/gui.cpp:191
 msgid "Enter activates user/profile; Insert adds; Delete removes"

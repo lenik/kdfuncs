@@ -1,4 +1,4 @@
-kdfuncs (0.3.0) UNRELEASED; urgency=medium
+kdfuncs (0.3.0) unstable; urgency=medium
 
   * TUI user/profile tree with *new user*; a/Insert add, d/Delete remove
   * Persist generated passwords under $XDG_RUNTIME_DIR/kdp/passwords/
@@ -19,7 +19,7 @@ kdfuncs (0.3.0) UNRELEASED; urgency=medium
   * Complete GUI profile editing and fix TUI user/salt removal
   * Update bash completion, docs, and translations
 
- -- Lenik <pub.lenik@bodz.net>  Mon, 28 Dec 2026 17:57:56 +0800
+ -- Lenik <pub.lenik@bodz.net>  Mon, 28 Dec 2026 17:58:45 +0800
 
 kdfuncs (0.2.0) unstable; urgency=medium
 

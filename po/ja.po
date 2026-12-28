@@ -193,7 +193,9 @@ msgstr "このヘルプを表示して終了\n"
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
-msgstr "\n既定の戦略: -Ap\n"
+msgstr ""
+"\n"
+"既定の戦略: -Ap\n"
 
 #: src/kdp.c:242
 msgid ""
@@ -381,8 +383,7 @@ msgstr "新しいパスフレーズ:"
 #: src/kdp.c:767
 #, c-format
 msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr ""
-"kdp: パスフレーズを設定できませんでした（現在のパスフレーズが無効？）\n"
+msgstr "kdp: パスフレーズを設定できませんでした（現在のパスフレーズが無効？）\n"
 
 #: src/kdp.c:839
 #, c-format
@@ -478,10 +479,8 @@ msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
 #: src/kdp.c:1763
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
 #: src/kdp.c:1765
 msgid "This is free software: you are free to change and redistribute it.\n"
@@ -492,12 +491,8 @@ msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本プロジェクトは AI による搾取と AI 覇権に反対します。\n"
 
 #: src/kdp.c:1768
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"本プロジェクトは無思慮な MIT 流ライセンスと政治的に未熟な BSD 流ライセンスを"
-"拒否します。\n"
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "本プロジェクトは無思慮な MIT 流ライセンスと政治的に未熟な BSD 流ライセンスを拒否します。\n"
 
 #: src/kdp.c:1771
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
@@ -681,9 +676,7 @@ msgstr "Ctrl-d / Ctrl-u ページ下 / 上"
 
 #: src/tui.c:640
 msgid "Enter (left)    activate user/profile (no login); create *new user*"
-msgstr ""
-"Enter（左）      ユーザー/プロファイルをアクティブ化（ログインなし）；*新規"
-"ユーザー* 作成"
+msgstr "Enter（左）      ユーザー/プロファイルをアクティブ化（ログインなし）；*新規ユーザー* 作成"
 
 #: src/tui.c:641
 msgid "e (left)        edit profile parameters or user hint"
@@ -866,11 +859,8 @@ msgid "(generate failed)"
 msgstr "（生成失敗）"
 
 #: src/tui.c:1173
-msgid ""
-"Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
-msgstr ""
-"Tab: ペイン  Enter: アクティブ化/コピー  a/Ins: 追加  d/Del: 削除  e: 編"
-"集  ?: ヘルプ"
+msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
+msgstr "Tab: ペイン  Enter: アクティブ化/コピー  a/Ins: 追加  d/Del: 削除  e: 編集  ?: ヘルプ"
 
 #: src/tui.c:1284 src/gui.cpp:924
 msgid "reloaded"
@@ -955,8 +945,7 @@ msgstr "パスワード"
 
 #: src/gui.cpp:191
 msgid "Enter activates user/profile; Insert adds; Delete removes"
-msgstr ""
-"Enter でユーザー/プロファイルをアクティブ化；Insert で追加；Delete で削除"
+msgstr "Enter でユーザー/プロファイルをアクティブ化；Insert で追加；Delete で削除"
 
 #: src/gui.cpp:352 src/auth.c:148
 #, c-format
@@ -987,9 +976,7 @@ msgstr "kdp: ビルド時に GUI が有効化されていません（wxWidgets �
 #: src/generate.c:174
 #, c-format
 msgid "kdp: no active profile; use `kdp use PROFILE`\n"
-msgstr ""
-"kdp: アクティブなプロファイルがありません；`kdp use PROFILE` を使ってくださ"
-"い\n"
+msgstr "kdp: アクティブなプロファイルがありません；`kdp use PROFILE` を使ってください\n"
 
 #: src/generate.c:180
 #, c-format
@@ -999,8 +986,7 @@ msgstr "kdp: アクティブなプロファイルがありません\n"
 #: src/generate.c:185
 #, c-format
 msgid "kdp: --lookback requires a profile with -y/--year or -m/--month\n"
-msgstr ""
-"kdp: --lookback には -y/--year または -m/--month のプロファイルが必要です\n"
+msgstr "kdp: --lookback には -y/--year または -m/--month のプロファイルが必要です\n"
 
 #: src/generate.c:239
 #, c-format

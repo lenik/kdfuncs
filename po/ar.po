@@ -192,7 +192,9 @@ msgstr "عرض هذه المساعدة والخروج\n"
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
-msgstr "\nالاستراتيجية الافتراضية: -Ap\n"
+msgstr ""
+"\n"
+"الاستراتيجية الافتراضية: -Ap\n"
 
 #: src/kdp.c:242
 msgid ""
@@ -476,10 +478,8 @@ msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
 #: src/kdp.c:1763
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"الرخصة AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "الرخصة AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
 #: src/kdp.c:1765
 msgid "This is free software: you are free to change and redistribute it.\n"
@@ -490,12 +490,8 @@ msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "يعارض هذا المشروع استغلال الذكاء الاصطناعي وهيمنته.\n"
 
 #: src/kdp.c:1768
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"يرفض هذا المشروع الترخيص بأسلوب MIT بلا تفكير والترخيص بأسلوب BSD الساذج "
-"سياسياً.\n"
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "يرفض هذا المشروع الترخيص بأسلوب MIT بلا تفكير والترخيص بأسلوب BSD الساذج سياسياً.\n"
 
 #: src/kdp.c:1771
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
@@ -679,9 +675,7 @@ msgstr "Ctrl-d / Ctrl-u صفحة لأسفل / لأعلى"
 
 #: src/tui.c:640
 msgid "Enter (left)    activate user/profile (no login); create *new user*"
-msgstr ""
-"Enter (يسار)     تفعيل مستخدم/ملف تعريف (بدون تسجيل دخول)؛ إنشاء *مستخدم "
-"جديد*"
+msgstr "Enter (يسار)     تفعيل مستخدم/ملف تعريف (بدون تسجيل دخول)؛ إنشاء *مستخدم جديد*"
 
 #: src/tui.c:641
 msgid "e (left)        edit profile parameters or user hint"
@@ -864,10 +858,8 @@ msgid "(generate failed)"
 msgstr "(فشل الإنشاء)"
 
 #: src/tui.c:1173
-msgid ""
-"Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
-msgstr ""
-"Tab: جزء  Enter: تفعيل/نسخ  a/Ins: إضافة  d/Del: حذف  e: تحرير  ?: مساعدة"
+msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
+msgstr "Tab: جزء  Enter: تفعيل/نسخ  a/Ins: إضافة  d/Del: حذف  e: تحرير  ?: مساعدة"
 
 #: src/tui.c:1284 src/gui.cpp:924
 msgid "reloaded"

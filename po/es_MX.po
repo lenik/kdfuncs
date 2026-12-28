@@ -194,7 +194,9 @@ msgstr "mostrar esta ayuda y salir\n"
 msgid ""
 "\n"
 "Default strategy: -Ap\n"
-msgstr "\nEstrategia predeterminada: -Ap\n"
+msgstr ""
+"\n"
+"Estrategia predeterminada: -Ap\n"
 
 #: src/kdp.c:242
 msgid ""
@@ -205,8 +207,7 @@ msgid ""
 msgstr ""
 "Uso: kdp [OPTION]... [COMMAND [ARGS]...]\n"
 "       kdp [OPTION]... SALT...\n"
-"Administrador de contraseñas derivadas. La UI predeterminada es el TUI; -i "
-"inicia un shell.\n"
+"Administrador de contraseñas derivadas. La UI predeterminada es el TUI; -i inicia un shell.\n"
 "Con argumentos SALT, deriva y sale (portapapeles, o -c stdout).\n"
 
 #: src/kdp.c:249
@@ -383,8 +384,7 @@ msgstr "Nueva frase de paso:"
 #: src/kdp.c:767
 #, c-format
 msgid "kdp: failed to set passphrase (invalid current passphrase?)\n"
-msgstr ""
-"kdp: no se pudo establecer la frase de paso (¿frase actual no válida?)\n"
+msgstr "kdp: no se pudo establecer la frase de paso (¿frase actual no válida?)\n"
 
 #: src/kdp.c:839
 #, c-format
@@ -480,10 +480,8 @@ msgid "Copyright (C) %d %s\n"
 msgstr "Copyright (C) %d %s\n"
 
 #: src/kdp.c:1763
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"Licencia AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "Licencia AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
 #: src/kdp.c:1765
 msgid "This is free software: you are free to change and redistribute it.\n"
@@ -494,12 +492,8 @@ msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Este proyecto se opone a la explotación y la hegemonía de la IA.\n"
 
 #: src/kdp.c:1768
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"Este proyecto rechaza las licencias estilo MIT sin criterio y las estilo BSD "
-"políticamente ingenuas.\n"
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "Este proyecto rechaza las licencias estilo MIT sin criterio y las estilo BSD políticamente ingenuas.\n"
 
 #: src/kdp.c:1771
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
@@ -683,8 +677,7 @@ msgstr "Ctrl-d / Ctrl-u página abajo / arriba"
 
 #: src/tui.c:640
 msgid "Enter (left)    activate user/profile (no login); create *new user*"
-msgstr ""
-"Intro (izq)      activar usuario/perfil (sin login); crear *nuevo usuario*"
+msgstr "Intro (izq)      activar usuario/perfil (sin login); crear *nuevo usuario*"
 
 #: src/tui.c:641
 msgid "e (left)        edit profile parameters or user hint"
@@ -824,9 +817,7 @@ msgstr "estrategia"
 
 #: src/tui.c:820
 msgid "j/k: field  Enter/Space/h/l: change  +/-: length  s: save  Esc: cancel"
-msgstr ""
-"j/k: campo  Enter/Espacio/h/l: cambiar  +/-: longitud  s: guardar  Esc: "
-"cancelar"
+msgstr "j/k: campo  Enter/Espacio/h/l: cambiar  +/-: longitud  s: guardar  Esc: cancelar"
 
 #: src/tui.c:833 src/gui.cpp:730 src/gui.cpp:823
 msgid "edit cancelled"
@@ -869,11 +860,8 @@ msgid "(generate failed)"
 msgstr "(falló la generación)"
 
 #: src/tui.c:1173
-msgid ""
-"Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
-msgstr ""
-"Tab: panel  Intro: activar/copiar  a/Ins: añadir  d/Supr: quitar  e: "
-"editar  ?: ayuda"
+msgid "Tab: pane  Enter: activate/copy  a/Ins: add  d/Del: remove  e: edit  ?: help"
+msgstr "Tab: panel  Intro: activar/copiar  a/Ins: añadir  d/Supr: quitar  e: editar  ?: ayuda"
 
 #: src/tui.c:1284 src/gui.cpp:924
 msgid "reloaded"
@@ -984,8 +972,7 @@ msgstr "Historial"
 #: src/gui_stub.c:14
 #, c-format
 msgid "kdp: GUI support was not enabled at build time (need wxWidgets)\n"
-msgstr ""
-"kdp: el soporte GUI no se habilitó al compilar (se necesita wxWidgets)\n"
+msgstr "kdp: el soporte GUI no se habilitó al compilar (se necesita wxWidgets)\n"
 
 #: src/generate.c:174
 #, c-format
