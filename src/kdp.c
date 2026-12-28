@@ -6,9 +6,11 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include "auth.h"
 #include "charset.h"
 #include "config.h"
 #include "generate.h"
+#include "gui.h"
 #include "kdf.h"
 #include "session.h"
 #include "strategy.h"
@@ -33,9 +35,22 @@
 
 define_logger();
 
-enum { OPT_VERSION = 256 };
+enum { OPT_VERSION = 256, OPT_COLOR = 257 };
 
-enum { RUN_TUI = 0, RUN_SHELL = 1 };
+enum { RUN_TUI = 0, RUN_SHELL = 1, RUN_GUI = 2 };
+
+static int parse_color_mode(const char *s) {
+    if (!s || !*s || strcmp(s, "auto") == 0) {
+        return TUI_COLOR_AUTO;
+    }
+    if (strcmp(s, "always") == 0 || strcmp(s, "yes") == 0 || strcmp(s, "force") == 0) {
+        return TUI_COLOR_ALWAYS;
+    }
+    if (strcmp(s, "never") == 0 || strcmp(s, "no") == 0 || strcmp(s, "none") == 0) {
+        return TUI_COLOR_NEVER;
+    }
+    return -1;
+}
 
 static const char *const SHELL_CMDS[] = {
     "login", "logout", "passphrase", "add", "remove", "ls", "use", "generate", "decode", "help",
@@ -68,6 +83,12 @@ static void usage(FILE *out) {
     fputs(_("readline shell mode\n"), out);
     fputs("  -t, --tui           ", out);
     fputs(_("TUI mode (default when no SALT/COMMAND)\n"), out);
+    fputs("  -g, --gui           ", out);
+    fputs(_("wxWidgets GUI (same behavior as TUI)\n"), out);
+    fputs("  -p, --passphrase P  ", out);
+    fputs(_("candidate unlock passphrase (repeatable; empty allowed)\n"), out);
+    fputs("      --color[=WHEN]  ", out);
+    fputs(_("TUI color highlights: auto (default), always, never\n"), out);
     fputs("  -v, --verbose       ", out);
     fputs(_("more verbose logging\n"), out);
     fputs("  -q, --quiet         ", out);
@@ -127,11 +148,14 @@ static void usage(FILE *out) {
 }
 
 static int require_session(kdp_session *sess) {
-    if (session_load(sess) != 0) {
-        fprintf(stderr, _("kdp: not logged in\n"));
-        return -1;
+    if (session_load(sess) == 0) {
+        return 0;
     }
-    return 0;
+    if (auth_try_unlock_any(sess) == 0) {
+        return 0;
+    }
+    fprintf(stderr, _("kdp: not logged in\n"));
+    return -1;
 }
 
 static int load_user_vault(const char *user, vault *v) {
@@ -204,11 +228,16 @@ static int cmd_login(int argc, char **argv) {
 
     char ppbuf[512];
     if (!passphrase) {
-        if (read_secret(_("Passphrase:"), ppbuf, sizeof ppbuf) != 0) {
-            fprintf(stderr, _("kdp: passphrase required\n"));
+        kdp_session tmp;
+        if (auth_try_unlock(user, &tmp) == 0) {
+            snprintf(ppbuf, sizeof ppbuf, "%s", tmp.passphrase);
+            passphrase = ppbuf;
+        } else if (read_secret(_("Passphrase:"), ppbuf, sizeof ppbuf) != 0) {
+            fprintf(stderr, _("kdp: failed to read passphrase\n"));
             return 1;
+        } else {
+            passphrase = ppbuf;
         }
-        passphrase = ppbuf;
     }
 
     vault v;
@@ -279,7 +308,7 @@ static int cmd_passphrase(int argc, char **argv) {
     const char *passphrase = (argc >= 2) ? argv[1] : NULL;
     if (!passphrase) {
         if (read_secret(_("New passphrase:"), ppbuf, sizeof ppbuf) != 0) {
-            fprintf(stderr, _("kdp: passphrase required\n"));
+            fprintf(stderr, _("kdp: failed to read passphrase\n"));
             vault_free(&v);
             return 1;
         }
@@ -1020,11 +1049,15 @@ int main(int argc, char **argv) {
 
     int run_mode = RUN_TUI;
     int global_console = 0;
+    int color_mode = TUI_COLOR_AUTO;
 
     static const struct option long_opts[] = {
         {"console", no_argument, NULL, 'c'},
         {"interactive", no_argument, NULL, 'i'},
         {"tui", no_argument, NULL, 't'},
+        {"gui", no_argument, NULL, 'g'},
+        {"passphrase", required_argument, NULL, 'p'},
+        {"color", optional_argument, NULL, OPT_COLOR},
         {"verbose", no_argument, NULL, 'v'},
         {"quiet", no_argument, NULL, 'q'},
         {"help", no_argument, NULL, 'h'},
@@ -1033,7 +1066,7 @@ int main(int argc, char **argv) {
     };
 
     for (;;) {
-        int c = getopt_long(argc, argv, "+citvqh", long_opts, NULL);
+        int c = getopt_long(argc, argv, "+citgp:vqh", long_opts, NULL);
         if (c == -1) {
             break;
         }
@@ -1047,6 +1080,24 @@ int main(int argc, char **argv) {
         case 't':
             run_mode = RUN_TUI;
             break;
+        case 'g':
+            run_mode = RUN_GUI;
+            break;
+        case 'p':
+            if (auth_add_passphrase(optarg ? optarg : "") != 0) {
+                fprintf(stderr, _("kdp: too many --passphrase values\n"));
+                return 1;
+            }
+            break;
+        case OPT_COLOR: {
+            int m = parse_color_mode(optarg ? optarg : "always");
+            if (m < 0) {
+                fprintf(stderr, _("kdp: invalid --color value (use auto, always, never)\n"));
+                return 1;
+            }
+            color_mode = m;
+            break;
+        }
         case 'v':
             log_more();
             break;
@@ -1075,11 +1126,22 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* Pre-seed session from -p candidates when possible. */
+    {
+        kdp_session pre;
+        if (session_load(&pre) != 0) {
+            (void)auth_try_unlock_any(&pre);
+        }
+    }
+
     if (optind >= argc) {
         if (run_mode == RUN_SHELL) {
             return run_shell();
         }
-        return run_tui();
+        if (run_mode == RUN_GUI) {
+            return run_gui();
+        }
+        return run_tui(color_mode);
     }
 
     if (is_subcommand(argv[optind])) {

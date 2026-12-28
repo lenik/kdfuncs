@@ -6,7 +6,13 @@
 #ifndef TUI_H
 #define TUI_H
 
+enum {
+    TUI_COLOR_AUTO = 0,
+    TUI_COLOR_ALWAYS = 1,
+    TUI_COLOR_NEVER = 2,
+};
+
 /* Interactive ncurses UI. Returns 0 on normal quit. */
-int run_tui(void);
+int run_tui(int color_mode);
 
 #endif /* TUI_H */

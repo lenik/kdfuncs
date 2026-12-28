@@ -9,8 +9,9 @@
 - **Profile（配置档）** — 命名配置：字符集、策略、类型、长度、年/月盐标记，以及加密的主密钥 **PASSWORD**。
 - **SALT** — 派生用的站点标签；实际盐可能附加 `@YYYY` / `@MM` / `@YYYYMM` 与 `@seq`。
 
-默认界面为 **TUI**（`kdp` / `kdp -t`）。`kdp -i` 进入 readline shell。
+默认界面为 **TUI**（`kdp` / `kdp -t`）。`kdp -g` 打开 wxWidgets GUI，`kdp -i` 进入 readline shell。
 `kdp SALT...` 派生后退出（默认剪贴板；`-c` 输出到标准输出）。
+可重复的 `-p/--passphrase` 提供解锁候选（允许空口令）。
 
 ## 快速开始
 
@@ -24,7 +25,8 @@ kdp -i                          # shell
 ```
 
 保险库：`~/.config/kdp/<USER>/`。  
-会话：`$XDG_RUNTIME_DIR/kdp/session`。
+会话：`$XDG_RUNTIME_DIR/kdp/session`。  
+生成的密码：`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`（`logout` 时清除）。
 
 ## 实际盐
 
@@ -68,10 +70,13 @@ kdp logout
 
 ### TUI
 
-左栏：`~/.config/kdp/` 下所有 `USER - PROFILE`。  
-右栏：本进程内存中的盐列表（`a` 添加，`Enter` 复制）。  
-在配置档上按 `e` 打开编辑界面（字符集、类型、长度、年/月、策略）。  
-`1` 切换显示派生密码；`0`/`2`–`9` 设置 lookback _N_（`0`=10）以展开年/月历史。  
+左栏：用户树（配置档为子节点），末尾为 `*新用户*` / `*new user*`。  
+`Enter` 激活用户/配置档（不提示口令），并加载该用户的盐列表到右栏。  
+右栏：按用户保存的盐列表（`a`/`Insert` 添加，`d`/`Delete` 删除，`Enter` 复制）。  
+左栏 `a`/`Insert` 添加配置档（在 `*new user*` 上则创建用户）。  
+`e` 编辑配置档参数。  
+`1` 切换显示派生密码；`0`/`2`–`9` 设置 lookback _N_（`0`=10）。  
+`--color=auto`（默认）在终端支持时启用 CSI 高亮。  
 `Tab` 切换栏；`?` 帮助；`q` 退出。
 
 ### 修改解锁口令

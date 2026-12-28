@@ -246,7 +246,7 @@ int vault_check_passphrase(const vault *v, const char *passphrase) {
 }
 
 int vault_set_passphrase(vault *v, const char *old_pass, const char *new_pass) {
-    if (!v || !new_pass || !new_pass[0]) {
+    if (!v || !new_pass) {
         return -1;
     }
 

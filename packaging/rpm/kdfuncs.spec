@@ -23,6 +23,7 @@ BuildRequires:  openssl-devel
 BuildRequires:  libargon2-devel
 BuildRequires:  readline-devel
 BuildRequires:  ncurses-devel
+BuildRequires:  wxGTK3-devel
 BuildRequires:  gettext
 
 %description

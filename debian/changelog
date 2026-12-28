@@ -1,3 +1,17 @@
+kdfuncs (0.2.1) UNRELEASED; urgency=medium
+
+  * TUI user/profile tree with *new user*; a/Insert add, d/Delete remove
+  * Persist generated passwords under $XDG_RUNTIME_DIR/kdp/passwords/
+  * TUI CSI color highlights via --color=auto|always|never (default
+    auto)
+  * TUI Enter activates user/profile without passphrase prompt; per-user
+    salts list
+  * Allow empty unlock passphrase
+  * Add -p/--passphrase (repeatable) candidate unlock list
+  * Add -g/--gui wxWidgets UI (optional meson -Dgui=auto)
+
+ -- Lenik <pub.lenik@bodz.net>  Mon, 14 Sep 2026 16:58:03 +0800
+
 kdfuncs (0.2.0) unstable; urgency=medium
 
   * Default UI is ncurses TUI; -i for readline shell; -t for TUI

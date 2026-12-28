@@ -10,8 +10,10 @@ charset (**base85** by default, or BIP-39 words).
 - **Profile** — named config: charset, strategy, type, length, year/month salt tags, plus encrypted master-key **PASSWORD**.
 - **SALT** — site tag for generation. Effective salt may append `@YYYY` / `@MM` / `@YYYYMM` and `@seq`.
 
-Default UI is the **TUI** (`kdp` / `kdp -t`). Use `kdp -i` for a readline shell.
+Default UI is the **TUI** (`kdp` / `kdp -t`). Use `kdp -g` for the wxWidgets GUI,
+or `kdp -i` for a readline shell.
 `kdp SALT...` derives and exits (clipboard; `-c` → stdout).
+Repeatable `-p/--passphrase` supplies unlock candidates (empty allowed).
 
 ## Quick start
 
@@ -25,7 +27,8 @@ kdp -i                          # shell
 ```
 
 Vaults: `~/.config/kdp/<USER>/`.  
-Session: `$XDG_RUNTIME_DIR/kdp/session`.
+Session: `$XDG_RUNTIME_DIR/kdp/session`.  
+Generated passwords: `$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>` (cleared on logout).
 
 ## Effective salt
 
@@ -87,10 +90,13 @@ kdp logout
 
 ### TUI
 
-Left pane: all `USER - PROFILE` under `~/.config/kdp/`.  
-Right pane: in-memory salts for this process (`a` add, `Enter` copy).  
-`e` on a profile opens an edit screen (charset, type, length, year/month, strategy).  
-`1` toggles showing derived passwords; `0`/`2`–`9` set lookback _N_ (`0`=10) for year/month history.  
+Left pane: user tree with profile children, plus `*new user*` at the end.  
+`Enter` activates a user/profile (no passphrase prompt) and loads that user's salts on the right.  
+Right pane: per-user salts (`a`/`Insert` add, `d`/`Delete` remove, `Enter` copy).  
+`a`/`Insert` on the left adds a profile (or creates a user on `*new user*`).  
+`e` edits profile parameters.  
+`1` toggles showing derived passwords; `0`/`2`–`9` set lookback _N_ (`0`=10).  
+`--color=auto` (default) enables CSI highlights when the terminal supports color.  
 `Tab` switches panes; `?` help; `q` quit.
 
 ### Change unlock passphrase

@@ -1,5 +1,8 @@
 src/kdp.c
 src/tui.c
+src/gui.cpp
+src/gui_stub.c
+src/auth.c
 src/generate.c
 src/util.c
 src/session.c

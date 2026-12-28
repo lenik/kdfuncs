@@ -29,7 +29,7 @@ int read_secret(const char *prompt, char *buf, size_t buflen) {
         if (nl) {
             *nl = '\0';
         }
-        return buf[0] ? 0 : -1;
+        return 0; /* empty passphrase allowed */
     }
 
     if (prompt) {
@@ -56,7 +56,7 @@ int read_secret(const char *prompt, char *buf, size_t buflen) {
         if (nl) {
             *nl = '\0';
         }
-        rc = buf[0] ? 0 : -1;
+        rc = 0; /* empty passphrase allowed */
     }
 
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &oldt);

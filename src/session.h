@@ -22,6 +22,23 @@ int session_save(const kdp_session *sess);
 /* Remove session file. */
 int session_clear(void);
 
+/*
+ * Save a derived password under $XDG_RUNTIME_DIR/kdp/passwords/<user>/<profile>/<salt>
+ * (0600). Salt is sanitized for the filesystem. Returns 0 on success.
+ */
+int session_save_password(const char *user, const char *profile, const char *salt,
+                          const char *text);
+
+/* Remove saved passwords under the session directory. */
+int session_clear_passwords(void);
+
+/*
+ * Per-user salt list under $XDG_RUNTIME_DIR/kdp/salts/<user> (one salt per line).
+ * load merges any salt filenames found under passwords/<user>/.
+ */
+int session_load_salts(const char *user, char (*salts)[256], int max_salts, int *out_n);
+int session_save_salts(const char *user, char (*salts)[256], int nsalts);
+
 /* Parse duration like 30s, 5m, 2h, 1d, or plain seconds. Returns -1 on error. */
 int parse_duration(const char *s, time_t *out_seconds);
 

@@ -9,6 +9,7 @@
 #include "generate.h"
 
 #include "kdf.h"
+#include "session.h"
 #include "util.h"
 
 #include <bas/locale/i18n.h>
@@ -277,6 +278,8 @@ int generate_one(const kdp_session *sess, const vault *v, const char *salt,
         single_buf[n] = '\0';
         copy_text = single_buf;
     }
+
+    (void)session_save_password(sess->user, v->active_profile, salt, blob);
 
     if (o.out_console) {
         fputs(blob, stdout);

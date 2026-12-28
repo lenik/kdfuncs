@@ -12,6 +12,7 @@ Build-Depends:
     libargon2-dev,
     libreadline-dev,
     libncurses-dev,
+    libwxgtk3.2-dev,
     gettext,
     asciidoctor
 Standards-Version: 4.6.0
@@ -25,7 +26,9 @@ Depends:
     ${misc:Depends}
 Description: Key-derived password manager (kdp)
  kdfuncs provides kdp, a key-derived password manager with a ncurses TUI
- (default), readline shell (-i), and one-shot salt generation. Passwords are
- derived from profile master keys using PBKDF2-HMAC-SHA256 or Argon2id,
- HKDF-Expand, and configurable charsets (including BIP-39 words). Vaults are
- stored under ~/.config/kdp with a runtime session under XDG_RUNTIME_DIR.
+ (default), optional wxWidgets GUI (-g), readline shell (-i), and one-shot
+ salt generation. Passwords are derived from profile master keys using
+ PBKDF2-HMAC-SHA256 or Argon2id, HKDF-Expand, and configurable charsets
+ (including BIP-39 words). Vaults are stored under ~/.config/kdp with a
+ runtime session under XDG_RUNTIME_DIR. Unlock passphrases may be empty;
+ -p/--passphrase may be repeated as unlock candidates.

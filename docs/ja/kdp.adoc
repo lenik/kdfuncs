@@ -44,6 +44,17 @@ and optional year/month salt tagging.
 *-t, --tui*::
   Start the TUI (default when no command or salts are given).
 
+*-g, --gui*::
+  Start the wxWidgets GUI (same behavior as the TUI).
+
+*-p, --passphrase* _PASSPHRASE_::
+  Candidate unlock passphrase (may be empty). Repeatable: each value is tried
+  against vaults before prompting. A match establishes the session.
+
+*--color*[=_WHEN_]::
+  TUI color (CSI) highlights: *auto* (**default**), *always*, or *never*.
+  *--color* alone means *always*.
+
 *-v, --verbose* / *-q, --quiet*::
   Adjust logging.
 
@@ -103,13 +114,18 @@ and optional year/month salt tagging.
 
 == TUI
 
-Left pane lists `USER - PROFILE` for every vault under `~/.config/kdp/`.
+Left pane is a tree: each *USER* with child *PROFILE* rows, plus `*new user*`
+at the end.
 Right pane holds an in-memory salt list for this process.
-*Tab* switches panes; *Enter* selects a profile (left) or generates and
-copies (right); *e* on the left edits profile parameters; *a*/*i* add a
-salt; *d* deletes; *1* toggles password display; *0*/*2*-*9* set lookback
-_N_ for year/month history (*0*=10); *?* help; *q* quits.
+*Tab* switches panes; *Enter* on the left activates a user/profile (does not
+prompt for passphrase) or creates a user from `*new user*`; activating a user
+reloads that user's salt list on the right. On the right, *Enter* generates,
+copies, and saves under the session directory.
+*a* / *Insert* adds a profile (left) or salt (right); *d* / *Delete* removes.
+*e* edits profile parameters; *1* toggles password display; *0*/*2*-*9* set
+lookback _N_ for year/month history (*0*=10); *?* help; *q* quits.
 Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
+Color highlights follow *--color* (*auto* by default).
 
 == Derivation
 
@@ -124,7 +140,13 @@ Vim-style *j*/*k*, *gg*/*G*, *Ctrl-d*/*Ctrl-u* move the selection.
   Vault data.
 
 `$XDG_RUNTIME_DIR/kdp/session`::
-  Runtime session.
+  Runtime session (cleared by *logout*).
+
+`$XDG_RUNTIME_DIR/kdp/passwords/<USER>/<PROFILE>/<SALT>`::
+  Last generated password text for a salt (mode 0600; cleared by *logout*).
+
+`$XDG_RUNTIME_DIR/kdp/salts/<USER>`::
+  Per-user salt list for the TUI (cleared by *logout*).
 
 == Author
 

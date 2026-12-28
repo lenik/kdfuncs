@@ -6,13 +6,17 @@ _kdp()
 	_init_completion || return
 
 	local cmds='login logout passphrase add remove ls use generate decode help'
-	local global_opts='-c --console -i --interactive -t --tui -v --verbose -q --quiet -h --help --version'
+	local global_opts='-c --console -i --interactive -t --tui -g --gui -p --passphrase --color -v --verbose -q --quiet -h --help --version'
 
 	# Skip global options when finding the command word
 	local cmd= i=1
 	while [[ $i -lt $cword ]]; do
 		case ${words[i]} in
-		-c|--console|-i|--interactive|-t|--tui|-v|--verbose|-q|--quiet)
+		-c|--console|-i|--interactive|-t|--tui|-g|--gui|-v|--verbose|-q|--quiet)
+			;;
+		-p|--passphrase)
+			;;
+		--color|--color=*)
 			;;
 		-*)
 			;;
@@ -27,6 +31,8 @@ _kdp()
 	if [[ -z $cmd ]]; then
 		if [[ $cur == -* ]]; then
 			COMPREPLY=($(compgen -W "$global_opts" -- "$cur"))
+		elif [[ $prev == --color ]]; then
+			COMPREPLY=($(compgen -W 'auto always never' -- "$cur"))
 		else
 			COMPREPLY=($(compgen -W "$cmds" -- "$cur"))
 		fi

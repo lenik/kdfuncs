@@ -56,6 +56,22 @@ libcrypto_dep = dependency('libcrypto', required: true)
 libargon2_dep = dependency('libargon2', required: true)
 readline_dep = dependency('readline', required: true)
 ncurses_dep = dependency('ncurses', required: true)
+
+wx_dep = dependency(
+    'wxwidgets',
+    version: '>=3.0',
+    modules: ['std'],
+    required: get_option('gui'),
+)
+build_gui = wx_dep.found()
+if build_gui
+    if not add_languages('cpp', native: false, required: false)
+        build_gui = false
+        warning('C++ compiler not found; building without wxWidgets GUI')
+    endif
+endif
+summary('wxWidgets GUI (-g)', build_gui, bool_yn: true)
+
 bas_args = ['-DLOGGER_NAME=' + meson.project_name(), '-DTEXT_DOMAIN=' + meson.project_name()]
 
 inc = include_directories('src', '.')
@@ -71,14 +87,25 @@ kdp_sources = [
     'src/bip39_words.c',
     'src/generate.c',
     'src/tui.c',
+    'src/auth.c',
 ]
+
+kdp_deps = [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep]
+
+if build_gui
+    kdp_sources += ['src/gui.cpp']
+    kdp_deps += [wx_dep]
+else
+    kdp_sources += ['src/gui_stub.c']
+endif
 
 executable(
     'kdp',
     kdp_sources,
     include_directories: inc,
-    dependencies: [bas_c_dep, libcrypto_dep, libargon2_dep, readline_dep, ncurses_dep],
+    dependencies: kdp_deps,
     c_args: bas_args,
+    cpp_args: bas_args,
     install: true,
     install_dir: bindir,
 )
